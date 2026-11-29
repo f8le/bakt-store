@@ -25,7 +25,7 @@ export default async function Account() {
           <div className="space-y-2">
             {orders.map((o) => (
               <Link key={o.id} href={`/orders/${o.id}`} className="card flex flex-wrap items-center justify-between gap-2 p-4 hover:shadow-md">
-                <div><div className="font-semibold">{o.product_name} × {o.quantity}</div>
+                <div><div className="font-semibold">{o.product_name}{o.quantity > 1 && <span className="text-neutral-500"> · {o.quantity} قطع</span>}</div>
                   <div className="text-xs text-neutral-500">{new Date(o.created_at).toLocaleDateString('ar-SA-u-nu-latn')}</div></div>
                 <div className="text-sm"><span className="font-bold">{formatSAR(o.total_halalas)}</span>
                   <span className="ms-3 text-neutral-500">{PAY_LABELS[o.payment_status]} • {FULFIL_LABELS[o.fulfillment_status]}</span></div>

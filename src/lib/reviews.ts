@@ -10,7 +10,9 @@ export type MyReview = { rating: number; comment: string | null };
 /** هل يحق للمستخدم التقييم (لديه طلب مدفوع للمنتج)؟ وتقييمه الحالي إن وُجد */
 export async function reviewState(sb: SupabaseClient, userId: string, productId: string) {
   const [{ data: paid }, { data: mine }] = await Promise.all([
-    sb.from('orders').select('id').eq('user_id', userId).eq('product_id', productId).eq('payment_status', 'paid').limit(1),
+    // عناصر الطلبات (طلب السلة قد يحوي المنتج وليس أوله). RLS يقيّدها بطلبات المستخدم
+    sb.from('order_items').select('id,orders!inner(user_id,payment_status)').eq('product_id', productId)
+      .eq('orders.user_id', userId).eq('orders.payment_status', 'paid').limit(1),
     sb.from('product_reviews').select('rating,comment').eq('product_id', productId).maybeSingle(),
   ]);
   return { canReview: !!paid?.length, mine: (mine as MyReview | null) ?? null };

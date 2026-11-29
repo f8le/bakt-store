@@ -49,11 +49,12 @@ test('saveReview: لم يشترِ المنتج (RLS 42501) → 403 برسالة 
   await assert.rejects(R.saveReview(sb(), { productId: P, rating: 5 }), (e: any) => e instanceof HttpError && e.status === 403 && /اشتريتها/.test(e.message));
 });
 test('reviewState: يحق التقييم بطلب مدفوع فقط، ويعيد التقييم الحالي', async () => {
-  on('orders', 'GET', () => Response.json([{ id: 'o1' }]));
+  on('order_items', 'GET', () => Response.json([{ id: 'i1' }]));
   on('product_reviews', 'GET', () => Response.json({ rating: 4, comment: null }));
   assert.deepEqual(await R.reviewState(sb(), U, P), { canReview: true, mine: { rating: 4, comment: null } });
-  const q = calls.find((c) => c.url.includes('/rest/v1/orders'))!;
-  assert.match(q.url, /payment_status=eq\.paid/); assert.match(q.url, new RegExp(`user_id=eq\\.${U}`));
+  const q = calls.find((c) => c.url.includes('/rest/v1/order_items'))!;
+  assert.match(q.url, /orders\.payment_status=eq\.paid/); assert.match(q.url, new RegExp(`orders\\.user_id=eq\\.${U}`));
+  assert.match(q.url, new RegExp(`product_id=eq\\.${P}`)); assert.match(q.url, /orders!inner/);
 });
 test('deleteReview (أدمن): حذف فعلي + Audit بلا نص التعليق، وغير الموجود → 404 بلا Audit', async () => {
   on('product_reviews', 'DELETE', () => Response.json([{ product_id: P, rating: 1 }]));

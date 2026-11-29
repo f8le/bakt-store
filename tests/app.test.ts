@@ -86,16 +86,36 @@ test('رد الـ Webhook لا يسرّب أسرارًا', async () => {
 
 // ---------- مخطط الـ Checkout ----------
 const U = '0b6e2a52-3f0e-4d5e-9d57-8a3f3a5f1c11';
-test('Checkout: يقبل المدخل الصحيح', () => { assert.deepEqual(CheckoutBody.parse({ productId: U }), { productId: U, quantity: 1 }); });
-test('Checkout: يرفض حقل price (التلاعب بالسعر)', () => { assert.throws(() => CheckoutBody.parse({ productId: U, price: 1 })); });
-test('Checkout: يرفض total/userId/payment_status (Mass Assignment)', () => {
-  for (const k of ['total', 'total_halalas', 'userId', 'user_id', 'payment_status', 'role']) assert.throws(() => CheckoutBody.parse({ productId: U, [k]: 'x' }), k);
+const one = (x: Record<string, unknown> = {}) => ({ items: [{ productId: U, ...x }] });
+test('Checkout: يقبل المدخل الصحيح (الكمية الافتراضية 1، والكوبون بأحرف كبيرة)', () => {
+  assert.deepEqual(CheckoutBody.parse(one()), { items: [{ productId: U, quantity: 1 }] });
+  assert.equal(CheckoutBody.parse({ ...one(), couponCode: ' save10 ' }).couponCode, 'SAVE10');
 });
-test('Checkout: يرفض كمية 0 / 6 / كسرية / نص / سالبة', () => {
-  for (const q of [0, 6, 1.5, '2', -1, null]) assert.throws(() => CheckoutBody.parse({ productId: U, quantity: q }), String(q));
+test('Checkout: يرفض حقل price (التلاعب بالسعر) في السلة أو في الجذر', () => {
+  assert.throws(() => CheckoutBody.parse(one({ price: 1 })));
+  assert.throws(() => CheckoutBody.parse({ ...one(), price: 1 }));
+});
+test('Checkout: يرفض الحقول الحساسة (Mass Assignment)', () => {
+  for (const k of ['total', 'total_halalas', 'discount_halalas', 'userId', 'user_id', 'payment_status', 'role', 'coupon_id']) {
+    assert.throws(() => CheckoutBody.parse({ ...one(), [k]: 'x' }), k);
+    assert.throws(() => CheckoutBody.parse(one({ [k]: 'x' })), 'line ' + k);
+  }
+});
+test('Checkout: يرفض كميات غير صالحة', () => {
+  for (const q of [0, 6, 1.5, '2', -1, null]) assert.throws(() => CheckoutBody.parse(one({ quantity: q })), String(q));
 });
 test('Checkout: يرفض productId غير UUID (SQLi/مسار)', () => {
-  for (const v of ["1' OR 1=1--", '../etc/passwd', '', 123, null, undefined]) assert.throws(() => CheckoutBody.parse({ productId: v }));
+  for (const v of ["1' OR 1=1--", '../etc/passwd', '', 123, null, undefined]) assert.throws(() => CheckoutBody.parse({ items: [{ productId: v }] }));
+});
+test('Checkout: سلة فارغة أو أكثر من 10 أو منتج مكرر مرفوضة', () => {
+  const id = (i: number) => `0b6e2a52-3f0e-4d5e-9d57-${String(i).padStart(12, '0')}`;
+  assert.throws(() => CheckoutBody.parse({ items: [] }));
+  assert.throws(() => CheckoutBody.parse({ items: Array.from({ length: 11 }, (_, i) => ({ productId: id(i) })) }));
+  assert.ok(CheckoutBody.parse({ items: Array.from({ length: 10 }, (_, i) => ({ productId: id(i) })) }));
+  assert.throws(() => CheckoutBody.parse({ items: [{ productId: U }, { productId: U }] }));
+});
+test('Checkout: كوبون بصيغة غير صالحة مرفوض', () => {
+  for (const c of ['', 'ab', "x' OR 1=1", 'سعر', 'a'.repeat(31), 'A B', 5]) assert.throws(() => CheckoutBody.parse({ ...one(), couponCode: c }), String(c));
 });
 
 // ---------- CSRF (Origin) ----------

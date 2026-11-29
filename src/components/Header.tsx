@@ -4,6 +4,7 @@ import { userClient } from '@/lib/supabase/server';
 import { currentUser } from '@/lib/auth';
 import ThemeToggle from '@/components/ThemeToggle';
 import { WishlistLink } from '@/components/WishlistButton';
+import CartLink from '@/components/CartLink';
 
 export default async function Header() {
   const user = await currentUser();
@@ -22,6 +23,7 @@ export default async function Header() {
           <Link href="/products" className="rounded-lg px-3 py-2 font-medium hover:bg-neutral-100">المنتجات</Link>
           <Link href="/contact" className="hidden rounded-lg px-3 py-2 font-medium hover:bg-neutral-100 sm:block">الدعم</Link>
           <WishlistLink />
+          <CartLink />
           <ThemeToggle />
           {user ? (
             <>

@@ -3,7 +3,7 @@ import { admin } from './supabase/admin';
 import { audit } from './audit';
 import { HttpError } from './http-error';
 import type { z } from 'zod';
-import type { ProductInput, ProductPatch, CategoryInput } from './schemas';
+import type { ProductInput, ProductPatch, CategoryInput, CouponInput } from './schemas';
 
 type Me = { id: string };
 const conflict = (e: { code?: string } | null, msg: string) => { if (e?.code === '23505') throw new HttpError(409, msg); };
@@ -81,4 +81,44 @@ export async function deleteReview(me: Me, id: string) {
   if (!data?.length) throw new HttpError(404, 'التقييم غير موجود');
   // نسجّل المنتج والنجوم فقط (لا نص التعليق)
   await audit(me.id, 'review.delete', 'review', id, { product_id: data[0].product_id, rating: data[0].rating });
+}
+
+// ================= الكوبونات =================
+export async function createCoupon(me: Me, input: z.infer<typeof CouponInput>) {
+  const db = admin();
+  const ids = [...new Set(input.product_ids)];
+  if (ids.length) {
+    const { data } = await db.from('products').select('id').in('id', ids).is('deleted_at', null);
+    if ((data ?? []).length !== ids.length) throw new HttpError(400, 'أحد المنتجات المختارة غير موجود');
+  }
+  const { data, error } = await db.from('coupons').insert({
+    code: input.code, amount_halalas: input.amount_halalas, expires_at: input.expires_at ?? null, max_uses: input.max_uses ?? null,
+    once_per_customer: input.once_per_customer, applies_to_all: ids.length === 0, created_by: me.id,
+  }).select('id').single();
+  conflict(error, 'هذا الكود مستخدم لكوبون آخر');
+  if (error) throw error;
+  if (ids.length) {
+    const { error: e2 } = await db.from('coupon_products').insert(ids.map((product_id) => ({ coupon_id: data.id, product_id })));
+    if (e2) { await db.from('coupons').delete().eq('id', data.id); throw e2; }   // لا نترك كوبونًا عامًا بالخطأ
+  }
+  await audit(me.id, 'coupon.create', 'coupon', data.id, { code: input.code, amount_halalas: input.amount_halalas, products: ids.length });
+  return data.id as string;
+}
+
+export async function setCouponActive(me: Me, id: string, isActive: boolean) {
+  const { data, error } = await admin().from('coupons').update({ is_active: isActive }).eq('id', id).select('code');
+  if (error) throw error;
+  if (!data?.length) throw new HttpError(404, 'الكوبون غير موجود');
+  await audit(me.id, 'coupon.status_change', 'coupon', id, { code: data[0].code, is_active: isActive });
+}
+
+/** حذف كوبون لم يُستخدم في أي طلب. المستخدم يُوقف فقط (يبقى مرتبطًا بالطلبات) */
+export async function deleteCoupon(me: Me, id: string) {
+  const db = admin();
+  const { count } = await db.from('orders').select('id', { count: 'exact', head: true }).eq('coupon_id', id);
+  if (count) throw new HttpError(409, 'الكوبون مستخدم في طلبات، أوقفه بدل حذفه');
+  const { data, error } = await db.from('coupons').delete().eq('id', id).select('code');
+  if (error) throw error;
+  if (!data?.length) throw new HttpError(404, 'الكوبون غير موجود');
+  await audit(me.id, 'coupon.delete', 'coupon', id, { code: data[0].code });
 }

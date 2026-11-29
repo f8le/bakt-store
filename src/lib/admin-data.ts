@@ -120,3 +120,12 @@ export async function listReviewsAdmin() {
     products: { name: string; slug: string } | null; profiles: { full_name: string | null } | null;
   }[];
 }
+
+export async function listCouponsAdmin() {
+  await requireAdmin();
+  const { data } = await admin().rpc('admin_coupons');
+  return (data ?? []) as {
+    id: string; code: string; amount_halalas: number; expires_at: string | null; max_uses: number | null; once_per_customer: boolean;
+    applies_to_all: boolean; is_active: boolean; created_at: string; used_paid: number; product_names: string[] | null;
+  }[];
+}

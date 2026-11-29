@@ -45,6 +45,8 @@
   --color-amber-900: #ffd98a;
 }
 
+/* لون الحدود الافتراضي (Tailwind 4 يجعله currentColor فيظهر أبيض في الداكن): يتبع الوضع */
+@layer base { *, ::after, ::before, ::backdrop { border-color: var(--color-neutral-200); } }
 html { -webkit-tap-highlight-color: transparent; }
 ::selection { background: color-mix(in oklab, var(--color-brand) 45%, transparent); }
 

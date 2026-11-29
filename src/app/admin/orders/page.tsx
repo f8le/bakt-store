@@ -31,7 +31,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
             {rows.map((o) => (
               <tr key={o.id} className={o.payment_status === 'paid' && o.fulfillment_status === 'failed' ? 'bg-red-50' : ''}>
                 <td className="p-3"><Link href={`/admin/orders/${o.id}`} className="text-accent" dir="ltr">{o.id.slice(0, 8)}</Link><div className="text-xs text-neutral-400">{new Date(o.created_at).toLocaleString('ar-SA-u-nu-latn')}</div></td>
-                <td dir="ltr" className="text-start">{o.email ?? '—'}</td><td>{o.product_name} × {o.quantity}</td><td>{formatSAR(o.total_halalas)}</td>
+                <td dir="ltr" className="text-start">{o.email ?? '—'}</td><td>{o.product_name}{o.quantity > 1 && <span className="text-neutral-500"> · {o.quantity}</span>}</td><td>{formatSAR(o.total_halalas)}</td>
                 <td>{PAY_LABELS[o.payment_status]}</td><td>{FULFIL_LABELS[o.fulfillment_status]}</td>
               </tr>
             ))}
