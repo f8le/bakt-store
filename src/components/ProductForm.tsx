@@ -1,6 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Spinner from '@/components/ui/Spinner';
+import { useToast } from '@/components/ui/Toast';
 
 type Cat = { id: string; name: string };
 type P = { id?: string; name?: string; slug?: string; description?: string | null; image_url?: string | null; price_halalas?: number; compare_at_halalas?: number | null;
@@ -11,6 +13,7 @@ const toSar = (h?: number | null) => (h == null ? '' : (h / 100).toFixed(2));
 
 export default function ProductForm({ product, categories }: { product?: P; categories: Cat[] }) {
   const router = useRouter();
+  const toast = useToast();
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const editing = !!product?.id;
   const feats = Array.isArray(product?.features) ? (product!.features as string[]).join('\n') : '';
@@ -32,12 +35,13 @@ export default function ProductForm({ product, categories }: { product?: P; cate
     const res = await fetch(editing ? `/api/admin/products/${product!.id}` : '/api/admin/products', { method: editing ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
-    if (!res.ok) return setErr(data.error ?? 'تعذّر الحفظ');
+    if (!res.ok) { toast.error(data.error ?? 'تعذّر الحفظ'); return setErr(data.error ?? 'تعذّر الحفظ'); }
+    toast.success(editing ? 'تم حفظ التعديلات' : 'تمت إضافة المنتج');
     router.push('/admin/products'); router.refresh();
   }
 
   return (
-    <form onSubmit={submit} className="card grid gap-3 p-4 md:grid-cols-2">
+    <form onSubmit={submit} className="card anim-rise grid gap-3 p-4 md:grid-cols-2" aria-busy={busy}>
       <label className="space-y-1 text-sm">الاسم<input name="name" required maxLength={120} defaultValue={product?.name} className="input" /></label>
       <label className="space-y-1 text-sm">المعرّف (slug) بالإنجليزية<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={100} defaultValue={product?.slug} className="input" dir="ltr" placeholder="netflix-1-month" /></label>
       <label className="space-y-1 text-sm">السعر (ر.س)<input name="price" required inputMode="decimal" defaultValue={toSar(product?.price_halalas)} className="input" dir="ltr" /></label>
@@ -51,8 +55,8 @@ export default function ProductForm({ product, categories }: { product?: P; cate
       <label className="space-y-1 text-sm">المميزات (سطر لكل ميزة، حتى 12)<textarea name="features" rows={4} defaultValue={feats} className="input" /></label>
       <label className="space-y-1 text-sm">تعليمات بعد الشراء (تظهر للمشتري فقط)<textarea name="delivery_instructions" rows={4} maxLength={3000} defaultValue={product?.delivery_instructions ?? ''} className="input" /></label>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={product?.is_active ?? true} /> المنتج نشط (ظاهر للعملاء)</label>
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 md:col-span-2">{err}</p>}
-      <div className="md:col-span-2"><button className="btn" disabled={busy}>{busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'إضافة المنتج'}</button></div>
+      {err && <p role="alert" className="anim-pop rounded-lg bg-red-500/10 p-3 text-sm text-red-300 md:col-span-2">{err}</p>}
+      <div className="md:col-span-2"><button className="btn" disabled={busy} data-loading={busy ? 'true' : 'false'}>{busy ? <><Spinner />جارٍ الحفظ…</> : editing ? 'حفظ التعديلات' : 'إضافة المنتج'}</button></div>
     </form>
   );
 }

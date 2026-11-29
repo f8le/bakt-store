@@ -35,6 +35,14 @@ Cloudflare → Workers & Pages → Create → **Import a repository** → اخت
 - `NEXT_PUBLIC_SITE_URL` بدون `/` في النهاية (مثال: `https://bakt.sa`). إن اختلف عن العنوان الفعلي رُفضت كل طلبات الـ API بخطأ 403. وإن غيّرته فأعد البناء.
 - أول مرة: انشر بأي قيمة، انسخ عنوان `*.workers.dev`، ضعه في المتغيرين ثم أعد النشر (Retry build).
 
+> **تنبيه مهم:** أمر `wrangler deploy` الذي تشغّله Cloudflare عند كل بناء كان يحذف المتغيرات **النصية** التي تضيفها من اللوحة (تبقى المتغيرات من نوع Secret). لذلك أضفنا `"keep_vars": true` في `wrangler.jsonc`. وصار الكود يقرأ المتغيرات العامة `NEXT_PUBLIC_*` من **Build variables** فقط (تُثبَّت وقت البناء)، فلا تعتمد على Runtime. أما الأسرار الأربعة فمكانها Runtime كنوع Secret.
+
+## 3.5) فحص الإعداد بعد كل نشر
+افتح `https://عنوانك/api/health` في المتصفح:
+- `{"ok":true,...}` ← كل المتغيرات سليمة.
+- `"missing":["اسم_المتغير"]` ← هذا المتغير ناقص أو قصير جدًا في **Runtime** (يعرض الأسماء فقط، لا القيم).
+- `"siteUrlMatchesThisSite":false` ← قيمة `NEXT_PUBLIC_SITE_URL` المثبّتة وقت **البناء** لا تطابق عنوان الموقع الفعلي. صحّحها في Build variables ثم Retry build. (مهمة أيضًا لأن رابط العودة بعد الدفع يُبنى منها.)
+
 ## 4) الدومين (اختياري في أول تجربة)
 Worker → Settings → Domains & Routes → Add → Custom domain (الدومين على Cloudflare DNS). فعّل HTTPS الإجباري (Always Use HTTPS) وHSTS من SSL/TLS → Edge Certificates. ثم حدّث `NEXT_PUBLIC_SITE_URL` وأعد البناء.
 

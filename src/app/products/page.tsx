@@ -1,35 +1,37 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { listCategories, listProducts } from '@/lib/storefront';
 import ProductCard from '@/components/ProductCard';
+import SearchBox from '@/components/SearchBox';
+import EmptyState from '@/components/ui/EmptyState';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'المنتجات', alternates: { canonical: '/products' } };
+const i = (n: number) => ({ '--i': n }) as CSSProperties;
 
 export default async function Products({ searchParams }: { searchParams: Promise<{ q?: string; c?: string }> }) {
   const { q, c } = await searchParams;
   const categories = await listCategories();
   const cat = categories.find((x) => x.slug === c);
-  const products = await listProducts({ q: q?.trim() || undefined, categoryId: cat?.id });
+  const query = q?.trim() || undefined;
+  const products = await listProducts({ q: query, categoryId: cat?.id });
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold">المنتجات</h1>
-      <form className="flex gap-2" action="/products">
-        {cat && <input type="hidden" name="c" value={cat.slug} />}
-        <input name="q" defaultValue={q ?? ''} maxLength={50} placeholder="ابحث عن منتج…" className="input" />
-        <button className="btn">بحث</button>
-      </form>
+      <h1 className="anim-rise text-2xl font-bold">المنتجات</h1>
+      <div className="anim-rise" style={i(1)}><SearchBox q={q ?? ''} category={cat?.slug} /></div>
       {categories.length > 0 && (
-        <div className="flex flex-wrap gap-2 text-sm">
-          <Link href="/products" className={`rounded-full border px-3 py-1 ${!cat ? 'border-brand bg-brand text-white' : 'bg-white'}`}>الكل</Link>
+        <nav className="anim-rise flex flex-wrap gap-2" style={i(2)} aria-label="التصنيفات">
+          <Link href="/products" className="chip" data-active={!cat} aria-current={!cat ? 'page' : undefined}>الكل</Link>
           {categories.map((x) => (
-            <Link key={x.id} href={`/products?c=${x.slug}`} className={`rounded-full border px-3 py-1 ${cat?.id === x.id ? 'border-brand bg-brand text-white' : 'bg-white'}`}>{x.name}</Link>
+            <Link key={x.id} href={`/products?c=${x.slug}`} className="chip" data-active={cat?.id === x.id} aria-current={cat?.id === x.id ? 'page' : undefined}>{x.name}</Link>
           ))}
-        </div>
+        </nav>
       )}
+      {query && <p className="anim-fade text-sm text-ink-2" role="status">{products.length} نتيجة للبحث عن «{query}»</p>}
       {products.length === 0
-        ? <p className="card p-10 text-center text-neutral-500">لا توجد نتائج.</p>
-        : <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
+        ? <EmptyState title="لا توجد نتائج" text="جرّب كلمة أخرى أو اعرض كل المنتجات." href="/products" action="عرض كل المنتجات" />
+        : <div key={`${cat?.id ?? 'all'}|${query ?? ''}`} className="grid grid-cols-2 gap-3 md:grid-cols-4">{products.map((p, n) => <ProductCard key={p.id} p={p} index={n} />)}</div>}
     </div>
   );
 }

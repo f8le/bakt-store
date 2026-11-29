@@ -24,7 +24,8 @@ export async function logAdminAccess(userId: string) {
 
 export async function getStats() {
   await requireAdmin();
-  const { data } = await admin().rpc('admin_stats');
+  const { data, error } = await admin().rpc('admin_stats');
+  if (error || !data) throw new Error(`admin_stats: ${error?.message ?? 'empty result'}`);
   return data as {
     sales_halalas: number; orders_total: number; orders_paid: number; orders_pending: number; orders_new_24h: number;
     fulfillment_failed: number; customers: number;

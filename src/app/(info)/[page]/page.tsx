@@ -19,7 +19,7 @@ export default async function InfoPage({ params }: Props) {
   return (
     <article className="card mx-auto max-w-2xl space-y-3 p-6 leading-8">
       <h1 className="text-2xl font-bold">{i.title}</h1>
-      {i.body.map((b, k) => typeof b === 'string' ? <p key={k} className="text-neutral-700">{b}</p> : <h2 key={k} className="pt-2 text-lg font-bold">{b.h}</h2>)}
+      {i.body.map((b, k) => typeof b === 'string' ? <p key={k} className="text-ink-2">{b}</p> : <h2 key={k} className="pt-2 text-lg font-bold">{b.h}</h2>)}
     </article>
   );
 }

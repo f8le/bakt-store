@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { browserClient } from '@/lib/supabase/browser';
+import Spinner from '@/components/ui/Spinner';
 
 export default function ResetForm() {
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null); const [busy, setBusy] = useState(false);
@@ -16,12 +17,12 @@ export default function ResetForm() {
     setMsg({ ok: true, t: 'تم تغيير كلمة المرور.' }); setTimeout(() => { location.href = '/account'; }, 1200);
   }
   return (
-    <form onSubmit={submit} className="card mx-auto max-w-md space-y-4 p-6">
+    <form onSubmit={submit} className="card anim-rise mx-auto max-w-md space-y-4 p-6" aria-busy={busy}>
       <h1 className="text-xl font-bold">كلمة مرور جديدة</h1>
       <input name="pw" type="password" required minLength={8} placeholder="كلمة المرور الجديدة" className="input" dir="ltr" autoComplete="new-password" />
       <input name="confirm" type="password" required placeholder="تأكيد كلمة المرور" className="input" dir="ltr" autoComplete="new-password" />
-      {msg && <p role="status" className={`rounded-lg p-3 text-sm ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.t}</p>}
-      <button className="btn w-full" disabled={busy}>{busy ? 'لحظة…' : 'حفظ'}</button>
+      {msg && <p role="status" className={`anim-pop rounded-lg p-3 text-sm ${msg.ok ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-300'}`}>{msg.t}</p>}
+      <button className="btn w-full" disabled={busy} data-loading={busy ? 'true' : 'false'}>{busy ? <><Spinner />لحظة…</> : 'حفظ'}</button>
     </form>
   );
 }
