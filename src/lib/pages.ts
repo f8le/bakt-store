@@ -2,7 +2,7 @@
 import { SITE } from './site';
 
 export type Info = { title: string; description: string; body: (string | { h: string })[] };
-const contact = `البريد الإلكتروني: ${SITE.email} — ديسكورد: ${SITE.discord}`;
+const contact = `واتساب: ${SITE.whatsapp} — البريد الإلكتروني: ${SITE.email} — ديسكورد: ${SITE.discord}`;
 
 export const INFO: Record<string, Info> = {
   contact: {

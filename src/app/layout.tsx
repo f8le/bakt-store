@@ -4,8 +4,8 @@ import './globals.css';
 import { SITE } from '@/lib/site';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import WhatsAppButton from '@/components/WhatsAppButton';
 
-// خط احتياطي إلى أن تُضاف ملفات خط ثمانية في public/fonts (انظر globals.css)
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700'], variable: '--font-plex', display: 'swap' });
 
 // يُنفَّذ قبل الرسم: يطبّق الوضع المحفوظ أو وضع النظام، فلا يومض الفاتح قبل الداكن
@@ -30,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
         <Footer />
+        <WhatsAppButton />
       </body>
     </html>
   );

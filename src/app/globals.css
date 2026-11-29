@@ -3,15 +3,6 @@
 /* الوضع الداكن يُفعَّل بكلاس .dark على <html> (يضبطه ThemeToggle + سكربت منع الوميض في layout) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * خط ثمانية: ضع الملفات في public/fonts/ بهذه الأسماء:
- *   thmanyah-regular.woff2 (400) · thmanyah-medium.woff2 (500) · thmanyah-bold.woff2 (700)
- * إن لم توجد الملفات يرجع المتصفح تلقائيًا لـ IBM Plex Sans Arabic.
- */
-@font-face { font-family: "Thmanyah"; src: url("/fonts/thmanyah-regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Thmanyah"; src: url("/fonts/thmanyah-medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Thmanyah"; src: url("/fonts/thmanyah-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-
 @theme {
   /* أخضر نيون: للتعبئة (أزرار، شارات) مع نص داكن فوقه */
   --color-brand: #2bf07a;
@@ -21,7 +12,7 @@
   --color-accent: #0b8a3e;
   --color-surface: #ffffff;
   --color-page: #f6f8f7;
-  --font-sans: "Thmanyah", var(--font-plex), system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-sans: var(--font-plex), system-ui, "Segoe UI", Tahoma, sans-serif;
 }
 
 /* الوضع الداكن: نعكس سلّم الرمادي ونعدّل ألوان الحالات بدل تعديل كل صفحة */
