@@ -11,6 +11,14 @@ export const WishlistAdd = z.object({
 }).strict();
 export const WishlistRemove = z.object({ productId: z.string().uuid() }).strict();
 
+// ================= التقييمات =================
+export const ReviewInput = z.object({
+  productId: z.string().uuid(),
+  rating: z.number().int().min(1).max(5),
+  // التعليق اختياري؛ الفارغ بعد التنظيف يُحفظ null
+  comment: z.string().trim().max(500).nullable().optional().transform((v) => (v ? v : null)),
+}).strict();
+
 // ================= الإدارة =================
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug').max(100);
 const httpsUrl = z.string().max(500).url().refine((u) => u.startsWith('https://'), 'https only');

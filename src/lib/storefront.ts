@@ -7,10 +7,11 @@ export type Product = {
   id: string; slug: string; name: string; description: string | null; image_url: string | null;
   price_halalas: number; compare_at_halalas: number | null; duration: string | null; product_type: string;
   features: unknown; category_id: string | null; in_stock: boolean;
+  rating_avg: number | null; rating_count: number;
 };
 export type Category = { id: string; slug: string; name: string };
 
-const COLS = 'id,slug,name,description,image_url,price_halalas,compare_at_halalas,duration,product_type,features,category_id,in_stock';
+const COLS = 'id,slug,name,description,image_url,price_halalas,compare_at_halalas,duration,product_type,features,category_id,in_stock,rating_avg,rating_count';
 
 export async function listCategories(): Promise<Category[]> {
   const { data } = await sb().from('categories').select('id,slug,name').order('sort_order');
@@ -36,6 +37,14 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   if (ids.length === 0) return [];
   const { data } = await sb().from('storefront_products').select(COLS).in('id', ids.slice(0, 100));
   return (data ?? []) as Product[];
+}
+
+export type PublicReview = { id: string; rating: number; comment: string | null; created_at: string; edited: boolean; reviewer: string };
+
+export async function listReviews(productId: string): Promise<PublicReview[]> {
+  const { data } = await sb().from('public_reviews').select('id,rating,comment,created_at,edited,reviewer')
+    .eq('product_id', productId).order('created_at', { ascending: false }).limit(50);
+  return (data ?? []) as PublicReview[];
 }
 
 export const featureList = (f: unknown): string[] => (Array.isArray(f) ? f.filter((x): x is string => typeof x === 'string').slice(0, 12) : []);

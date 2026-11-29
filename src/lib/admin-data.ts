@@ -109,3 +109,14 @@ export async function listAudit() {
   const { data } = await admin().from('audit_logs').select('id,actor_id,action,entity,entity_id,meta,created_at').order('id', { ascending: false }).limit(150);
   return data ?? [];
 }
+
+export async function listReviewsAdmin() {
+  await requireAdmin();
+  const { data } = await admin().from('product_reviews')
+    .select('id,rating,comment,created_at,updated_at,products(name,slug),profiles(full_name)')
+    .order('created_at', { ascending: false }).limit(200);
+  return (data ?? []) as unknown as {
+    id: string; rating: number; comment: string | null; created_at: string; updated_at: string;
+    products: { name: string; slug: string } | null; profiles: { full_name: string | null } | null;
+  }[];
+}

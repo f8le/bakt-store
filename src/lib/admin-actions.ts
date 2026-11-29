@@ -74,3 +74,11 @@ export async function deleteCategory(me: Me, id: string) {
   if (!data?.length) throw new HttpError(404, 'التصنيف غير موجود');
   await audit(me.id, 'category.delete', 'category', id);
 }
+
+export async function deleteReview(me: Me, id: string) {
+  const { data, error } = await admin().from('product_reviews').delete().eq('id', id).select('product_id,rating');
+  if (error) throw error;
+  if (!data?.length) throw new HttpError(404, 'التقييم غير موجود');
+  // نسجّل المنتج والنجوم فقط (لا نص التعليق)
+  await audit(me.id, 'review.delete', 'review', id, { product_id: data[0].product_id, rating: data[0].rating });
+}
