@@ -31,4 +31,11 @@ export async function getProduct(slug: string): Promise<Product | null> {
   return (data as Product | null) ?? null;
 }
 
+/** منتجات بمعرّفاتها (لصفحة المفضلة). المعرّفات يجب أن تكون UUID متحقَّقًا منها مسبقًا. */
+export async function getProductsByIds(ids: string[]): Promise<Product[]> {
+  if (ids.length === 0) return [];
+  const { data } = await sb().from('storefront_products').select(COLS).in('id', ids.slice(0, 100));
+  return (data ?? []) as Product[];
+}
+
 export const featureList = (f: unknown): string[] => (Array.isArray(f) ? f.filter((x): x is string => typeof x === 'string').slice(0, 12) : []);

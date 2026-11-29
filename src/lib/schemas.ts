@@ -5,6 +5,12 @@ export const CheckoutBody = z.object({
   quantity: z.number().int().min(1).max(5).default(1),
 }).strict();                                           // يرفض أي حقل زائد (Mass Assignment) مثل price
 
+// ================= المفضلة =================
+export const WishlistAdd = z.object({
+  productIds: z.array(z.string().uuid()).min(1).max(100),   // مصفوفة لدعم دمج مفضلة الزائر عند الدخول
+}).strict();
+export const WishlistRemove = z.object({ productId: z.string().uuid() }).strict();
+
 // ================= الإدارة =================
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug').max(100);
 const httpsUrl = z.string().max(500).url().refine((u) => u.startsWith('https://'), 'https only');

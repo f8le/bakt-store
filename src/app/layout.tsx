@@ -5,6 +5,8 @@ import { SITE } from '@/lib/site';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import { WishlistProvider } from '@/components/WishlistProvider';
+import { currentUser } from '@/lib/auth';
 
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700'], variable: '--font-plex', display: 'swap' });
 
@@ -22,15 +24,18 @@ export const viewport: Viewport = {
   themeColor: [{ media: '(prefers-color-scheme: light)', color: '#f6f8f7' }, { media: '(prefers-color-scheme: dark)', color: '#0a0e0c' }],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await currentUser();
   return (
     <html lang="ar" dir="rtl" className={plex.variable} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body className="flex min-h-screen flex-col bg-page font-sans text-neutral-900 antialiased transition-colors">
+        <WishlistProvider loggedIn={!!user}>
         <Header />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
         <Footer />
         <WhatsAppButton />
+        </WishlistProvider>
       </body>
     </html>
   );
