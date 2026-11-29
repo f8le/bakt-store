@@ -20,7 +20,7 @@ export default async function AdminProducts() {
                 <td className="p-3 font-medium">{p.name}</td><td>{TYPE_LABELS[p.product_type]}</td><td>{formatSAR(p.price_halalas)}</td>
                 <td className={p.available === 0 ? 'font-bold text-red-600' : ''}><Link href={`/admin/inventory/${p.id}`} className="underline">{p.available}</Link></td>
                 <td>{p.is_active ? <span className="text-green-700">نشط</span> : <span className="text-neutral-400">موقوف</span>}</td>
-                <td className="flex gap-3 whitespace-nowrap p-3"><Link href={`/admin/products/${p.id}`} className="text-brand">تعديل</Link>
+                <td className="flex gap-3 whitespace-nowrap p-3"><Link href={`/admin/products/${p.id}`} className="text-accent">تعديل</Link>
                   <DeleteButton url={`/api/admin/products/${p.id}`} confirmText={`حذف «${p.name}»؟ سيختفي من المتجر وتبقى سجلات طلباته.`} /></td>
               </tr>
             ))}

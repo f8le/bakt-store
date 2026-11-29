@@ -3,6 +3,9 @@ import { notFound } from 'next/navigation';
 import { SITE } from '@/lib/site';
 import { featureList, getProduct } from '@/lib/storefront';
 import { formatSAR, TYPE_LABELS } from '@/lib/format';
+import WishlistButton from '@/components/WishlistButton';
+import ProductReviews from '@/components/ProductReviews';
+import Stars from '@/components/Stars';
 import BuyButton from '@/components/BuyButton';
 
 export const dynamic = 'force-dynamic';
@@ -27,8 +30,10 @@ export default async function ProductPage({ params }: Props) {
     image: p.image_url ?? undefined, brand: { '@type': 'Brand', name: SITE.nameAr },
     offers: { '@type': 'Offer', priceCurrency: 'SAR', price: (p.price_halalas / 100).toFixed(2), url: `${SITE.url}/products/${p.slug}`,
       availability: p.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' },
+    aggregateRating: p.rating_count > 0 ? { '@type': 'AggregateRating', ratingValue: Number(p.rating_avg), reviewCount: p.rating_count } : undefined,
   };
   return (
+    <div className="space-y-12">
     <div className="grid gap-6 md:grid-cols-2">
       {/* escape لمنع كسر وسم script من بيانات المنتج */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
@@ -39,7 +44,10 @@ export default async function ProductPage({ params }: Props) {
       </div>
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">{p.name}</h1>
-        <div className="text-sm text-neutral-500">{[TYPE_LABELS[p.product_type], p.duration].filter(Boolean).join(' • ')}</div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-500">
+          <span>{[TYPE_LABELS[p.product_type], p.duration].filter(Boolean).join(' • ')}</span>
+          {p.rating_count > 0 && <a href="#reviews" className="flex items-center gap-1.5 hover:text-accent"><Stars value={Number(p.rating_avg)} /> {Number(p.rating_avg).toFixed(1)} ({p.rating_count})</a>}
+        </div>
         <div className="flex items-baseline gap-3">
           <span className="text-3xl font-bold">{formatSAR(p.price_halalas)}</span>
           {p.compare_at_halalas && p.compare_at_halalas > p.price_halalas && <s className="text-neutral-400">{formatSAR(p.compare_at_halalas)}</s>}
@@ -47,8 +55,11 @@ export default async function ProductPage({ params }: Props) {
         {p.description && <p className="whitespace-pre-wrap leading-7 text-neutral-700">{p.description}</p>}
         {features.length > 0 && <ul className="list-inside list-disc space-y-1 text-neutral-700">{features.map((f) => <li key={f}>{f}</li>)}</ul>}
         <BuyButton productId={p.id} slug={p.slug} inStock={p.in_stock} />
-        <p className="text-xs text-neutral-500">يُسلَّم المنتج تلقائيًا في حسابك بعد تأكيد الدفع. راجع <a href="/refund" className="text-brand underline">سياسة الاسترجاع</a> قبل الشراء.</p>
+        <WishlistButton productId={p.id} variant="full" />
+        <p className="text-xs text-neutral-500">يُسلَّم المنتج تلقائيًا في حسابك بعد تأكيد الدفع. راجع <a href="/refund" className="text-accent underline">سياسة الاسترجاع</a> قبل الشراء.</p>
       </div>
+    </div>
+    <ProductReviews p={p} />
     </div>
   );
 }

@@ -1,9 +1,36 @@
 import { z } from 'zod';
 
-export const CheckoutBody = z.object({
+const CartLine = z.object({
   productId: z.string().uuid(),
   quantity: z.number().int().min(1).max(5).default(1),
 }).strict();                                           // يرفض أي حقل زائد (Mass Assignment) مثل price
+const CartLines = z.array(CartLine).min(1).max(10)
+  .refine((a) => new Set(a.map((l) => l.productId)).size === a.length, 'duplicate product');
+export const CouponCode = z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{3,30}$/, 'coupon');
+
+// الدفع: منتجات السلة + كوبون اختياري. الأسعار والخصم تُحسب في قاعدة البيانات فقط
+export const CheckoutBody = z.object({
+  items: CartLines,
+  couponCode: CouponCode.optional(),
+}).strict();
+export const QuoteBody = CheckoutBody;
+// حفظ سلة المستخدم (قد تكون فارغة)
+export const CartPut = z.object({ items: z.array(CartLine).max(10)
+  .refine((a) => new Set(a.map((l) => l.productId)).size === a.length, 'duplicate product') }).strict();
+
+// ================= المفضلة =================
+export const WishlistAdd = z.object({
+  productIds: z.array(z.string().uuid()).min(1).max(100),   // مصفوفة لدعم دمج مفضلة الزائر عند الدخول
+}).strict();
+export const WishlistRemove = z.object({ productId: z.string().uuid() }).strict();
+
+// ================= التقييمات =================
+export const ReviewInput = z.object({
+  productId: z.string().uuid(),
+  rating: z.number().int().min(1).max(5),
+  // التعليق اختياري؛ الفارغ بعد التنظيف يُحفظ null
+  comment: z.string().trim().max(500).nullable().optional().transform((v) => (v ? v : null)),
+}).strict();
 
 // ================= الإدارة =================
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug').max(100);
@@ -29,5 +56,15 @@ export const InventoryAdd = z.object({
   productId: z.string().uuid(),
   items: z.array(z.string().trim().min(1).max(2000)).min(1).max(500),
 }).strict();
+
+export const CouponInput = z.object({
+  code: CouponCode,
+  amount_halalas: z.number().int().min(100).max(10_000_000),        // من 1 إلى 100,000 ر.س
+  expires_at: z.string().datetime({ offset: true }).nullable().optional(),
+  max_uses: z.number().int().min(1).max(1_000_000).nullable().optional(),
+  once_per_customer: z.boolean().default(false),
+  product_ids: z.array(z.string().uuid()).max(200).default([]),   // فارغة = كل المتجر
+}).strict();
+export const CouponPatch = z.object({ is_active: z.boolean() }).strict();
 
 export const CategoryInput = z.object({ name: z.string().trim().min(1).max(60), slug }).strict();

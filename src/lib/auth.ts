@@ -4,6 +4,14 @@ import { admin } from './supabase/admin';
 
 import { HttpError } from './http-error';
 export { HttpError };
+import { cache } from 'react';
+
+/** المستخدم الحالي أو null، مرة واحدة لكل طلب (يشاركها الـ Header والـ layout) */
+export const currentUser = cache(async () => {
+  const sb = await userClient();
+  const { data: { user } } = await sb.auth.getUser();
+  return user;
+});
 
 export async function requireUser() {
   const sb = await userClient();

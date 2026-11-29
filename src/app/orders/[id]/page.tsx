@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requirePageUser } from '@/lib/auth';
-import { FULFIL_LABELS, PAY_LABELS, UUID_RE, formatSAR } from '@/lib/format';
+import { FULFIL_LABELS, PAY_LABELS, UUID_RE } from '@/lib/format';
 import { SITE } from '@/lib/site';
 import AutoRefresh from '@/components/AutoRefresh';
+import OrderSummary from '@/components/OrderSummary';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'تفاصيل الطلب', robots: { index: false } };
@@ -13,7 +14,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   if (!UUID_RE.test(id)) notFound();
   const { sb } = await requirePageUser(`/orders/${id}`);
-  const { data: o } = await sb.from('orders').select('id,product_name,quantity,total_halalas,payment_status,fulfillment_status,created_at').eq('id', id).maybeSingle();
+  const { data: o } = await sb.from('orders').select('id,product_name,quantity,subtotal_halalas,discount_halalas,total_halalas,coupon_code,payment_status,fulfillment_status,created_at').eq('id', id).maybeSingle();
   if (!o) notFound();
   // الحالة الموثوقة تأتي من قاعدة البيانات (يحدّثها الـ Webhook فقط) وليس من معاملات الرابط
 
@@ -23,8 +24,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       {waiting && <AutoRefresh />}
       <div className="card space-y-2 p-5">
         <h1 className="text-xl font-bold">الطلب</h1>
-        <div>{o.product_name} × {o.quantity}</div>
-        <div className="font-bold">{formatSAR(o.total_halalas)}</div>
+        <OrderSummary sb={sb} order={o} />
         <div className="flex flex-wrap gap-2 text-sm">
           <span className="rounded-full bg-neutral-100 px-3 py-1">الدفع: {PAY_LABELS[o.payment_status]}</span>
           <span className="rounded-full bg-neutral-100 px-3 py-1">التسليم: {FULFIL_LABELS[o.fulfillment_status]}</span>
@@ -46,7 +46,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       {o.payment_status === 'paid' && o.fulfillment_status === 'failed' && (
         <div className="card space-y-2 border-amber-300 bg-amber-50 p-5 text-amber-900">
           <p className="font-semibold">تم الدفع لكن تعذّر التسليم تلقائيًا.</p>
-          <p className="text-sm">لا تقلق، حقك محفوظ. تواصل معنا وأرسل رقم الطلب وسنعالجه أو نسترد المبلغ: {SITE.email} — ديسكورد: {SITE.discord}</p>
+          <p className="text-sm">لا تقلق، حقك محفوظ. تواصل معنا وأرسل رقم الطلب وسنعالجه أو نسترد المبلغ: <span dir="ltr">+{SITE.whatsapp}</span> (واتساب) — {SITE.email} — ديسكورد: {SITE.discord}</p>
           <p className="select-all text-xs" dir="ltr">{o.id}</p>
         </div>
       )}

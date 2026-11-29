@@ -1,11 +1,57 @@
 @import "tailwindcss";
+
+/* الوضع الداكن يُفعَّل بكلاس .dark على <html> (يضبطه ThemeToggle + سكربت منع الوميض في layout) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --color-brand: #5b3df5;
-  --color-brand-dark: #4529d6;
-  --font-sans: var(--font-tajawal), system-ui, "Segoe UI", Tahoma, sans-serif;
+  /* أخضر نيون: للتعبئة (أزرار، شارات) مع نص داكن فوقه */
+  --color-brand: #2bf07a;
+  --color-brand-dark: #1ed468;
+  --color-brand-ink: #03190b;
+  /* أخضر مقروء للنصوص والروابط (يتغيّر حسب الوضع) */
+  --color-accent: #0b8a3e;
+  --color-surface: #ffffff;
+  --color-page: #f6f8f7;
+  --font-sans: var(--font-plex), system-ui, "Segoe UI", Tahoma, sans-serif;
 }
+
+/* الوضع الداكن: نعكس سلّم الرمادي ونعدّل ألوان الحالات بدل تعديل كل صفحة */
+.dark {
+  color-scheme: dark;
+  --color-accent: #4dff98;
+  --color-surface: #121815;
+  --color-page: #0a0e0c;
+  --color-neutral-50: #161d19;
+  --color-neutral-100: #1c2520;
+  --color-neutral-200: #26302a;
+  --color-neutral-300: #34413a;
+  --color-neutral-400: #6d7c74;
+  --color-neutral-500: #93a39a;
+  --color-neutral-600: #b4c2ba;
+  --color-neutral-700: #cdd8d2;
+  --color-neutral-800: #e2eae6;
+  --color-neutral-900: #eef4f1;
+  --color-red-50: #2a1214;
+  --color-red-300: #7a2a30;
+  --color-red-600: #ff7a80;
+  --color-red-700: #ff8f94;
+  --color-red-800: #ffb0b3;
+  --color-green-50: #0f2418;
+  --color-green-300: #1f6a3c;
+  --color-green-700: #6cf0a2;
+  --color-green-800: #9af5bf;
+  --color-amber-50: #2a2110;
+  --color-amber-300: #7a5a1c;
+  --color-amber-900: #ffd98a;
+}
+
+/* لون الحدود الافتراضي (Tailwind 4 يجعله currentColor فيظهر أبيض في الداكن): يتبع الوضع */
+@layer base { *, ::after, ::before, ::backdrop { border-color: var(--color-neutral-200); } }
 html { -webkit-tap-highlight-color: transparent; }
-.card { @apply rounded-2xl border border-neutral-200 bg-white shadow-sm; }
-.btn { @apply inline-flex items-center justify-center rounded-xl bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50; }
-.btn-ghost { @apply inline-flex items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-neutral-100; }
-.input { @apply w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20; }
+::selection { background: color-mix(in oklab, var(--color-brand) 45%, transparent); }
+
+.card { @apply rounded-2xl border border-neutral-200 bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_16px_-8px_rgb(0_0_0/0.08)]; }
+.dark .card { @apply shadow-none; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 font-bold text-brand-ink transition hover:bg-brand-dark hover:shadow-[0_0_24px_-4px_var(--color-brand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none; }
+.btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-surface px-4 py-2 text-sm font-medium transition hover:bg-neutral-100; }
+.input { @apply w-full rounded-xl border border-neutral-300 bg-surface px-4 py-3 outline-none transition placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/25; }
