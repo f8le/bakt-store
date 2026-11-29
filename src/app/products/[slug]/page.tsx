@@ -47,7 +47,7 @@ export default async function ProductPage({ params }: Props) {
         {p.description && <p className="whitespace-pre-wrap leading-7 text-neutral-700">{p.description}</p>}
         {features.length > 0 && <ul className="list-inside list-disc space-y-1 text-neutral-700">{features.map((f) => <li key={f}>{f}</li>)}</ul>}
         <BuyButton productId={p.id} slug={p.slug} inStock={p.in_stock} />
-        <p className="text-xs text-neutral-500">يُسلَّم المنتج تلقائيًا في حسابك بعد تأكيد الدفع. راجع <a href="/refund" className="text-brand underline">سياسة الاسترجاع</a> قبل الشراء.</p>
+        <p className="text-xs text-neutral-500">يُسلَّم المنتج تلقائيًا في حسابك بعد تأكيد الدفع. راجع <a href="/refund" className="text-accent underline">سياسة الاسترجاع</a> قبل الشراء.</p>
       </div>
     </div>
   );

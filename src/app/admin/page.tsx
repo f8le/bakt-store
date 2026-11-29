@@ -30,7 +30,7 @@ export default async function Dashboard() {
         </section>
         <section className="card p-4"><h2 className="mb-2 font-bold">مخزون منخفض (≤ 5)</h2>
           {s.low_stock.length === 0 ? <p className="text-sm text-neutral-500">لا شيء.</p> : (
-            <ul className="divide-y text-sm">{s.low_stock.map((p) => <li key={p.id} className="flex justify-between py-2"><Link className="text-brand" href={`/admin/inventory/${p.id}`}>{p.name}</Link><span className={p.available === 0 ? 'font-bold text-red-600' : ''}>{p.available}</span></li>)}</ul>)}
+            <ul className="divide-y text-sm">{s.low_stock.map((p) => <li key={p.id} className="flex justify-between py-2"><Link className="text-accent" href={`/admin/inventory/${p.id}`}>{p.name}</Link><span className={p.available === 0 ? 'font-bold text-red-600' : ''}>{p.available}</span></li>)}</ul>)}
         </section>
       </div>
     </div>

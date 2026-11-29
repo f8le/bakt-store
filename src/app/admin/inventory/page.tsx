@@ -16,7 +16,7 @@ export default async function InventoryIndex() {
               <tr key={r.product_id}>
                 <td className="p-3 font-medium">{r.name}{!r.is_active && <span className="ms-2 text-xs text-neutral-400">(موقوف)</span>}</td>
                 <td className={Number(r.available) === 0 ? 'font-bold text-red-600' : ''}>{Number(r.available)}</td><td>{Number(r.sold)}</td>
-                <td className="p-3"><Link href={`/admin/inventory/${r.product_id}`} className="text-brand">إدارة</Link></td>
+                <td className="p-3"><Link href={`/admin/inventory/${r.product_id}`} className="text-accent">إدارة</Link></td>
               </tr>
             ))}
             {rows.length === 0 && <tr><td colSpan={4} className="p-8 text-center text-neutral-500">أضف منتجًا أولًا.</td></tr>}

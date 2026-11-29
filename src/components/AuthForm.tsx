@@ -41,11 +41,11 @@ export default function AuthForm({ mode, next }: { mode: 'login' | 'signup'; nex
       <input name="password" type="password" required minLength={signup ? 8 : undefined} placeholder="كلمة المرور" className="input" autoComplete={signup ? 'new-password' : 'current-password'} dir="ltr" />
       {signup && <input name="confirm" type="password" required placeholder="تأكيد كلمة المرور" className="input" autoComplete="new-password" dir="ltr" />}
       {msg && <p role="alert" className={`rounded-lg p-3 text-sm ${msg.type === 'err' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>{msg.text}</p>}
-      {!signup && <p className="text-sm"><Link className="text-brand" href="/forgot-password">نسيت كلمة المرور؟</Link></p>}
+      {!signup && <p className="text-sm"><Link className="text-accent" href="/forgot-password">نسيت كلمة المرور؟</Link></p>}
       <button className="btn w-full" disabled={busy}>{busy ? 'لحظة…' : signup ? 'إنشاء الحساب' : 'دخول'}</button>
       <p className="text-center text-sm text-neutral-500">
-        {signup ? <>لديك حساب؟ <Link className="text-brand" href={`/login?next=${encodeURIComponent(next)}`}>سجّل الدخول</Link></>
-                : <>ليس لديك حساب؟ <Link className="text-brand" href={`/signup?next=${encodeURIComponent(next)}`}>أنشئ حسابًا</Link></>}
+        {signup ? <>لديك حساب؟ <Link className="text-accent" href={`/login?next=${encodeURIComponent(next)}`}>سجّل الدخول</Link></>
+                : <>ليس لديك حساب؟ <Link className="text-accent" href={`/signup?next=${encodeURIComponent(next)}`}>أنشئ حسابًا</Link></>}
       </p>
     </form>
   );

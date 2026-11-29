@@ -5,28 +5,55 @@ import ProductCard from '@/components/ProductCard';
 
 export const dynamic = 'force-dynamic'; // المخزون يجب أن يكون دقيقًا
 
+const features: [string, string, string][] = [
+  ['تسليم تلقائي', 'يصلك منتجك في حسابك فور تأكيد الدفع', 'M13 2 3 14h9l-1 8 10-12h-9l1-8z'],
+  ['دفع آمن', 'عبر بوابة دفع مرخّصة، ولا نخزّن بيانات بطاقتك', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+  ['دعم مباشر', 'عبر البريد أو ديسكورد', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
+];
+
 export default async function Home() {
   const products = await listProducts({ limit: 12 });
   return (
-    <div className="space-y-8">
-      <section className="rounded-3xl bg-gradient-to-l from-brand to-brand-dark p-8 text-white md:p-12">
-        <h1 className="text-3xl font-bold md:text-4xl">{SITE.nameAr} <span className="text-white/60">| {SITE.nameEn}</span></h1>
-        <p className="mt-3 max-w-xl text-white/85">{SITE.tagline}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/products" className="rounded-xl bg-white px-5 py-3 font-semibold text-brand">تصفّح المنتجات</Link>
-          <Link href="/faq" className="rounded-xl border border-white/40 px-5 py-3 font-semibold">كيف أشتري؟</Link>
+    <div className="space-y-10">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-transparent bg-[#07110b] dark:border-brand/20 p-8 text-white md:p-14">
+        {/* توهج نيون خلفي + شبكة خفيفة */}
+        <div aria-hidden className="pointer-events-none absolute -top-24 start-1/4 h-72 w-72 rounded-full bg-brand/30 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 end-0 h-80 w-80 rounded-full bg-brand/15 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:32px_32px]" />
+        <div className="relative">
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" /> تسليم فوري على مدار الساعة
+          </span>
+          <h1 className="mt-5 text-4xl font-bold leading-tight md:text-6xl">
+            {SITE.nameAr} <span className="text-brand [text-shadow:0_0_32px_rgb(43_240_122/0.5)]">{SITE.nameEn}</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-lg text-white/70">{SITE.tagline}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/products" className="btn">تصفّح المنتجات</Link>
+            <Link href="/faq" className="inline-flex items-center rounded-xl border border-white/20 px-5 py-3 font-semibold transition hover:bg-white/10">كيف أشتري؟</Link>
+          </div>
         </div>
       </section>
-      <section className="grid gap-3 text-sm sm:grid-cols-3">
-        {[['تسليم تلقائي', 'يصلك منتجك في حسابك فور تأكيد الدفع'], ['دفع آمن', 'عبر بوابة دفع مرخّصة، ولا نخزّن بيانات بطاقتك'], ['دعم مباشر', 'عبر البريد أو ديسكورد']].map(([t, d]) => (
-          <div key={t} className="card p-4"><div className="font-bold">{t}</div><div className="mt-1 text-neutral-500">{d}</div></div>
+
+      <section className="grid gap-3 sm:grid-cols-3">
+        {features.map(([t, d, icon]) => (
+          <div key={t} className="card flex items-start gap-3 p-5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/15 text-accent">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
+            </span>
+            <div><div className="font-bold">{t}</div><div className="mt-1 text-sm text-neutral-500">{d}</div></div>
+          </div>
         ))}
       </section>
+
       <section>
-        <div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-bold">المنتجات</h2><Link href="/products" className="text-sm text-brand">عرض الكل</Link></div>
+        <div className="mb-4 flex items-end justify-between">
+          <h2 className="text-2xl font-bold">المنتجات</h2>
+          <Link href="/products" className="text-sm font-medium text-accent hover:underline">عرض الكل ←</Link>
+        </div>
         {products.length === 0
           ? <p className="card p-10 text-center text-neutral-500">لا توجد منتجات حاليًا، عُد قريبًا.</p>
-          : <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
+          : <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
       </section>
     </div>
   );

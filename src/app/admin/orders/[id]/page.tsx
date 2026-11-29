@@ -13,7 +13,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
   const { order: o } = d;
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between"><h1 className="text-2xl font-bold">طلب <span dir="ltr" className="text-lg">{o.id.slice(0, 8)}</span></h1><Link href="/admin/orders" className="text-sm text-brand">كل الطلبات</Link></div>
+      <div className="flex items-center justify-between"><h1 className="text-2xl font-bold">طلب <span dir="ltr" className="text-lg">{o.id.slice(0, 8)}</span></h1><Link href="/admin/orders" className="text-sm text-accent">كل الطلبات</Link></div>
       <section className="card grid gap-2 p-4 text-sm sm:grid-cols-2">
         <div>العميل: <span dir="ltr">{d.email}</span></div><div>المنتج: {o.product_name} × {o.quantity}</div>
         <div>المبلغ: <b>{formatSAR(o.total_halalas)}</b></div><div>التاريخ: {new Date(o.created_at).toLocaleString('ar-SA-u-nu-latn')}</div>

@@ -1,11 +1,15 @@
 import type { Metadata, Viewport } from 'next';
-import { Tajawal } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import './globals.css';
 import { SITE } from '@/lib/site';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
-const tajawal = Tajawal({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700'], variable: '--font-tajawal', display: 'swap' });
+// خط احتياطي إلى أن تُضاف ملفات خط ثمانية في public/fonts (انظر globals.css)
+const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700'], variable: '--font-plex', display: 'swap' });
+
+// يُنفَّذ قبل الرسم: يطبّق الوضع المحفوظ أو وضع النظام، فلا يومض الفاتح قبل الداكن
+const themeScript = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -13,14 +17,18 @@ export const metadata: Metadata = {
   description: SITE.tagline,
   openGraph: { siteName: SITE.nameAr, locale: 'ar_SA', type: 'website' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#5b3df5' };
+export const viewport: Viewport = {
+  width: 'device-width', initialScale: 1,
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#f6f8f7' }, { media: '(prefers-color-scheme: dark)', color: '#0a0e0c' }],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={tajawal.variable}>
-      <body className="flex min-h-screen flex-col bg-neutral-50 font-sans text-neutral-900 antialiased">
+    <html lang="ar" dir="rtl" className={plex.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <body className="flex min-h-screen flex-col bg-page font-sans text-neutral-900 antialiased transition-colors">
         <Header />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
         <Footer />
       </body>
     </html>

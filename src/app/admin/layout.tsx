@@ -8,7 +8,7 @@ const nav = [['/admin', 'الرئيسية'], ['/admin/products', 'المنتجا
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="space-y-5">
-      <nav className="-mx-4 flex gap-2 overflow-x-auto border-b bg-white px-4 py-2 text-sm">
+      <nav className="-mx-4 flex gap-2 overflow-x-auto border-b bg-surface px-4 py-2 text-sm">
         {nav.map(([href, label]) => <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-2 hover:bg-neutral-100">{label}</Link>)}
       </nav>
       {children}
