@@ -1,9 +1,10 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import ImageManager from './ImageManager';
 
 type Cat = { id: string; name: string };
-type P = { id?: string; name?: string; slug?: string; description?: string | null; image_url?: string | null; price_halalas?: number; compare_at_halalas?: number | null;
+type P = { id?: string; name?: string; slug?: string; description?: string | null; image_url?: string | null; images?: string[] | null; price_halalas?: number; compare_at_halalas?: number | null;
   category_id?: string | null; duration?: string | null; product_type?: string; features?: unknown; delivery_instructions?: string | null; is_active?: boolean };
 
 const toHalalas = (v: string): number | null => { const t = v.trim().replace(',', '.'); return /^\d+(\.\d{1,2})?$/.test(t) ? Math.round(Number(t) * 100) : null; };
@@ -13,6 +14,8 @@ export default function ProductForm({ product, categories }: { product?: P; cate
   const router = useRouter();
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const editing = !!product?.id;
+  const [images, setImages] = useState<string[]>([product?.image_url, ...(product?.images ?? [])].filter((x): x is string => !!x));
+  const [uploading, setUploading] = useState(0);
   const feats = Array.isArray(product?.features) ? (product!.features as string[]).join('\n') : '';
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -24,7 +27,7 @@ export default function ProductForm({ product, categories }: { product?: P; cate
     if (price === null || (cmpRaw && cmp === null)) return setErr('السعر غير صالح (مثال: 25 أو 25.50)');
     const s = (k: string) => String(f.get(k) ?? '').trim() || null;
     const body = {
-      name: String(f.get('name')).trim(), slug: String(f.get('slug')).trim().toLowerCase(), description: s('description'), image_url: s('image_url'),
+      name: String(f.get('name')).trim(), slug: String(f.get('slug')).trim().toLowerCase(), description: s('description'), image_url: images[0] ?? null, images: images.slice(1),
       price_halalas: price, compare_at_halalas: cmp, category_id: s('category_id'), duration: s('duration'), product_type: String(f.get('product_type')),
       features: String(f.get('features')).split('\n').map((x) => x.trim()).filter(Boolean), delivery_instructions: s('delivery_instructions'), is_active: f.get('is_active') === 'on',
     };
@@ -46,13 +49,13 @@ export default function ProductForm({ product, categories }: { product?: P; cate
         <option value="code">كود</option><option value="account">حساب</option><option value="subscription">اشتراك</option><option value="key">مفتاح تفعيل</option></select></label>
       <label className="space-y-1 text-sm">التصنيف<select name="category_id" defaultValue={product?.category_id ?? ''} className="input"><option value="">بدون</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       <label className="space-y-1 text-sm">مدة الاشتراك<input name="duration" maxLength={60} defaultValue={product?.duration ?? ''} className="input" placeholder="شهر / سنة" /></label>
-      <label className="space-y-1 text-sm">رابط الصورة (https)<input name="image_url" type="url" maxLength={500} defaultValue={product?.image_url ?? ''} className="input" dir="ltr" /></label>
+      <div className="md:col-span-2"><ImageManager initial={images} onChange={setImages} onUploading={setUploading} /></div>
       <label className="space-y-1 text-sm md:col-span-2">الوصف<textarea name="description" rows={3} maxLength={5000} defaultValue={product?.description ?? ''} className="input" /></label>
       <label className="space-y-1 text-sm">المميزات (سطر لكل ميزة، حتى 12)<textarea name="features" rows={4} defaultValue={feats} className="input" /></label>
       <label className="space-y-1 text-sm">تعليمات بعد الشراء (تظهر للمشتري فقط)<textarea name="delivery_instructions" rows={4} maxLength={3000} defaultValue={product?.delivery_instructions ?? ''} className="input" /></label>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={product?.is_active ?? true} /> المنتج نشط (ظاهر للعملاء)</label>
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 md:col-span-2">{err}</p>}
-      <div className="md:col-span-2"><button className="btn" disabled={busy}>{busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'إضافة المنتج'}</button></div>
+      <div className="md:col-span-2"><button className="btn" disabled={busy || uploading > 0}>{uploading > 0 ? 'انتظر اكتمال رفع الصور…' : busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'إضافة المنتج'}</button></div>
     </form>
   );
 }

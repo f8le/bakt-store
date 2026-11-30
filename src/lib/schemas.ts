@@ -40,7 +40,8 @@ export const ProductInput = z.object({
   name: z.string().trim().min(1).max(120),
   slug,
   description: z.string().trim().max(5000).nullable().optional(),
-  image_url: httpsUrl.nullable().optional(),
+  image_url: httpsUrl.nullable().optional(),               // الصورة الرئيسية
+  images: z.array(httpsUrl).max(8).default([]),               // صور المعرض الإضافية
   price_halalas: z.number().int().min(0).max(10_000_000),          // حتى 100,000 ر.س
   compare_at_halalas: z.number().int().min(0).max(10_000_000).nullable().optional(),
   category_id: z.string().uuid().nullable().optional(),
