@@ -39,6 +39,13 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   return (data ?? []) as Product[];
 }
 
+export type PublicSlide = { id: string; title: string; subtitle: string | null; badge: string | null; image_url: string | null; button_text: string | null; button_link: string | null };
+/** شرائح البانر المفعّلة (RLS يُظهر المفعّلة فقط) */
+export async function listSlides(): Promise<PublicSlide[]> {
+  const { data } = await sb().from('banner_slides').select('id,title,subtitle,badge,image_url,button_text,button_link').order('sort_order').order('created_at').limit(10);
+  return (data ?? []) as PublicSlide[];
+}
+
 export type PublicReview = { id: string; rating: number; comment: string | null; created_at: string; edited: boolean; reviewer: string };
 
 export async function listReviews(productId: string): Promise<PublicReview[]> {

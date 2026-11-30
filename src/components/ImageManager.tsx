@@ -1,24 +1,8 @@
 'use client';
 import { useRef, useState } from 'react';
+import { uploadImage } from '@/lib/image-upload';
 
 const MAX_IMAGES = 9;          // رئيسية + 8 إضافية
-const MAX_SIDE = 1600;         // أكبر بُعد بعد الضغط
-
-/** ضغط في المتصفح قبل الرفع: تصغير إلى 1600px وتحويل لـ WEBP. GIF يُرفع كما هو (للحفاظ على الحركة) */
-async function compress(file: File): Promise<Blob> {
-  if (file.type === 'image/gif') return file;
-  try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
-    canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    bmp.close();
-    const out = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', 0.85));
-    return out && out.size < file.size ? out : file;   // نختار الأصغر
-  } catch { return file; }                              // صيغة لا يفكّها المتصفح (مثل HEIC أحيانًا): نرسلها والسيرفر يقرر
-}
-
 type Item = { key: string; url?: string; preview?: string; status: 'done' | 'uploading' | 'error'; error?: string };
 
 /** قائمة صور المنتج: الأولى هي الرئيسية. onChange يعيد روابط الصور المرفوعة بالترتيب */
@@ -47,12 +31,8 @@ export default function ImageManager({ initial, onChange, onUploading }: { initi
     await Promise.all(picked.map(async (f, i) => {
       const key = pending[i].key;
       let patch: Partial<Item>;
-      try {
-        const fd = new FormData(); fd.append('file', await compress(f), f.name);
-        const r = await fetch('/api/admin/uploads', { method: 'POST', body: fd });
-        const d = await r.json().catch(() => ({}));
-        patch = r.ok ? { url: d.url, status: 'done' } : { status: 'error', error: d.error ?? 'تعذّر الرفع' };
-      } catch { patch = { status: 'error', error: 'تحقق من اتصالك' }; }
+      try { patch = { url: await uploadImage(f, 'products'), status: 'done' }; }
+      catch (e) { patch = { status: 'error', error: e instanceof Error ? e.message : 'تعذّر الرفع' }; }
       cur = cur.map((it) => (it.key === key ? { ...it, ...patch } : it));
       commit(cur);
     }));

@@ -129,3 +129,11 @@ export async function listCouponsAdmin() {
     applies_to_all: boolean; is_active: boolean; created_at: string; used_paid: number; product_names: string[] | null;
   }[];
 }
+
+export type Slide = { id: string; title: string; subtitle: string | null; badge: string | null; image_url: string | null;
+  button_text: string | null; button_link: string | null; sort_order: number; is_active: boolean };
+export async function listSlidesAdmin() {
+  await requireAdmin();
+  const { data } = await admin().from('banner_slides').select('id,title,subtitle,badge,image_url,button_text,button_link,sort_order,is_active').order('sort_order').order('created_at');
+  return (data ?? []) as Slide[];
+}

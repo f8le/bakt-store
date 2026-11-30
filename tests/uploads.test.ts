@@ -21,7 +21,7 @@ before(async () => { U = await import('../src/lib/uploads'); S = await import('.
 const bytes = (...h: number[]) => new Uint8Array([...h, ...new Array(64).fill(0)]);
 const JPG = bytes(0xff, 0xd8, 0xff, 0xe0), PNG = bytes(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a), GIF = bytes(0x47, 0x49, 0x46, 0x38, 0x39, 0x61);
 const WEBP = bytes(0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4, 0x57, 0x45, 0x42, 0x50);
-const blob = (b: Uint8Array, type = 'image/png') => new Blob([b], { type });
+const blob = (b: Uint8Array, type = 'image/png') => new Blob([b as BlobPart], { type });
 
 test('sniffImage: يتعرف على الصيغ من المحتوى، ويرفض SVG وHTML وغيرها', () => {
   assert.equal(U.sniffImage(JPG)?.type, 'image/jpeg'); assert.equal(U.sniffImage(PNG)?.type, 'image/png');

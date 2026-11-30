@@ -46,7 +46,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       {o.payment_status === 'paid' && o.fulfillment_status === 'failed' && (
         <div className="card space-y-2 border-amber-300 bg-amber-50 p-5 text-amber-900">
           <p className="font-semibold">تم الدفع لكن تعذّر التسليم تلقائيًا.</p>
-          <p className="text-sm">لا تقلق، حقك محفوظ. تواصل معنا وأرسل رقم الطلب وسنعالجه أو نسترد المبلغ: <span dir="ltr">+{SITE.whatsapp}</span> (واتساب) — {SITE.email} — ديسكورد: {SITE.discord}</p>
+          <p className="text-sm">لا تقلق، حقك محفوظ. تواصل معنا وأرسل رقم الطلب وسنعالجه أو نسترد المبلغ: <span dir="ltr">+{SITE.whatsapp}</span> (واتساب) — <span dir="ltr">{SITE.email}</span></p>
           <p className="select-all text-xs" dir="ltr">{o.id}</p>
         </div>
       )}
