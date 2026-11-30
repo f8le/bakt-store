@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = { title: 'لوحة الإدارة', robots: { index: false, follow: false } };
-const nav = [['/admin', 'الرئيسية'], ['/admin/products', 'المنتجات'], ['/admin/inventory', 'المخزون'], ['/admin/orders', 'الطلبات'], ['/admin/customers', 'العملاء'], ['/admin/reviews', 'التقييمات'], ['/admin/coupons', 'الكوبونات'], ['/admin/audit', 'السجل']];
+const nav = [['/admin', 'الرئيسية'], ['/admin/banner', 'البانر'], ['/admin/products', 'المنتجات'], ['/admin/inventory', 'المخزون'], ['/admin/orders', 'الطلبات'], ['/admin/customers', 'العملاء'], ['/admin/reviews', 'التقييمات'], ['/admin/coupons', 'الكوبونات'], ['/admin/audit', 'السجل']];
 
 // الـ layout للعرض فقط. كل صفحة وكل دالة بيانات تتحقق من الصلاحية بنفسها
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

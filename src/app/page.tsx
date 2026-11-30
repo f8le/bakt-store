@@ -1,20 +1,23 @@
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
-import { listProducts } from '@/lib/storefront';
+import { listProducts, listSlides } from '@/lib/storefront';
 import ProductCard from '@/components/ProductCard';
+import HeroSlider from '@/components/HeroSlider';
 
 export const dynamic = 'force-dynamic'; // المخزون يجب أن يكون دقيقًا
 
 const features: [string, string, string][] = [
   ['تسليم تلقائي', 'يصلك منتجك في حسابك فور تأكيد الدفع', 'M13 2 3 14h9l-1 8 10-12h-9l1-8z'],
   ['دفع آمن', 'عبر بوابة دفع مرخّصة، ولا نخزّن بيانات بطاقتك', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
-  ['دعم مباشر', 'عبر واتساب أو البريد أو ديسكورد', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
+  ['دعم مباشر', 'عبر واتساب أو البريد الإلكتروني', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
 ];
 
 export default async function Home() {
-  const products = await listProducts({ limit: 12 });
+  const [products, slides] = await Promise.all([listProducts({ limit: 12 }), listSlides()]);
   return (
     <div className="space-y-10">
+      {/* البانر: شرائح من لوحة الإدارة، وإن لم توجد يظهر البانر الافتراضي */}
+      {slides.length > 0 ? <><h1 className="sr-only">{SITE.nameAr} | {SITE.nameEn}</h1><HeroSlider slides={slides} /></> : (
       <section className="relative isolate overflow-hidden rounded-3xl border border-transparent bg-[#07110b] dark:border-brand/20 p-8 text-white md:p-14">
         {/* توهج نيون خلفي + شبكة خفيفة */}
         <div aria-hidden className="pointer-events-none absolute -top-24 start-1/4 h-72 w-72 rounded-full bg-brand/30 blur-3xl" />
@@ -34,7 +37,17 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      )}
 
+      <section>
+        <div className="mb-4 flex items-end justify-between">
+          <h2 className="text-2xl font-bold">المنتجات</h2>
+          <Link href="/products" className="text-sm font-medium text-accent hover:underline">عرض الكل ←</Link>
+        </div>
+        {products.length === 0
+          ? <p className="card p-10 text-center text-neutral-500">لا توجد منتجات حاليًا، عُد قريبًا.</p>
+          : <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
+      </section>
       <section className="grid gap-3 sm:grid-cols-3">
         {features.map(([t, d, icon]) => (
           <div key={t} className="card flex items-start gap-3 p-5">
@@ -46,15 +59,6 @@ export default async function Home() {
         ))}
       </section>
 
-      <section>
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-2xl font-bold">المنتجات</h2>
-          <Link href="/products" className="text-sm font-medium text-accent hover:underline">عرض الكل ←</Link>
-        </div>
-        {products.length === 0
-          ? <p className="card p-10 text-center text-neutral-500">لا توجد منتجات حاليًا، عُد قريبًا.</p>
-          : <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
-      </section>
     </div>
   );
 }

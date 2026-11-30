@@ -17,14 +17,14 @@ export function sniffImage(b: Uint8Array): { ext: string; type: string } | null 
 }
 
 /** يرفع صورة منتج ويعيد رابطها العام. يُستدعى بعد requireAdmin() فقط */
-export async function uploadProductImage(me: { id: string }, file: unknown) {
+export async function uploadProductImage(me: { id: string }, file: unknown, folder: 'products' | 'banners' = 'products') {
   if (!(file instanceof Blob)) throw new HttpError(400, 'لم تُرسل صورة');
   if (file.size === 0) throw new HttpError(400, 'الملف فارغ');
   if (file.size > MAX_IMAGE_BYTES) throw new HttpError(413, 'حجم الصورة أكبر من 5 ميجابايت');
   const bytes = new Uint8Array(await file.arrayBuffer());
   const kind = sniffImage(bytes);
   if (!kind) throw new HttpError(415, 'الصيغة غير مدعومة. المسموح: JPG أو PNG أو WEBP أو GIF');
-  const path = `products/${crypto.randomUUID()}.${kind.ext}`;   // اسم عشوائي: لا يُستخدم اسم الملف الأصلي
+  const path = `${folder}/${crypto.randomUUID()}.${kind.ext}`;   // اسم عشوائي: لا يُستخدم اسم الملف الأصلي
   const store = admin().storage.from(BUCKET);
   const { error } = await store.upload(path, bytes, { contentType: kind.type, upsert: false, cacheControl: '31536000' });
   if (error) {

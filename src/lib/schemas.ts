@@ -68,4 +68,18 @@ export const CouponInput = z.object({
 }).strict();
 export const CouponPatch = z.object({ is_active: z.boolean() }).strict();
 
+// ================= شرائح البانر =================
+const optText = (n: number) => z.string().trim().max(n).nullable().optional().transform((v) => (v ? v : null));
+export const SlideInput = z.object({
+  title: z.string().trim().min(1).max(120),
+  subtitle: optText(300),
+  badge: optText(60),
+  image_url: httpsUrl.nullable().optional(),
+  button_text: optText(40),
+  // مسار داخلي (/products) أو https فقط
+  button_link: z.string().trim().max(500).regex(/^(\/(?!\/)\S*|https:\/\/\S+)$/, 'link').nullable().optional().or(z.literal('').transform(() => null)),
+  is_active: z.boolean().default(true),
+}).strict();
+export const SlidePatch = SlideInput.partial().extend({ move: z.enum(['up', 'down']).optional() }).strict();
+
 export const CategoryInput = z.object({ name: z.string().trim().min(1).max(60), slug }).strict();
