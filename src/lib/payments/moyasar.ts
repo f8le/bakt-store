@@ -1,6 +1,6 @@
 import 'server-only';
 import { timingSafeEqual } from 'node:crypto';
-import { env } from '../env';
+import { paymentEnv } from '../env';
 import type { PaymentProvider } from './types';
 
 const safeEqual = (a: string, b: string) => {
@@ -14,7 +14,7 @@ export const moyasar: PaymentProvider = {
   verifyWebhook(raw) {
     const body = JSON.parse(raw);
     // Moyasar ترسل secret_token داخل الـ payload ويجب مطابقته للقيمة المضبوطة في لوحتها
-    if (typeof body?.secret_token !== 'string' || !safeEqual(body.secret_token, env().MOYASAR_WEBHOOK_SECRET)) {
+    if (typeof body?.secret_token !== 'string' || !safeEqual(body.secret_token, paymentEnv().MOYASAR_WEBHOOK_SECRET)) {
       throw new Error('invalid_signature');
     }
     if (typeof body.id !== 'string') throw new Error('invalid_event');
@@ -23,7 +23,7 @@ export const moyasar: PaymentProvider = {
 
   async fetchPayment(paymentId) {
     const res = await fetch(`https://api.moyasar.com/v1/payments/${encodeURIComponent(paymentId)}`, {
-      headers: { Authorization: 'Basic ' + btoa(env().MOYASAR_SECRET_KEY + ':') },
+      headers: { Authorization: 'Basic ' + btoa(paymentEnv().MOYASAR_SECRET_KEY + ':') },
       cache: 'no-store',
     });
     if (!res.ok) throw new Error('provider_fetch_failed');
