@@ -5,6 +5,8 @@
   "compatibility_date": "2025-05-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // يُبقي المتغيرات النصية المضافة من لوحة Cloudflare عند كل نشر (بدونه يحذفها wrangler deploy)
+  "keep_vars": true
   // الأسرار: من لوحة Cloudflare (Variables and Secrets) أو wrangler secret put، وليس هنا
 }
