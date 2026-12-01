@@ -12,6 +12,7 @@ export const toRpcItems = (items: Lines) => items.map((l) => ({ product_id: l.pr
 
 // أخطاء قاعدة البيانات → رسائل عربية للعميل (بلا تفاصيل داخلية)
 const ERRORS: [string, number, string][] = [
+  ['account_banned', 403, 'حسابك موقوف عن الشراء. تواصل مع الدعم'],
   ['invalid_cart', 400, 'السلة غير صالحة'],
   ['product_unavailable', 404, 'أحد المنتجات لم يعد متاحًا، احذفه من السلة'],
   ['out_of_stock', 409, 'أحد المنتجات غير متوفر بالكمية المطلوبة'],

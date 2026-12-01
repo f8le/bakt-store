@@ -23,11 +23,12 @@ export async function saveReview(sb: SupabaseClient, body: unknown) {
   const { productId, rating, comment } = ReviewInput.parse(body);
   // تعديل أولًا (السياسة تقصره على تقييمه هو)، وإن لم يوجد ننشئ واحدًا
   const { data: updated, error: e1 } = await sb.from('product_reviews').update({ rating, comment }).eq('product_id', productId).select('id');
-  if (e1) throw e1;
+  if (e1) { if (e1.message?.includes('account_banned')) throw new HttpError(403, 'حسابك موقوف عن كتابة التقييمات'); throw e1; }
   if (updated?.length) return { created: false };
   const { error } = await sb.from('product_reviews').insert({ product_id: productId, rating, comment });
   if (error) {
     if (error.code === '42501') throw new HttpError(403, 'يمكنك تقييم المنتجات التي اشتريتها فقط');
+    if (error.message?.includes('account_banned')) throw new HttpError(403, 'حسابك موقوف عن كتابة التقييمات');
     if (error.code === '23505') return { created: false };   // سباق: أُنشئ للتو من طلب آخر
     throw error;
   }

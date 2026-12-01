@@ -1,0 +1,58 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+type S = { whatsapp: string | null; support_email: string | null; tagline: string | null };
+
+export default function SettingsForm({ initial, defaults }: { initial: S; defaults: { whatsapp: string; email: string; tagline: string } }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setMsg(null);
+    const f = new FormData(e.currentTarget);
+    const v = (k: string) => String(f.get(k) ?? '').trim() || null;
+    const r = await fetch('/api/admin/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ whatsapp: v('whatsapp')?.replace(/^\+|^00/, '') ?? null, support_email: v('support_email'), tagline: v('tagline') }) });
+    const d = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (!r.ok) return setMsg({ ok: false, t: d.error === 'بيانات الطلب غير صالحة' ? 'تحقق من الرقم (أرقام فقط بالصيغة الدولية مثل 9665…) والبريد' : d.error ?? 'تعذّر الحفظ' });
+    setMsg({ ok: true, t: 'تم الحفظ. يظهر التغيير في الموقع فورًا.' }); router.refresh();
+  }
+
+  return (
+    <form onSubmit={submit} className="card space-y-4 p-4">
+      <h2 className="font-bold">بيانات التواصل</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="space-y-1 text-sm">رقم واتساب (بالصيغة الدولية)
+          <input name="whatsapp" defaultValue={initial.whatsapp ?? ''} inputMode="numeric" dir="ltr" maxLength={16} className="input" placeholder={defaults.whatsapp} />
+          <span className="block text-xs text-neutral-500">أرقام فقط بدون + مثل 966557580122. يُستخدم في زر واتساب وصفحات التواصل.</span></label>
+        <label className="space-y-1 text-sm">بريد الدعم
+          <input name="support_email" type="email" defaultValue={initial.support_email ?? ''} dir="ltr" maxLength={120} className="input" placeholder={defaults.email} /></label>
+        <label className="space-y-1 text-sm sm:col-span-2">الشعار النصي (يظهر في البانر الافتراضي)
+          <input name="tagline" defaultValue={initial.tagline ?? ''} maxLength={160} className="input" placeholder={defaults.tagline} /></label>
+      </div>
+      <p className="text-xs text-neutral-500">الحقل الفارغ يعود للقيمة الافتراضية الظاهرة فيه.</p>
+      {msg && <p role="status" className={`rounded-lg p-2 text-sm ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.t}</p>}
+      <button className="btn" disabled={busy}>{busy ? '…' : 'حفظ'}</button>
+    </form>
+  );
+}
+
+export function TelegramTest() {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  return (
+    <div className="space-y-2">
+      <button type="button" disabled={busy} className="btn-ghost" onClick={async () => {
+        setBusy(true); setMsg(null);
+        const r = await fetch('/api/admin/settings/telegram', { method: 'POST' });
+        const d = await r.json().catch(() => ({}));
+        setBusy(false);
+        setMsg(r.ok ? { ok: true, t: 'أُرسلت رسالة تجريبية. تحقق من تيليجرام.' } : { ok: false, t: d.error ?? 'تعذّر الإرسال' });
+      }}>{busy ? '…' : 'إرسال رسالة تجريبية'}</button>
+      {msg && <p role="status" className={`rounded-lg p-2 text-sm ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.t}</p>}
+    </div>
+  );
+}

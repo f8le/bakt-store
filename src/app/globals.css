@@ -12,6 +12,7 @@
   --color-accent: #0b8a3e;
   --color-surface: #ffffff;
   --color-page: #f6f8f7;
+  --color-chart: #0b8a3e;        /* أعمدة الرسوم البيانية (مُتحقَّق من تباينها) */
   --font-sans: var(--font-plex), system-ui, "Segoe UI", Tahoma, sans-serif;
 }
 
@@ -21,6 +22,7 @@
   --color-accent: #4dff98;
   --color-surface: #121815;
   --color-page: #0a0e0c;
+  --color-chart: #2fb866;
   --color-neutral-50: #161d19;
   --color-neutral-100: #1c2520;
   --color-neutral-200: #26302a;

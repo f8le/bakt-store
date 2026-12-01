@@ -17,7 +17,10 @@ export default async function Account() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="text-2xl font-bold">حسابي</h1><p className="text-sm text-neutral-500" dir="ltr">{user.email}</p></div>
-        <Link href="/account/products" className="btn">منتجاتي</Link>
+        <div className="flex gap-2">
+          <Link href="/account/products" className="btn">منتجاتي</Link>
+          <form action="/api/auth/signout" method="post"><button className="btn-ghost py-3">تسجيل الخروج</button></form>
+        </div>
       </div>
       <section className="space-y-3">
         <h2 className="text-lg font-bold">طلباتي</h2>

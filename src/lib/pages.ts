@@ -2,7 +2,9 @@
 import { SITE } from './site';
 
 export type Info = { title: string; description: string; body: (string | { h: string })[] };
-const contact = `واتساب: ${SITE.whatsapp} — البريد الإلكتروني: ${SITE.email}`;
+// يُستبدل وقت العرض بوسائل التواصل من إعدادات المتجر (لوحة الإدارة)
+export const CONTACT_TOKEN = '{{contact}}';
+const contact = CONTACT_TOKEN;
 
 export const INFO: Record<string, Info> = {
   contact: {

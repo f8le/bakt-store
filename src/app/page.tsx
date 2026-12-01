@@ -3,6 +3,7 @@ import { SITE } from '@/lib/site';
 import { listProducts, listSlides } from '@/lib/storefront';
 import ProductCard from '@/components/ProductCard';
 import HeroSlider from '@/components/HeroSlider';
+import { getSettings } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic'; // المخزون يجب أن يكون دقيقًا
 
@@ -13,7 +14,7 @@ const features: [string, string, string][] = [
 ];
 
 export default async function Home() {
-  const [products, slides] = await Promise.all([listProducts({ limit: 12 }), listSlides()]);
+  const [products, slides, settings] = await Promise.all([listProducts({ limit: 12 }), listSlides(), getSettings()]);
   return (
     <div className="space-y-10">
       {/* البانر: شرائح من لوحة الإدارة، وإن لم توجد يظهر البانر الافتراضي */}
@@ -30,7 +31,7 @@ export default async function Home() {
           <h1 className="mt-5 text-4xl font-bold leading-tight md:text-6xl">
             {SITE.nameAr} <span className="text-brand [text-shadow:0_0_32px_rgb(43_240_122/0.5)]">{SITE.nameEn}</span>
           </h1>
-          <p className="mt-4 max-w-xl text-lg text-white/70">{SITE.tagline}</p>
+          <p className="mt-4 max-w-xl text-lg text-white/70">{settings.tagline}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/products" className="btn">تصفّح المنتجات</Link>
             <Link href="/faq" className="inline-flex items-center rounded-xl border border-white/20 px-5 py-3 font-semibold transition hover:bg-white/10">كيف أشتري؟</Link>

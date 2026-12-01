@@ -3,7 +3,7 @@ import { admin } from './supabase/admin';
 import { audit } from './audit';
 import { HttpError } from './http-error';
 import type { z } from 'zod';
-import type { ProductInput, ProductPatch, CategoryInput, CouponInput, SlideInput, SlidePatch } from './schemas';
+import type { ProductInput, ProductPatch, CategoryInput, CouponInput, SlideInput, SlidePatch, SettingsInput, CustomerPatch } from './schemas';
 
 type Me = { id: string };
 const conflict = (e: { code?: string } | null, msg: string) => { if (e?.code === '23505') throw new HttpError(409, msg); };
@@ -161,4 +161,38 @@ export async function deleteSlide(me: Me, id: string) {
   if (error) throw error;
   if (!data?.length) throw new HttpError(404, 'الشريحة غير موجودة');
   await audit(me.id, 'banner.delete', 'banner', id, { title: data[0].title });
+}
+
+// ================= إعدادات المتجر =================
+export async function updateSettings(me: Me, input: z.infer<typeof SettingsInput>) {
+  const fields = Object.fromEntries(Object.entries(input).map(([k, v]) => [k, v === '' ? null : v]));
+  if (!Object.keys(fields).length) throw new HttpError(400, 'لا توجد تعديلات');
+  const { error } = await admin().from('store_settings').upsert({ id: 1, ...fields });
+  if (error) throw error;
+  await audit(me.id, 'settings.update', 'settings', '1', { fields: Object.keys(fields) });
+}
+
+// ================= العملاء والمشرفون =================
+export async function updateCustomer(me: Me, id: string, patch: z.infer<typeof CustomerPatch>) {
+  if (id === me.id) throw new HttpError(400, 'لا يمكنك حظر حسابك أو تغيير صلاحيته بنفسك');
+  const db = admin();
+  const { data: cur } = await db.from('profiles').select('role,is_banned').eq('id', id).maybeSingle();
+  if (!cur) throw new HttpError(404, 'العميل غير موجود');
+  if (patch.role !== undefined && patch.role !== cur.role) {
+    if (patch.role === 'admin' && cur.is_banned) throw new HttpError(400, 'ارفع الحظر أولًا قبل الترقية لمشرف');
+    const { error } = await db.rpc('set_user_role', { p_user: id, p_role: patch.role });
+    if (error) {
+      if (error.message?.includes('last_admin')) throw new HttpError(409, 'لا يمكن إزالة آخر مشرف');
+      throw error;
+    }
+    await audit(me.id, 'user.role_change', 'user', id, { from: cur.role, to: patch.role });
+  }
+  if (patch.is_banned !== undefined && patch.is_banned !== cur.is_banned) {
+    if (patch.is_banned && (patch.role ?? cur.role) === 'admin') throw new HttpError(400, 'لا يمكن حظر مشرف. أزل صلاحيته أولًا');
+    const { error } = await db.from('profiles').update(patch.is_banned
+      ? { is_banned: true, banned_at: new Date().toISOString(), ban_reason: patch.ban_reason ?? null }
+      : { is_banned: false, banned_at: null, ban_reason: null }).eq('id', id);
+    if (error) throw error;
+    await audit(me.id, patch.is_banned ? 'user.ban' : 'user.unban', 'user', id, {});   // السبب لا يُسجَّل (قد يحوي بيانات شخصية)
+  }
 }
