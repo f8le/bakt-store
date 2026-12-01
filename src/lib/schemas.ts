@@ -82,4 +82,16 @@ export const SlideInput = z.object({
 }).strict();
 export const SlidePatch = SlideInput.partial().extend({ move: z.enum(['up', 'down']).optional() }).strict();
 
+// ================= الإعدادات والعملاء =================
+export const SettingsInput = z.object({
+  whatsapp: z.string().trim().regex(/^[1-9][0-9]{7,14}$/, 'whatsapp').nullable().optional(),
+  support_email: z.string().trim().toLowerCase().max(120).email().nullable().optional(),
+  tagline: z.string().trim().max(160).nullable().optional(),
+}).strict();
+export const CustomerPatch = z.object({
+  is_banned: z.boolean().optional(),
+  ban_reason: z.string().trim().max(300).nullable().optional(),
+  role: z.enum(['customer', 'admin']).optional(),
+}).strict().refine((v) => v.is_banned !== undefined || v.role !== undefined, 'empty');
+
 export const CategoryInput = z.object({ name: z.string().trim().min(1).max(60), slug }).strict();

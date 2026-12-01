@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { paymentProvider as provider } from '@/lib/payments';
 import { admin } from '@/lib/supabase/admin';
+import { notifyPayment } from '@/lib/order-notify';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
     });
     if (error) throw error;
     console.info('webhook', data);                          // نتيجة فقط، بلا بيانات حساسة
+    await notifyPayment(String(data), pay.orderId, pay.amountHalalas);   // لا يرمي أخطاء أبدًا
     return NextResponse.json({ ok: true, result: data });
   } catch {
     return new NextResponse(null, { status: 500 });         // 5xx ليعيد Moyasar المحاولة

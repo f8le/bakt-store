@@ -100,8 +100,8 @@ export async function getOrderAdmin(id: string) {
 
 export async function listCustomersAdmin(q: string, page: number) {
   await requireAdmin();
-  const { data } = await admin().rpc('admin_customers', { p_search: q || null, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE });
-  return (data ?? []) as { id: string; email: string; full_name: string | null; role: string; created_at: string; orders_count: number; total_spent: number; total_count: number }[];
+  const { data } = await admin().rpc('admin_customers_v2', { p_search: q || null, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE });
+  return (data ?? []) as { id: string; email: string; full_name: string | null; role: string; is_banned: boolean; created_at: string; orders_count: number; total_spent: number; total_count: number }[];
 }
 
 export async function listAudit() {
@@ -136,4 +136,34 @@ export async function listSlidesAdmin() {
   await requireAdmin();
   const { data } = await admin().from('banner_slides').select('id,title,subtitle,badge,image_url,button_text,button_link,sort_order,is_active').order('sort_order').order('created_at');
   return (data ?? []) as Slide[];
+}
+
+export type CustomerDetail = { id: string; email: string; full_name: string | null; phone: string | null; role: 'customer' | 'admin'; is_banned: boolean;
+  banned_at: string | null; ban_reason: string | null; created_at: string; last_sign_in_at: string | null; orders_paid: number; total_spent: number; reviews: number };
+export async function getCustomerAdmin(id: string) {
+  await requireAdmin();
+  const db = admin();
+  const [{ data: c }, { data: orders }] = await Promise.all([
+    db.rpc('admin_customer', { p_id: id }).maybeSingle(),
+    db.from('orders').select('id,product_name,quantity,total_halalas,discount_halalas,payment_status,fulfillment_status,created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(100),
+  ]);
+  return c ? { customer: c as CustomerDetail, orders: orders ?? [] } : null;
+}
+
+export async function getSalesDaily(days: number) {
+  await requireAdmin();
+  const { data } = await admin().rpc('admin_sales_daily', { p_days: days });
+  return ((data ?? []) as { day: string; revenue: number; orders: number }[]).map((r) => ({ day: r.day, revenue: Number(r.revenue), orders: Number(r.orders) }));
+}
+
+export async function getRecentOrders() {
+  await requireAdmin();
+  const { data } = await admin().rpc('admin_orders', { p_search: null, p_pay: null, p_fulfil: null, p_limit: 10, p_offset: 0 });
+  return (data ?? []) as { id: string; email: string; product_name: string; quantity: number; total_halalas: number; payment_status: string; fulfillment_status: string; created_at: string }[];
+}
+
+export async function getSettingsAdmin() {
+  await requireAdmin();
+  const { data } = await admin().from('store_settings').select('whatsapp,support_email,tagline').eq('id', 1).maybeSingle();
+  return (data ?? { whatsapp: null, support_email: null, tagline: null }) as { whatsapp: string | null; support_email: string | null; tagline: string | null };
 }
