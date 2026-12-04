@@ -5,6 +5,7 @@ import { currentUser } from '@/lib/auth';
 import ThemeToggle from '@/components/ThemeToggle';
 import { WishlistLink } from '@/components/WishlistButton';
 import CartLink from '@/components/CartLink';
+import Logo from '@/components/Logo';
 
 export default async function Header() {
   const user = await currentUser();
@@ -12,8 +13,8 @@ export default async function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-page/80 backdrop-blur-lg">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-lg font-bold text-brand-ink shadow-[0_0_20px_-6px_var(--color-brand)]">{SITE.nameAr.slice(0, 1)}</span>
+        <Link href="/" aria-label={`${SITE.nameAr} - الرئيسية`} className="group flex shrink-0 items-center gap-2.5">
+          <Logo className="h-9 w-auto text-neutral-900 sm:h-10 transition-transform group-hover:-rotate-6" />
           <span className="flex flex-col leading-none">
             <span className="text-lg font-bold">{SITE.nameAr}</span>
             <span className="text-[10px] font-medium tracking-[0.3em] text-neutral-400">{SITE.nameEn}</span>
