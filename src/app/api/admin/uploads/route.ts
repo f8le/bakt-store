@@ -9,7 +9,8 @@ export const POST = (req: Request) => handle(async () => {
   if (len > MAX_IMAGE_BYTES + 64 * 1024) throw new HttpError(413, 'حجم الصورة أكبر من 5 ميجابايت');
   const form = await req.formData().catch(() => null);
   if (!form) throw new HttpError(400, 'طلب غير صالح');
-  const folder = form.get('folder') === 'banners' ? 'banners' : 'products';   // قائمة ثابتة: لا مسارات من العميل
+  const f = form.get('folder');
+  const folder = f === 'banners' || f === 'categories' ? f : 'products';   // قائمة ثابتة: لا مسارات من العميل
   const url = await uploadProductImage(me, form.get('file'), folder);
   return NextResponse.json({ url }, { status: 201 });
 });

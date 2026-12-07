@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
-import { listProducts, listSlides } from '@/lib/storefront';
+import { listCategories, listProducts, listSlides, type Product } from '@/lib/storefront';
 import ProductCard from '@/components/ProductCard';
 import HeroSlider from '@/components/HeroSlider';
 import { getSettings } from '@/lib/settings';
@@ -14,7 +14,13 @@ const features: [string, string, string][] = [
 ];
 
 export default async function Home() {
-  const [products, slides, settings] = await Promise.all([listProducts({ limit: 12 }), listSlides(), getSettings()]);
+  const [products, slides, settings, categories] = await Promise.all([listProducts({ limit: 200 }), listSlides(), getSettings(), listCategories()]);
+  // صف لكل قسم ظاهر فيه منتجات، ثم «منتجات أخرى» لما بلا قسم
+  const byCat = new Map<string, Product[]>();
+  for (const p of products) { const k = p.category_id ?? ''; byCat.set(k, [...(byCat.get(k) ?? []), p]); }
+  const rows = categories.filter((c) => byCat.has(c.id)).map((c) => ({ key: c.id, title: c.name, href: `/products?c=${c.slug}`, items: byCat.get(c.id)! }));
+  const others = products.filter((p) => !p.category_id || !categories.some((c) => c.id === p.category_id));
+  if (rows.length && others.length) rows.push({ key: 'other', title: 'منتجات أخرى', href: '/products', items: others });
   return (
     <div className="space-y-10">
       {/* البانر: شرائح من لوحة الإدارة، وإن لم توجد يظهر البانر الافتراضي */}
@@ -40,15 +46,46 @@ export default async function Home() {
       </section>
       )}
 
-      <section>
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-2xl font-bold">المنتجات</h2>
-          <Link href="/products" className="text-sm font-medium text-accent hover:underline">عرض الكل ←</Link>
-        </div>
-        {products.length === 0
-          ? <p className="card p-10 text-center text-neutral-500">لا توجد منتجات حاليًا، عُد قريبًا.</p>
-          : <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
-      </section>
+      {categories.length > 0 && (
+        <section aria-labelledby="cats-title">
+          <h2 id="cats-title" className="mb-4 text-2xl font-bold">الأقسام</h2>
+          {/* جوال: تمرير أفقي، كمبيوتر: شبكة */}
+          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 md:grid-cols-4 lg:grid-cols-6">
+            {categories.map((c) => (
+              <Link key={c.id} href={`/products?c=${c.slug}`} className="card group w-28 shrink-0 snap-start overflow-hidden transition hover:-translate-y-0.5 hover:border-brand/60 sm:w-auto">
+                <div className="aspect-square overflow-hidden bg-gradient-to-br from-brand/10 to-brand/30">
+                  {c.image_url ? <img src={c.image_url} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    : <div className="grid h-full place-items-center text-3xl font-bold text-brand/60">{c.name.slice(0, 1)}</div>}
+                </div>
+                <div className="truncate p-2 text-center text-sm font-semibold group-hover:text-accent">{c.name}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {rows.length > 0 ? rows.map((r) => (
+        <section key={r.key} aria-labelledby={`row-${r.key}`}>
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <h2 id={`row-${r.key}`} className="text-2xl font-bold">{r.title}</h2>
+            <Link href={r.href} className="shrink-0 text-sm font-medium text-accent hover:underline">عرض الكل ←</Link>
+          </div>
+          {/* حتى 4 في الجوال و8 في الكمبيوتر */}
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {r.items.slice(0, 8).map((p, i) => <div key={p.id} className={i >= 4 ? 'hidden md:block' : ''}><ProductCard p={p} /></div>)}
+          </div>
+        </section>
+      )) : (
+        <section>
+          <div className="mb-4 flex items-end justify-between">
+            <h2 className="text-2xl font-bold">المنتجات</h2>
+            <Link href="/products" className="text-sm font-medium text-accent hover:underline">عرض الكل ←</Link>
+          </div>
+          {products.length === 0
+            ? <p className="card p-10 text-center text-neutral-500">لا توجد منتجات حاليًا، عُد قريبًا.</p>
+            : <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{products.slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}</div>}
+        </section>
+      )}
       <section className="grid gap-3 sm:grid-cols-3">
         {features.map(([t, d, icon]) => (
           <div key={t} className="card flex items-start gap-3 p-5">

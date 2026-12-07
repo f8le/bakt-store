@@ -94,4 +94,9 @@ export const CustomerPatch = z.object({
   role: z.enum(['customer', 'admin']).optional(),
 }).strict().refine((v) => v.is_banned !== undefined || v.role !== undefined, 'empty');
 
-export const CategoryInput = z.object({ name: z.string().trim().min(1).max(60), slug }).strict();
+export const CategoryInput = z.object({
+  name: z.string().trim().min(1).max(60), slug,
+  image_url: httpsUrl.nullable().optional(),
+  is_active: z.boolean().default(true),
+}).strict();
+export const CategoryPatch = CategoryInput.partial().extend({ move: z.enum(['up', 'down']).optional() }).strict();

@@ -15,7 +15,7 @@ export async function compressImage(file: File, maxSide = 1600): Promise<Blob> {
   } catch { return file; }                              // صيغة لا يفكّها المتصفح: نرسلها والسيرفر يقرر
 }
 
-export async function uploadImage(file: File, folder: 'products' | 'banners' = 'products', maxSide = 1600): Promise<string> {
+export async function uploadImage(file: File, folder: 'products' | 'banners' | 'categories' = 'products', maxSide = 1600): Promise<string> {
   const fd = new FormData();
   fd.append('file', await compressImage(file, maxSide), file.name);
   fd.append('folder', folder);

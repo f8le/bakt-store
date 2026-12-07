@@ -3,7 +3,7 @@ import { admin } from './supabase/admin';
 import { audit } from './audit';
 import { HttpError } from './http-error';
 import type { z } from 'zod';
-import type { ProductInput, ProductPatch, CategoryInput, CouponInput, SlideInput, SlidePatch, SettingsInput, CustomerPatch } from './schemas';
+import type { ProductInput, ProductPatch, CategoryInput, CategoryPatch, CouponInput, SlideInput, SlidePatch, SettingsInput, CustomerPatch } from './schemas';
 
 type Me = { id: string };
 const conflict = (e: { code?: string } | null, msg: string) => { if (e?.code === '23505') throw new HttpError(409, msg); };
@@ -62,17 +62,47 @@ export async function deleteInventoryItem(me: Me, id: string) {
 }
 
 export async function createCategory(me: Me, input: z.infer<typeof CategoryInput>) {
-  const { data, error } = await admin().from('categories').insert(input).select('id').single();
-  conflict(error, 'المعرّف (slug) مستخدم');
+  const db = admin();
+  const { data: last } = await db.from('categories').select('sort_order').is('deleted_at', null).order('sort_order', { ascending: false }).limit(1);
+  const { data, error } = await db.from('categories').insert({ ...input, sort_order: (last?.[0]?.sort_order ?? 0) + 1 }).select('id').single();
+  conflict(error, 'المعرّف (slug) مستخدم لقسم آخر');
   if (error) throw error;
   await audit(me.id, 'category.create', 'category', data.id, { name: input.name });
+  return data.id as string;
+}
+
+export async function updateCategory(me: Me, id: string, patch: z.infer<typeof CategoryPatch>) {
+  const db = admin();
+  const { move, ...fields } = patch;
+  if (!move && !Object.keys(fields).length) throw new HttpError(400, 'لا توجد تعديلات');
+  const { data: cur } = await db.from('categories').select('id').eq('id', id).is('deleted_at', null).maybeSingle();
+  if (!cur) throw new HttpError(404, 'القسم غير موجود');
+  if (move) {
+    const { data: all } = await db.from('categories').select('id').is('deleted_at', null).order('sort_order').order('created_at');
+    const order = (all ?? []).map((x) => x.id); const i = order.indexOf(id), j = move === 'up' ? i - 1 : i + 1;
+    if (j >= 0 && j < order.length) {
+      [order[i], order[j]] = [order[j], order[i]];
+      for (const [k, cid] of order.entries()) await db.from('categories').update({ sort_order: k + 1 }).eq('id', cid);
+    }
+  }
+  if (Object.keys(fields).length) {
+    const { error } = await db.from('categories').update(fields).eq('id', id);
+    conflict(error, 'المعرّف (slug) مستخدم لقسم آخر');
+    if (error) throw error;
+  }
+  await audit(me.id, 'category.update', 'category', id, { fields: Object.keys(fields), ...(move ? { move } : {}) });
 }
 
 export async function deleteCategory(me: Me, id: string) {
-  const { data, error } = await admin().from('categories').update({ deleted_at: new Date().toISOString(), is_active: false }).eq('id', id).is('deleted_at', null).select('id');
+  const db = admin();
+  const { data: cat } = await db.from('categories').select('slug').eq('id', id).is('deleted_at', null).maybeSingle();
+  if (!cat) throw new HttpError(404, 'القسم غير موجود');
+  // حذف ناعم مع تحرير المعرّف لإعادة استخدامه، وفك ارتباط منتجاته (تبقى في المتجر بلا قسم)
+  const { error } = await db.from('categories').update({ deleted_at: new Date().toISOString(), is_active: false, slug: `${cat.slug}-deleted-${id.slice(0, 8)}` }).eq('id', id);
   if (error) throw error;
-  if (!data?.length) throw new HttpError(404, 'التصنيف غير موجود');
-  await audit(me.id, 'category.delete', 'category', id);
+  const { error: e2 } = await db.from('products').update({ category_id: null }).eq('category_id', id);
+  if (e2) throw e2;
+  await audit(me.id, 'category.delete', 'category', id, { slug: cat.slug });
 }
 
 export async function deleteReview(me: Me, id: string) {
