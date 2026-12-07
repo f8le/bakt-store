@@ -21,9 +21,9 @@ export default async function Products({ searchParams }: { searchParams: Promise
       </form>
       {categories.length > 0 && (
         <div className="flex flex-wrap gap-2 text-sm">
-          <Link href="/products" className={`rounded-full border px-3 py-1 ${!cat ? 'border-brand bg-brand font-semibold text-brand-ink' : 'bg-white'}`}>الكل</Link>
+          <Link href="/products" className={`rounded-full border px-3 py-1 ${!cat ? 'border-brand bg-brand font-semibold text-brand-ink' : 'border-neutral-200 bg-surface hover:border-brand/60'}`}>الكل</Link>
           {categories.map((x) => (
-            <Link key={x.id} href={`/products?c=${x.slug}`} className={`rounded-full border px-3 py-1 ${cat?.id === x.id ? 'border-brand bg-brand font-semibold text-brand-ink' : 'bg-white'}`}>{x.name}</Link>
+            <Link key={x.id} href={`/products?c=${x.slug}`} className={`rounded-full border px-3 py-1 ${cat?.id === x.id ? 'border-brand bg-brand font-semibold text-brand-ink' : 'border-neutral-200 bg-surface hover:border-brand/60'}`}>{x.name}</Link>
           ))}
         </div>
       )}

@@ -38,22 +38,3 @@ export function InventoryAdd({ productId }: { productId: string }) {
     </form>
   );
 }
-
-export function CategoryAdd() {
-  const router = useRouter(); const [err, setErr] = useState('');
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setErr('');
-    const form = e.currentTarget; const f = new FormData(form);
-    const r = await fetch('/api/admin/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: String(f.get('name')).trim(), slug: String(f.get('slug')).trim().toLowerCase() }) });
-    if (!r.ok) return setErr((await r.json().catch(() => ({}))).error ?? 'تعذّرت الإضافة');
-    form.reset(); router.refresh();
-  }
-  return (
-    <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-      <input name="name" required maxLength={60} placeholder="اسم التصنيف" className="input w-48" />
-      <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={100} placeholder="slug-en" dir="ltr" className="input w-48" />
-      <button className="btn-ghost">إضافة تصنيف</button>
-      {err && <span role="alert" className="text-sm text-red-600">{err}</span>}
-    </form>
-  );
-}

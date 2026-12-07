@@ -6,6 +6,6 @@ import { createCategory } from '@/lib/admin-actions';
 
 export const POST = (req: Request) => handle(async () => {
   const me = await requireAdmin();
-  await createCategory(me, CategoryInput.parse(await req.json()));
-  return NextResponse.json({ ok: true }, { status: 201 });
+  const id = await createCategory(me, CategoryInput.parse(await req.json()));
+  return NextResponse.json({ ok: true, id }, { status: 201 });
 });

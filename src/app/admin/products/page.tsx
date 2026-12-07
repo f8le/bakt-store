@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { formatSAR, TYPE_LABELS } from '@/lib/format';
 import { listCategoriesAdmin, listProductsAdmin, requireAdminPage } from '@/lib/admin-data';
-import { CategoryAdd, DeleteButton } from '@/components/AdminButtons';
+import { DeleteButton } from '@/components/AdminButtons';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,11 +28,7 @@ export default async function AdminProducts() {
           </tbody>
         </table>
       </div>
-      <section className="card space-y-3 p-4">
-        <h2 className="font-bold">التصنيفات</h2>
-        <div className="flex flex-wrap gap-2">{cats.map((c) => <span key={c.id} className="flex items-center gap-2 rounded-full bg-neutral-100 px-3 py-1 text-sm">{c.name}<DeleteButton url={`/api/admin/categories/${c.id}`} confirmText={`حذف التصنيف «${c.name}»؟`} label="×" /></span>)}</div>
-        <CategoryAdd />
-      </section>
+      <p className="text-sm text-neutral-500">الأقسام ({cats.length}) تُدار من <Link href="/admin/categories" className="text-accent hover:underline">صفحة الأقسام</Link>.</p>
     </div>
   );
 }

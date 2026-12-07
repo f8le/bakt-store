@@ -57,7 +57,7 @@ export async function getProductAdmin(id: string) {
 
 export async function listCategoriesAdmin() {
   await requireAdmin();
-  const { data } = await admin().from('categories').select('id,slug,name').is('deleted_at', null).order('sort_order');
+  const { data } = await admin().from('categories').select('id,slug,name').is('deleted_at', null).order('sort_order').order('created_at');
   return data ?? [];
 }
 
@@ -166,4 +166,11 @@ export async function getSettingsAdmin() {
   await requireAdmin();
   const { data } = await admin().from('store_settings').select('whatsapp,support_email,tagline').eq('id', 1).maybeSingle();
   return (data ?? { whatsapp: null, support_email: null, tagline: null }) as { whatsapp: string | null; support_email: string | null; tagline: string | null };
+}
+
+export type AdminCategory = { id: string; slug: string; name: string; image_url: string | null; sort_order: number; is_active: boolean; products: number; active_products: number };
+export async function listCategoriesFull() {
+  await requireAdmin();
+  const { data } = await admin().rpc('admin_categories');
+  return ((data ?? []) as AdminCategory[]).map((c) => ({ ...c, products: Number(c.products), active_products: Number(c.active_products) }));
 }
