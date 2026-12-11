@@ -37,4 +37,21 @@ export const moyasar: PaymentProvider = {
       orderId: p.metadata?.order_id ?? null,
     };
   },
+
+  async refund(paymentId, amountHalalas) {
+    const res = await fetch(`https://api.moyasar.com/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
+      method: 'POST',
+      headers: { Authorization: 'Basic ' + btoa(paymentEnv().MOYASAR_SECRET_KEY + ':'), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: amountHalalas }),
+      cache: 'no-store',
+    });
+    const p = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      // رسالة البوابة (بلا مفاتيح) لتظهر للأدمن، مثل: الدفعة مستردة مسبقًا أو الرصيد غير كافٍ
+      const err = new Error('provider_refund_failed') as Error & { detail?: string };
+      err.detail = typeof p?.message === 'string' ? p.message.slice(0, 200) : undefined;
+      throw err;
+    }
+    return { status: p.status === 'refunded' ? 'refunded' : p.status === 'paid' ? 'paid' : 'other', refundedHalalas: Number(p.refunded ?? 0) };
+  },
 };

@@ -2,6 +2,8 @@ import 'server-only';
 import { admin } from './supabase/admin';
 import { audit } from './audit';
 import { HttpError } from './http-error';
+import { paymentProvider } from './payments';
+import { notifyCustomer } from './customer-notify';
 import type { z } from 'zod';
 import type { ProductInput, ProductPatch, CategoryInput, CategoryPatch, CouponInput, SlideInput, SlidePatch, SettingsInput, CustomerPatch } from './schemas';
 
@@ -225,4 +227,48 @@ export async function updateCustomer(me: Me, id: string, patch: z.infer<typeof C
     if (error) throw error;
     await audit(me.id, patch.is_banned ? 'user.ban' : 'user.unban', 'user', id, {});   // السبب لا يُسجَّل (قد يحوي بيانات شخصية)
   }
+}
+
+// ================= الطلبات: إعادة التسليم والاسترداد =================
+async function orderForAction(id: string) {
+  const { data: o } = await admin().from('orders').select('id,payment_status,fulfillment_status,payment_reference,total_halalas').eq('id', id).maybeSingle();
+  if (!o) throw new HttpError(404, 'الطلب غير موجود');
+  return o as { id: string; payment_status: string; fulfillment_status: string; payment_reference: string | null; total_halalas: number };
+}
+
+/** إعادة محاولة تسليم طلب مدفوع فشل تسليمه (بعد إضافة مخزون). يعيد الحالة الجديدة */
+export async function retryFulfillment(me: Me, id: string) {
+  const o = await orderForAction(id);
+  if (o.payment_status !== 'paid') throw new HttpError(400, 'الطلب غير مدفوع');
+  if (o.fulfillment_status === 'fulfilled') throw new HttpError(409, 'الطلب مُسلَّم مسبقًا');
+  const { error } = await admin().rpc('fulfill_order', { p_order_id: id });
+  if (error) throw error;
+  const after = await orderForAction(id);
+  await audit(me.id, 'fulfillment.retry', 'order', id, { result: after.fulfillment_status });
+  if (after.fulfillment_status === 'fulfilled') await notifyCustomer(id, 'delivered');
+  return after.fulfillment_status;
+}
+
+/** استرداد كامل المبلغ لدى بوابة الدفع ثم تحديث الطلب. آمن للتكرار */
+export async function refundOrder(me: Me, id: string) {
+  const o = await orderForAction(id);
+  if (o.payment_status === 'refunded') throw new HttpError(409, 'الطلب مسترد مسبقًا');
+  if (o.payment_status !== 'paid' || !o.payment_reference) throw new HttpError(400, 'لا يمكن استرداد طلب غير مدفوع');
+  let refunded = false;
+  try {
+    const r = await paymentProvider.refund(o.payment_reference, o.total_halalas);
+    refunded = r.status === 'refunded';
+  } catch (e) {
+    // ربما استُرد سابقًا (مثلًا نجح عند البوابة وفشل تحديث الطلب): نتحقق من حالتها الفعلية
+    const p = await paymentProvider.fetchPayment(o.payment_reference).catch(() => null);
+    if (p?.status !== 'refunded') {
+      const detail = (e as { detail?: string }).detail;
+      throw new HttpError(502, `رفضت بوابة الدفع الاسترداد${detail ? `: ${detail}` : ''}. يمكنك الاسترداد من لوحة Moyasar مباشرة`);
+    }
+    refunded = true;
+  }
+  if (!refunded) throw new HttpError(502, 'لم تؤكد بوابة الدفع الاسترداد الكامل. راجع لوحة Moyasar');
+  const { data, error } = await admin().rpc('mark_order_refunded', { p_order: id, p_actor: me.id, p_payment_id: o.payment_reference, p_amount: o.total_halalas });
+  if (error) throw new HttpError(500, 'تم الاسترداد لدى بوابة الدفع لكن تعذّر تحديث الطلب. اضغط «استرداد» مرة أخرى لإكمال التحديث');
+  if (data === 'ok') await notifyCustomer(id, 'refunded');
 }

@@ -40,6 +40,23 @@ export default function SettingsForm({ initial, defaults }: { initial: S; defaul
   );
 }
 
+export function TestButton({ url, label, ok: okText }: { url: string; label: string; ok: string }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  return (
+    <div className="space-y-2">
+      <button type="button" disabled={busy} className="btn-ghost" onClick={async () => {
+        setBusy(true); setMsg(null);
+        const r = await fetch(url, { method: 'POST' });
+        const d = await r.json().catch(() => ({}));
+        setBusy(false);
+        setMsg(r.ok ? { ok: true, t: okText + (d.to ? ` (${d.to})` : '') } : { ok: false, t: d.error ?? 'تعذّر الإرسال' });
+      }}>{busy ? '…' : label}</button>
+      {msg && <p role="status" className={`rounded-lg p-2 text-sm ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.t}</p>}
+    </div>
+  );
+}
+
 export function TelegramTest() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
