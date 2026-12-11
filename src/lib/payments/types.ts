@@ -14,4 +14,6 @@ export interface PaymentProvider {
   verifyWebhook(rawBody: string): WebhookEvent;
   /** يجلب حالة الدفعة من البوابة مباشرة (المصدر الموثوق، لا بيانات الـ Webhook) */
   fetchPayment(paymentId: string): Promise<VerifiedPayment>;
+  /** استرداد كامل المبلغ لدى البوابة. يعيد حالة الدفعة بعده والمبلغ المسترد */
+  refund(paymentId: string, amountHalalas: number): Promise<{ status: VerifiedPayment['status']; refundedHalalas: number }>;
 }

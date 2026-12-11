@@ -3,6 +3,7 @@ import { admin } from './supabase/admin';
 import { escapeHtml, notifyTelegram } from './notify';
 import { formatSAR } from './format';
 import { SITE } from './site';
+import { notifyCustomer } from './customer-notify';
 
 /** تنبيه الأدمن بعد معالجة دفعة: طلب جديد مدفوع، أو فشل تسليم، أو مبلغ غير مطابق. لا يرمي أخطاء */
 export async function notifyPayment(result: string, orderId: string, amountHalalas: number) {
@@ -16,6 +17,10 @@ export async function notifyPayment(result: string, orderId: string, amountHalal
     const lines = [head, `المنتجات: ${escapeHtml(o.product_name)}`,
       `المبلغ: ${formatSAR(result === 'ok' ? o.total_halalas : amountHalalas)}${o.coupon_code ? ` (كوبون ${escapeHtml(o.coupon_code)})` : ''}`,
       `الطلب: <a href="${link}">${o.id.slice(0, 8)}</a>`];
-    await notifyTelegram(lines.join('\n'));
+    await Promise.all([
+      notifyTelegram(lines.join('\n')),
+      // بريد العميل: فقط عند دفعة جديدة ناجحة (لا عند المبالغ غير المطابقة)
+      result === 'ok' ? notifyCustomer(o.id, o.fulfillment_status === 'fulfilled' ? 'delivered' : 'processing') : Promise.resolve(),
+    ]);
   } catch { /* التنبيه اختياري */ }
 }
