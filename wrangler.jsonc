@@ -7,6 +7,14 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   // يُبقي المتغيرات النصية المضافة من لوحة Cloudflare عند كل نشر (بدونه يحذفها wrangler deploy)
-  "keep_vars": true
+  "keep_vars": true,
+  // حدود المحاولات لكل IP (Workers Rate Limiting، يعمل على workers.dev). الفترة 10 أو 60 ثانية فقط
+  "ratelimits": [
+    { "name": "RL_COUPON", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_CHECKOUT", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_ADMIN", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RL_WRITE", "namespace_id": "1004", "simple": { "limit": 30, "period": 60 } },
+    { "name": "RL_READ", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } }
+  ]
   // الأسرار: من لوحة Cloudflare (Variables and Secrets) أو wrangler secret put، وليس هنا
 }

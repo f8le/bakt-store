@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import { allowRequest, limiterFor } from '@/lib/rate-limit';
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -8,6 +9,11 @@ export async function middleware(req: NextRequest) {
     if (req.headers.get('origin') !== process.env.NEXT_PUBLIC_SITE_URL) {
       return NextResponse.json({ error: 'طلب غير مسموح' }, { status: 403 });
     }
+  }
+  // حدود المحاولات لكل IP (تخمين الكوبونات، إغراق الطلبات والواجهات)
+  const limiter = limiterFor(req.method, pathname);
+  if (limiter && !(await allowRequest(limiter, req.headers.get('cf-connecting-ip') ?? 'unknown'))) {
+    return NextResponse.json({ error: 'محاولات كثيرة. انتظر دقيقة ثم حاول مجددًا' }, { status: 429, headers: { 'Retry-After': '60' } });
   }
   let res = NextResponse.next({ request: req });
   const sb = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
