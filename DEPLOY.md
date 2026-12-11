@@ -44,11 +44,9 @@ Authentication → Providers → Email: فعّل Confirm email، والحد ال
 **Moyasar** (وضع الاختبار) → Settings → Webhooks → Add: URL = `https://عنوانك/api/webhooks/moyasar`، الحدث `payment_paid`، و`secret_token` = نفس `MOYASAR_WEBHOOK_SECRET`.
 
 ## 6) حماية Cloudflare
-Security → WAF → Rate limiting rules (الخطة المجانية تتيح عددًا محدودًا من القواعد):
-- `/api/checkout` : 10 طلبات/دقيقة لكل IP.
-- `/api/admin/` : 30 طلبًا/دقيقة لكل IP.
-- **لا** تقيّد `/api/webhooks/moyasar` بشدة (المصدر Moyasar وليس العملاء).
-فعّل Bot Fight Mode.
+**حدود المحاولات مُفعّلة في الكود** (Workers Rate Limiting في `wrangler.jsonc`، تعمل على `workers.dev` بلا دومين) لكل IP في الدقيقة: معاينة الكوبون 10، إنشاء الطلبات 10، تعديلات الإدارة 60، بقية التعديلات 30، قراءة الواجهات 120. Webhook الدفع بلا حد. التجاوز يعيد 429.
+**تسجيل الدخول** يتم من المتصفح إلى Supabase مباشرة، فحمايته من التخمين في Supabase: حدوده المدمجة (Authentication ← Rate Limits) و **CAPTCHA (Turnstile)** في Authentication ← Attack Protection.
+عند ربط دومين خاص بـ Cloudflare يمكنك إضافة قواعد WAF و Bot Fight Mode فوق ذلك (Security ← WAF).
 
 ## 7) اختبار الدورة الكاملة (إلزامي قبل الإنتاج)
 1. أنشئ حسابًا، ثم اجعله أدمن بـ SQL (موجود في README).
