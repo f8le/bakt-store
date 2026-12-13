@@ -7,12 +7,6 @@ import { getSettings } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic'; // المخزون يجب أن يكون دقيقًا
 
-const features: [string, string, string][] = [
-  ['تسليم تلقائي', 'يصلك منتجك في حسابك فور تأكيد الدفع', 'M13 2 3 14h9l-1 8 10-12h-9l1-8z'],
-  ['دفع آمن', 'عبر بوابة دفع مرخّصة، ولا نخزّن بيانات بطاقتك', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
-  ['دعم مباشر', 'عبر واتساب أو البريد الإلكتروني', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
-];
-
 export default async function Home() {
   const [products, slides, settings, categories] = await Promise.all([listProducts({ limit: 200 }), listSlides(), getSettings(), listCategories()]);
   // صف لكل قسم ظاهر فيه منتجات، ثم «منتجات أخرى» لما بلا قسم
@@ -86,17 +80,6 @@ export default async function Home() {
             : <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{products.slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}</div>}
         </section>
       )}
-      <section className="grid gap-3 sm:grid-cols-3">
-        {features.map(([t, d, icon]) => (
-          <div key={t} className="card flex items-start gap-3 p-5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/15 text-accent">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
-            </span>
-            <div><div className="font-bold">{t}</div><div className="mt-1 text-sm text-neutral-500">{d}</div></div>
-          </div>
-        ))}
-      </section>
-
     </div>
   );
 }
