@@ -64,16 +64,27 @@ export async function listCategoriesAdmin() {
 export async function getInventoryForProduct(productId: string) {
   await requireAdmin();
   const db = admin();
-  const [{ data: product }, { data: available }, { data: sold }] = await Promise.all([
-    db.from('products').select('id,name').eq('id', productId).is('deleted_at', null).maybeSingle(),
-    db.from('inventory_items').select('id,secret,created_at').eq('product_id', productId).eq('status', 'available').order('created_at').limit(200),
-    db.from('inventory_items').select('id,secret,order_id,sold_at').eq('product_id', productId).eq('status', 'sold').order('sold_at', { ascending: false }).limit(100),
+  const [{ data: product }, { data: available }, { data: sold }, { count: soldTotal }, { count: sold30 }] = await Promise.all([
+    db.from('products').select('id,name,slug,image_url,is_active,sales_paused,low_stock_threshold').eq('id', productId).is('deleted_at', null).maybeSingle(),
+    db.from('inventory_items').select('id,secret,created_at,batch_note').eq('product_id', productId).eq('status', 'available').order('created_at').order('id').limit(1000),
+    db.from('inventory_items').select('id,secret,order_id,sold_at,batch_note').eq('product_id', productId).eq('status', 'sold').order('sold_at', { ascending: false }).limit(300),
+    db.from('inventory_items').select('id', { count: 'exact', head: true }).eq('product_id', productId).eq('status', 'sold'),
+    db.from('inventory_items').select('id', { count: 'exact', head: true }).eq('product_id', productId).eq('status', 'sold').gte('sold_at', new Date(Date.now() - 30 * 864e5).toISOString()),
   ]);
   return {
-    product,
-    available: (available ?? []).map((i) => ({ id: i.id, preview: mask(i.secret), created_at: i.created_at })),
-    sold: (sold ?? []).map((i) => ({ id: i.id, preview: mask(i.secret), order_id: i.order_id, sold_at: i.sold_at })),
+    product: product as { id: string; name: string; slug: string; image_url: string | null; is_active: boolean; sales_paused: boolean; low_stock_threshold: number } | null,
+    available: (available ?? []).map((i) => ({ id: i.id, preview: mask(i.secret), date: i.created_at as string, note: (i.batch_note as string | null) ?? null })),
+    sold: (sold ?? []).map((i) => ({ id: i.id, preview: mask(i.secret), order_id: i.order_id as string, date: i.sold_at as string, note: (i.batch_note as string | null) ?? null })),
+    soldTotal: soldTotal ?? 0, sold30: sold30 ?? 0,
   };
+}
+
+export type InventoryRow = { product_id: string; name: string; image_url: string | null; is_active: boolean; sales_paused: boolean; low_stock_threshold: number;
+  available: number; sold: number; sold_30d: number; last_added_at: string | null };
+export async function getInventoryV2() {
+  await requireAdmin();
+  const { data } = await admin().rpc('admin_inventory_v2');
+  return ((data ?? []) as InventoryRow[]).map((r) => ({ ...r, available: Number(r.available), sold: Number(r.sold), sold_30d: Number(r.sold_30d) }));
 }
 
 export async function listOrdersAdmin(f: { q?: string; pay?: string; ful?: string; page: number }) {

@@ -21,6 +21,25 @@ export async function notifyPayment(result: string, orderId: string, amountHalal
       notifyTelegram(lines.join('\n')),
       // بريد العميل: فقط عند دفعة جديدة ناجحة (لا عند المبالغ غير المطابقة)
       result === 'ok' ? notifyCustomer(o.id, o.fulfillment_status === 'fulfilled' ? 'delivered' : 'processing') : Promise.resolve(),
+      result === 'ok' ? notifyLowStock(o.id) : Promise.resolve(),
     ]);
+  } catch { /* التنبيه اختياري */ }
+}
+
+/** بعد تسليم طلب: تنبيه تيليجرام إذا وصل منتج لحد التنبيه أو نفد (مرة عند كل حالة، لا عند كل بيع). لا يرمي */
+export async function notifyLowStock(orderId: string) {
+  try {
+    const db = admin();
+    const { data: items } = await db.from('order_items').select('product_id').eq('order_id', orderId);
+    for (const pid of new Set((items ?? []).map((i) => i.product_id as string))) {
+      const [{ data: p }, { count }] = await Promise.all([
+        db.from('products').select('name,low_stock_threshold,sales_paused').eq('id', pid).maybeSingle(),
+        db.from('inventory_items').select('id', { count: 'exact', head: true }).eq('product_id', pid).eq('status', 'available'),
+      ]);
+      if (!p || p.sales_paused || count === null) continue;
+      const left = count;
+      if (left !== 0 && left !== p.low_stock_threshold) continue;      // التنبيه عند عبور الحد أو النفاد فقط
+      await notifyTelegram(`${left === 0 ? '🔴 <b>نفد المخزون</b>' : '🟠 <b>مخزون منخفض</b>'}\n${escapeHtml(p.name)}: باقٍ ${left}\n<a href="${SITE.url}/admin/inventory/${pid}">إضافة مخزون</a>`);
+    }
   } catch { /* التنبيه اختياري */ }
 }

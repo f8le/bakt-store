@@ -43,16 +43,17 @@ export async function deleteProduct(me: Me, id: string) {
   await audit(me.id, 'product.delete', 'product', id);
 }
 
-export async function addInventory(me: Me, productId: string, rawItems: string[]) {
+/** يضيف المخزون ويتخطى المكرر (داخل الدفعة أو الموجود مسبقًا). يعيد المُضاف والمتخطى */
+export async function addInventory(me: Me, productId: string, rawItems: string[], batchNote?: string | null) {
   const items = [...new Set(rawItems)];
-  const db = admin();
-  const { data: p } = await db.from('products').select('id').eq('id', productId).is('deleted_at', null).maybeSingle();
-  if (!p) throw new HttpError(404, 'المنتج غير موجود');
-  const { error } = await db.from('inventory_items').insert(items.map((secret) => ({ product_id: productId, secret, created_by: me.id })));
-  conflict(error, 'بعض العناصر مكررة ولم يُضف شيء');
-  if (error) throw error;
-  await audit(me.id, 'inventory.add', 'product', productId, { count: items.length });   // العدد فقط، بلا أسرار
-  return items.length;
+  const { data, error } = await admin().rpc('add_inventory_items', { p_product: productId, p_items: items, p_note: batchNote ?? null, p_actor: me.id });
+  if (error) {
+    if (error.message?.includes('product_not_found')) throw new HttpError(404, 'المنتج غير موجود');
+    throw error;
+  }
+  const added = Number(data ?? 0);
+  await audit(me.id, 'inventory.add', 'product', productId, { count: added, skipped: rawItems.length - added });   // أعداد فقط، بلا أسرار
+  return { added, skipped: rawItems.length - added };
 }
 
 export async function deleteInventoryItem(me: Me, id: string) {
@@ -61,6 +62,15 @@ export async function deleteInventoryItem(me: Me, id: string) {
   if (error) throw error;
   if (!data?.length) throw new HttpError(409, 'لا يمكن حذف هذا العنصر (مُباع أو غير موجود)');
   await audit(me.id, 'inventory.delete', 'product', data[0].product_id, { count: 1 });
+}
+
+/** حذف عدة عناصر متاحة دفعة واحدة (المُباع لا يُمس) */
+export async function deleteInventoryItems(me: Me, ids: string[]) {
+  const { data, error } = await admin().from('inventory_items').delete().in('id', ids).eq('status', 'available').select('product_id');
+  if (error) throw error;
+  if (!data?.length) throw new HttpError(409, 'لا عناصر متاحة للحذف');
+  for (const pid of new Set(data.map((r) => r.product_id))) await audit(me.id, 'inventory.delete', 'product', pid, { count: data.filter((r) => r.product_id === pid).length });
+  return data.length;
 }
 
 export async function createCategory(me: Me, input: z.infer<typeof CategoryInput>) {
