@@ -115,23 +115,37 @@ test('deleteProduct: غير موجود → 404 بلا Audit', async () => {
   routes.push((c) => to(c, 'products', 'PATCH') ? Response.json([]) : undefined);
   await assert.rejects(() => A.deleteProduct(ME, PID), (e: any) => e.status === 404); assert.equal(auditCalls().length, 0);
 });
-test('addInventory: يحذف المكرر داخل الطلب، والـ Audit يحوي العدد فقط لا الأسرار', async () => {
-  routes.push((c) => to(c, 'products', 'GET') ? rows(c, [{ id: PID }]) : undefined);
-  const n = await A.addInventory(ME, PID, ['SECRET-XYZ-1', 'SECRET-XYZ-1', 'SECRET-XYZ-2']);
-  assert.equal(n, 2);
-  const ins = calls.find((c) => to(c, 'inventory_items', 'POST'))!;
-  assert.equal(ins.body.length, 2); assert.ok(ins.body.every((r: any) => r.product_id === PID && r.created_by === ME.id));
-  assert.deepEqual(auditCalls()[0].body.meta, { count: 2 });
+test('addInventory: يرسل العناصر الفريدة للدالة الذرية، والمكرر يُتخطى، والـ Audit بالأعداد فقط لا الأسرار', async () => {
+  routes.push((c) => to(c, 'rpc/add_inventory_items', 'POST') ? Response.json(1) : undefined);   // واحد كان موجودًا مسبقًا
+  const r = await A.addInventory(ME, PID, ['SECRET-XYZ-1', 'SECRET-XYZ-1', 'SECRET-XYZ-2'], 'مورد أ');
+  assert.deepEqual(r, { added: 1, skipped: 2 });
+  const rpc = calls.find((c) => to(c, 'rpc/add_inventory_items', 'POST'))!;
+  assert.deepEqual(rpc.body, { p_product: PID, p_items: ['SECRET-XYZ-1', 'SECRET-XYZ-2'], p_note: 'مورد أ', p_actor: ME.id });
+  assert.deepEqual(auditCalls()[0].body.meta, { count: 1, skipped: 2 });
   assert.ok(!JSON.stringify(auditCalls().map((c) => c.body)).includes('SECRET'));
 });
-test('addInventory: منتج غير موجود → 404 بلا إدراج', async () => {
-  routes.push((c) => to(c, 'products', 'GET') ? rows(c, []) : undefined);
+test('addInventory: منتج غير موجود → 404 بلا Audit', async () => {
+  routes.push((c) => to(c, 'rpc/add_inventory_items', 'POST') ? Response.json({ code: 'P0001', message: 'product_not_found' }, { status: 400 }) : undefined);
   await assert.rejects(() => A.addInventory(ME, PID, ['a']), (e: any) => e.status === 404);
-  assert.ok(!calls.some((c) => to(c, 'inventory_items', 'POST')));
+  assert.equal(auditCalls().length, 0);
 });
-test('addInventory: عنصر مكرر في القاعدة → 409', async () => {
-  routes.push((c) => to(c, 'products', 'GET') ? rows(c, [{ id: PID }]) : to(c, 'inventory_items', 'POST') ? pgError('23505') : undefined);
-  await assert.rejects(() => A.addInventory(ME, PID, ['a']), (e: any) => e.status === 409); assert.equal(auditCalls().length, 0);
+test('InventoryAdd/Delete: ملاحظة الدفعة ≤ 80، والحذف الجماعي بمعرّفات صالحة حتى 500', () => {
+  assert.equal(S.InventoryAdd.parse({ productId: PID, items: ['a'], batch_note: ' مورد ' }).batch_note, 'مورد');
+  assert.throws(() => S.InventoryAdd.parse({ productId: PID, items: ['a'], batch_note: 'x'.repeat(81) }));
+  assert.throws(() => S.InventoryDelete.parse({ ids: [] }));
+  assert.throws(() => S.InventoryDelete.parse({ ids: ['x'] }));
+  assert.throws(() => S.InventoryDelete.parse({ ids: Array(501).fill(PID) }));
+});
+test('deleteInventoryItems: المتاح فقط + Audit لكل منتج بالعدد', async () => {
+  routes.push((c) => to(c, 'inventory_items', 'DELETE') ? Response.json([{ product_id: PID }, { product_id: PID }]) : undefined);
+  assert.equal(await A.deleteInventoryItems(ME, [PID, PID]), 2);
+  assert.match(calls.find((c) => to(c, 'inventory_items', 'DELETE'))!.url, /status=eq\.available/);
+  assert.deepEqual(auditCalls()[0].body.meta, { count: 2 });
+});
+test('ProductPatch: إغلاق البيع وحد التنبيه، بلا قيم افتراضية تفتح البيع', () => {
+  assert.deepEqual(S.ProductPatch.parse({ sales_paused: true }), { sales_paused: true });
+  assert.equal('sales_paused' in S.ProductPatch.parse({ name: 'x' }), false);
+  for (const v of [-1, 1.5, '5', 100001]) assert.throws(() => S.ProductPatch.parse({ low_stock_threshold: v }), String(v));
 });
 test('deleteInventoryItem: يحذف المتاح فقط (status=eq.available) وAudit بالعدد', async () => {
   routes.push((c) => c.method === 'DELETE' ? Response.json([{ product_id: PID }]) : undefined);

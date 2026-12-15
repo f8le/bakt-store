@@ -50,13 +50,17 @@ export const ProductInput = z.object({
   features: z.array(z.string().trim().min(1).max(200)).max(12).default([]),
   delivery_instructions: z.string().trim().max(3000).nullable().optional(),
   is_active: z.boolean().default(true),
+  sales_paused: z.boolean().default(false),                       // إغلاق البيع يدويًا (يبقى ظاهرًا «غير متوفر»)
+  low_stock_threshold: z.number().int().min(0).max(100000).default(5),
 }).strict();
 export const ProductPatch = ProductInput.partial().strict();
 
 export const InventoryAdd = z.object({
   productId: z.string().uuid(),
   items: z.array(z.string().trim().min(1).max(2000)).min(1).max(500),
+  batch_note: z.string().trim().max(80).nullable().optional(),     // مثل: اسم المورد أو تاريخ الشراء
 }).strict();
+export const InventoryDelete = z.object({ ids: z.array(z.string().uuid()).min(1).max(500) }).strict();
 
 export const CouponInput = z.object({
   code: CouponCode,

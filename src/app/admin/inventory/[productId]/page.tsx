@@ -2,31 +2,53 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { UUID_RE } from '@/lib/format';
 import { getInventoryForProduct, requireAdminPage } from '@/lib/admin-data';
-import { DeleteButton, InventoryAdd } from '@/components/AdminButtons';
+import { SalesToggle, ThresholdEditor } from '@/components/inventory/SalesToggle';
+import InventoryAddForm from '@/components/inventory/InventoryAddForm';
+import InventoryItems from '@/components/inventory/InventoryItems';
 
 export const dynamic = 'force-dynamic';
 export default async function ProductInventory({ params }: { params: Promise<{ productId: string }> }) {
   const { productId } = await params;
   await requireAdminPage(`/admin/inventory/${productId}`);
   if (!UUID_RE.test(productId)) notFound();
-  const { product, available, sold } = await getInventoryForProduct(productId);
-  if (!product) notFound();
+  const { product: p, available, sold, soldTotal, sold30 } = await getInventoryForProduct(productId);
+  if (!p) notFound();
+  const n = available.length;
+  const state = !p.is_active ? ['المنتج موقوف (مخفي من المتجر)', 'bg-neutral-100 text-neutral-500']
+    : p.sales_paused ? ['البيع مغلق يدويًا: يظهر للعملاء «غير متوفر»', 'bg-neutral-100 text-neutral-600']
+    : n === 0 ? ['نفد المخزون: يظهر للعملاء «غير متوفر»', 'bg-red-50 text-red-700']
+    : n <= p.low_stock_threshold ? ['مخزون منخفض', 'bg-amber-50 text-amber-900'] : ['متوفر للبيع', 'bg-green-50 text-green-700'];
+  const lastAdded = available.length ? available[available.length - 1].date : null;
+
   return (
-    <div className="space-y-5">
-      <div><h1 className="text-2xl font-bold">مخزون: {product.name}</h1><p className="text-sm text-neutral-500">المتاح {available.length} • المباع (آخر 100) {sold.length}. تُعرض آخر 3 خانات فقط من كل عنصر لحمايتها.</p></div>
-      <InventoryAdd productId={product.id} />
-      <section className="card p-4"><h2 className="mb-2 font-bold">المتاح</h2>
-        {available.length === 0 ? <p className="text-sm text-neutral-500">لا عناصر متاحة.</p> : (
-          <ul className="divide-y text-sm">{available.map((i) => (
-            <li key={i.id} className="flex items-center justify-between py-2"><code dir="ltr">{i.preview}</code>
-              <DeleteButton url={`/api/admin/inventory/${i.id}`} confirmText="حذف هذا العنصر من المخزون؟" /></li>))}</ul>)}
+    <div className="space-y-4">
+      <Link href="/admin/inventory" className="text-sm text-accent">→ كل المخزون</Link>
+      <div className="card flex flex-wrap items-center gap-4 p-4">
+        {p.image_url ? <img src={p.image_url} alt="" className="h-16 w-16 rounded-xl object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-xl bg-brand/15 text-2xl font-bold text-accent">{p.name.slice(0, 1)}</span>}
+        <div className="min-w-0 flex-1 space-y-1">
+          <h1 className="text-xl font-bold">{p.name}</h1>
+          <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs ${state[1]}`}>{state[0]}</span>
+        </div>
+        <div className="flex flex-col items-start gap-2">
+          {p.is_active && <SalesToggle id={p.id} paused={p.sales_paused} />}
+          <Link href={`/products/${p.slug}`} className="text-xs text-neutral-500 hover:text-accent">عرض في المتجر ↗</Link>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {([['المتاح', n], ['بِيع خلال 30 يومًا', sold30], ['إجمالي المباع', soldTotal],
+          ['آخر إضافة', lastAdded ? new Date(lastAdded).toLocaleDateString('ar-SA-u-nu-latn') : '—']] as [string, string | number][])
+          .map(([t, v]) => <div key={t} className="card p-3"><div className="text-xs text-neutral-500">{t}</div><div className="mt-1 text-xl font-bold tabular-nums">{v}</div></div>)}
+      </div>
+
+      <section className="card space-y-1 p-4">
+        <h2 className="font-bold">تنبيه المخزون المنخفض</h2>
+        <ThresholdEditor id={p.id} value={p.low_stock_threshold} />
+        <p className="text-xs text-neutral-500">يظهر المنتج «منخفضًا» في اللوحة عند هذا الحد، ويصلك تنبيه تيليجرام عند الوصول له وعند النفاد (إن كانت التنبيهات مفعّلة).</p>
       </section>
-      <section className="card p-4"><h2 className="mb-2 font-bold">المباع (ولأي طلب)</h2>
-        {sold.length === 0 ? <p className="text-sm text-neutral-500">لا مبيعات.</p> : (
-          <ul className="divide-y text-sm">{sold.map((i) => (
-            <li key={i.id} className="flex items-center justify-between py-2"><code dir="ltr">{i.preview}</code>
-              <Link href={`/admin/orders/${i.order_id}`} className="text-accent">طلب {String(i.order_id).slice(0, 8)}</Link></li>))}</ul>)}
-      </section>
+
+      <InventoryAddForm productId={p.id} />
+      <InventoryItems available={available} sold={sold} soldTotal={soldTotal} />
     </div>
   );
 }
