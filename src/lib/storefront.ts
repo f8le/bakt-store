@@ -8,10 +8,11 @@ export type Product = {
   price_halalas: number; compare_at_halalas: number | null; duration: string | null; product_type: string;
   features: unknown; category_id: string | null; in_stock: boolean;
   rating_avg: number | null; rating_count: number; images: string[] | null;
+  has_stock: boolean; allow_backorder: boolean; backorder_eta: string;
 };
 export type Category = { id: string; slug: string; name: string; image_url: string | null };
 
-const COLS = 'id,slug,name,description,image_url,price_halalas,compare_at_halalas,duration,product_type,features,category_id,in_stock,rating_avg,rating_count,images';
+const COLS = 'id,slug,name,description,image_url,price_halalas,compare_at_halalas,duration,product_type,features,category_id,in_stock,rating_avg,rating_count,images,has_stock,allow_backorder,backorder_eta';
 
 export async function listCategories(): Promise<Category[]> {
   const { data } = await sb().from('categories').select('id,slug,name,image_url').order('sort_order').order('created_at');

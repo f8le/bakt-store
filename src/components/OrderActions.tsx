@@ -26,6 +26,12 @@ export default function OrderActions({ id, pay, ful, total }: { id: string; pay:
   return (
     <section className="card space-y-3 p-4">
       <h2 className="font-bold">الإجراءات</h2>
+      {ful === 'pending' && (
+        <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <p>تم الدفع والطلب <b>ينتظر التسليم</b>. أضف الكود لمخزون المنتج وسيُسلَّم تلقائيًا، أو أعد المحاولة بعد الإضافة.</p>
+          <button disabled={!!busy} onClick={() => run('fulfill', 'محاولة تسليم هذا الطلب الآن من المخزون المتاح؟')} className="btn py-2 text-sm">{busy === 'fulfill' ? 'جارٍ التسليم…' : 'تسليم الآن'}</button>
+        </div>
+      )}
       {ful === 'failed' && (
         <div className="space-y-2 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">
           <p>دفع العميل وتعذّر التسليم (نفاد مخزون غالبًا). أضف مخزونًا للمنتج ثم أعد محاولة التسليم، أو أعد له المبلغ.</p>

@@ -52,6 +52,8 @@ export const ProductInput = z.object({
   is_active: z.boolean().default(true),
   sales_paused: z.boolean().default(false),                       // إغلاق البيع يدويًا (يبقى ظاهرًا «غير متوفر»)
   low_stock_threshold: z.number().int().min(0).max(100000).default(5),
+  allow_backorder: z.boolean().default(false),                    // يُباع بلا مخزون وينتظر حتى تضيف الكود
+  backorder_eta: z.string().trim().min(1).max(40).default('خلال 24 ساعة'),
 }).strict();
 export const ProductPatch = ProductInput.partial().strict();
 

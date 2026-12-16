@@ -53,7 +53,15 @@ export async function addInventory(me: Me, productId: string, rawItems: string[]
   }
   const added = Number(data ?? 0);
   await audit(me.id, 'inventory.add', 'product', productId, { count: added, skipped: rawItems.length - added });   // أعداد فقط، بلا أسرار
-  return { added, skipped: rawItems.length - added };
+  // الطلبات المدفوعة المنتظرة لهذا المنتج تُسلَّم الآن بالأقدم أولًا، ويُبلَّغ أصحابها
+  let delivered = 0;
+  if (added > 0) {
+    const { data: done } = await admin().rpc('fulfill_waiting_orders', { p_product: productId });
+    const ids = (done ?? []) as string[];
+    delivered = ids.length;
+    await Promise.all(ids.map((id) => notifyCustomer(id, 'delivered')));
+  }
+  return { added, skipped: rawItems.length - added, delivered };
 }
 
 export async function deleteInventoryItem(me: Me, id: string) {

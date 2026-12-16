@@ -20,6 +20,7 @@ export default function ProductCard({ p }: { p: Product }) {
       <div className="flex flex-1 flex-col gap-1 p-3.5">
         <div className="line-clamp-2 font-semibold transition group-hover:text-accent">{p.name}</div>
         <div className="text-xs text-neutral-500">{[TYPE_LABELS[p.product_type], p.duration].filter(Boolean).join(' • ')}</div>
+        {p.in_stock && p.has_stock === false && <div className="text-xs font-medium text-sky-700">يُسلَّم {p.backorder_eta}</div>}
         {p.rating_count > 0 && (
           <div className="flex items-center gap-1 text-xs text-neutral-500" aria-label={`التقييم ${Number(p.rating_avg).toFixed(1)} من 5، ${p.rating_count} تقييم`}>
             <span className="text-amber-400" aria-hidden="true">★</span>

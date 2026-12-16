@@ -31,7 +31,7 @@ export default async function ProductPage({ params }: Props) {
     '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.description ?? undefined,
     image: gallery.length ? gallery : undefined, brand: { '@type': 'Brand', name: SITE.nameAr },
     offers: { '@type': 'Offer', priceCurrency: 'SAR', price: (p.price_halalas / 100).toFixed(2), url: `${SITE.url}/products/${p.slug}`,
-      availability: p.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' },
+      availability: !p.in_stock ? 'https://schema.org/OutOfStock' : p.has_stock ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder' },
     aggregateRating: p.rating_count > 0 ? { '@type': 'AggregateRating', ratingValue: Number(p.rating_avg), reviewCount: p.rating_count } : undefined,
   };
   return (
@@ -52,9 +52,12 @@ export default async function ProductPage({ params }: Props) {
         </div>
         {p.description && <p className="whitespace-pre-wrap leading-7 text-neutral-700">{p.description}</p>}
         {features.length > 0 && <ul className="list-inside list-disc space-y-1 text-neutral-700">{features.map((f) => <li key={f}>{f}</li>)}</ul>}
+        {p.in_stock && !p.has_stock && (
+          <p className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">📦 <b>يُسلَّم {p.backorder_eta}</b> بعد الدفع. سيصلك إشعار عند جاهزيته ويظهر في حسابك ضمن «منتجاتي».</p>
+        )}
         <BuyButton productId={p.id} slug={p.slug} inStock={p.in_stock} />
         <WishlistButton productId={p.id} variant="full" />
-        <p className="text-xs text-neutral-500">يُسلَّم المنتج تلقائيًا في حسابك بعد تأكيد الدفع. راجع <a href="/refund" className="text-accent underline">سياسة الاسترجاع</a> قبل الشراء.</p>
+        <p className="text-xs text-neutral-500">{p.has_stock ? 'يُسلَّم المنتج تلقائيًا في حسابك بعد تأكيد الدفع.' : 'يظهر المنتج في حسابك فور تجهيزه.'} راجع <a href="/refund" className="text-accent underline">سياسة الاسترجاع</a> قبل الشراء.</p>
       </div>
     </div>
     <ProductReviews p={p} />

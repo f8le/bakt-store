@@ -13,7 +13,8 @@ export async function notifyPayment(result: string, orderId: string, amountHalal
     if (!o) return;
     const link = `${SITE.url}/admin/orders/${o.id}`;
     const head = result !== 'ok' ? (result === 'amount_mismatch' ? '⚠️ <b>دفعة بمبلغ غير مطابق</b>' : '⚠️ <b>دفعة إضافية لطلب مدفوع</b> (تحتاج استردادًا)')
-      : o.fulfillment_status === 'failed' ? '🔴 <b>طلب مدفوع تعذّر تسليمه</b> (نفاد مخزون)' : '🟢 <b>طلب جديد مدفوع</b>';
+      : o.fulfillment_status === 'failed' ? '🔴 <b>طلب مدفوع تعذّر تسليمه</b> (نفاد مخزون)'
+      : o.fulfillment_status === 'pending' ? '🟡 <b>طلب مدفوع ينتظر التسليم</b>\nأضف الكود لمخزون المنتج ليُسلَّم تلقائيًا' : '🟢 <b>طلب جديد مدفوع</b>';
     const lines = [head, `المنتجات: ${escapeHtml(o.product_name)}`,
       `المبلغ: ${formatSAR(result === 'ok' ? o.total_halalas : amountHalalas)}${o.coupon_code ? ` (كوبون ${escapeHtml(o.coupon_code)})` : ''}`,
       `الطلب: <a href="${link}">${o.id.slice(0, 8)}</a>`];

@@ -32,7 +32,7 @@ export default function InventoryAddForm({ productId }: { productId: string }) {
     e.preventDefault();
     if (!stats.unique) return setRes({ ok: false, t: 'أدخل عنصرًا واحدًا على الأقل' });
     setBusy(true); setRes(null);
-    let added = 0, skipped = 0;
+    let added = 0, skipped = 0, delivered = 0;
     try {
       for (let i = 0; i < stats.items.length; i += CHUNK) {
         setProgress(stats.items.length > CHUNK ? `${Math.min(i + CHUNK, stats.items.length)} / ${stats.items.length}` : '');
@@ -40,9 +40,9 @@ export default function InventoryAddForm({ productId }: { productId: string }) {
           body: JSON.stringify({ productId, items: stats.items.slice(i, i + CHUNK), batch_note: note.trim() || null }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error ?? 'تعذّرت الإضافة');
-        added += d.added; skipped += d.skipped;
+        added += d.added; skipped += d.skipped; delivered += d.delivered ?? 0;
       }
-      setRes({ ok: true, t: `أُضيف ${added} عنصر${skipped ? ` • تُخطّي ${skipped} موجود مسبقًا` : ''}${stats.dup ? ` • و${stats.dup} مكرر في القائمة` : ''}` });
+      setRes({ ok: true, t: `أُضيف ${added} عنصر${skipped ? ` • تُخطّي ${skipped} موجود مسبقًا` : ''}${stats.dup ? ` • و${stats.dup} مكرر في القائمة` : ''}${delivered ? ` • 🎉 سُلّم ${delivered} طلب كان ينتظر` : ''}` });
       setText(''); router.refresh();
     } catch (err) {
       setRes({ ok: false, t: `${err instanceof Error ? err.message : 'تعذّرت الإضافة'}${added ? ` (أُضيف ${added} قبل الخطأ)` : ''}` });
