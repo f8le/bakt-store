@@ -45,6 +45,11 @@
   --color-amber-50: #2a2110;
   --color-amber-300: #7a5a1c;
   --color-amber-900: #ffd98a;
+  --color-sky-50: #0c1f2b;
+  --color-sky-200: #1d4b66;
+  --color-sky-700: #7cc8f0;
+  --color-sky-800: #9fd6f5;
+  --color-sky-900: #c3e6fa;
 }
 
 /* لون الحدود الافتراضي (Tailwind 4 يجعله currentColor فيظهر أبيض في الداكن): يتبع الوضع */

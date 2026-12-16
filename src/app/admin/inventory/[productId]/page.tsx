@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { UUID_RE } from '@/lib/format';
-import { getInventoryForProduct, requireAdminPage } from '@/lib/admin-data';
+import { getInventoryForProduct, getWaitingByProduct, requireAdminPage } from '@/lib/admin-data';
 import { SalesToggle, ThresholdEditor } from '@/components/inventory/SalesToggle';
 import InventoryAddForm from '@/components/inventory/InventoryAddForm';
 import InventoryItems from '@/components/inventory/InventoryItems';
@@ -11,11 +11,13 @@ export default async function ProductInventory({ params }: { params: Promise<{ p
   const { productId } = await params;
   await requireAdminPage(`/admin/inventory/${productId}`);
   if (!UUID_RE.test(productId)) notFound();
-  const { product: p, available, sold, soldTotal, sold30 } = await getInventoryForProduct(productId);
+  const [{ product: p, available, sold, soldTotal, sold30 }, waitingMap] = await Promise.all([getInventoryForProduct(productId), getWaitingByProduct()]);
   if (!p) notFound();
+  const waiting = waitingMap.get(p.id);
   const n = available.length;
   const state = !p.is_active ? ['المنتج موقوف (مخفي من المتجر)', 'bg-neutral-100 text-neutral-500']
     : p.sales_paused ? ['البيع مغلق يدويًا: يظهر للعملاء «غير متوفر»', 'bg-neutral-100 text-neutral-600']
+    : n === 0 && p.allow_backorder ? [`بالطلب: يُشترى ويُسلَّم يدويًا (${p.backorder_eta})`, 'bg-sky-50 text-sky-800']
     : n === 0 ? ['نفد المخزون: يظهر للعملاء «غير متوفر»', 'bg-red-50 text-red-700']
     : n <= p.low_stock_threshold ? ['مخزون منخفض', 'bg-amber-50 text-amber-900'] : ['متوفر للبيع', 'bg-green-50 text-green-700'];
   const lastAdded = available.length ? available[available.length - 1].date : null;
@@ -35,6 +37,12 @@ export default async function ProductInventory({ params }: { params: Promise<{ p
         </div>
       </div>
 
+      {waiting && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
+          <p className="font-bold">⏳ {waiting.orders} طلب مدفوع ينتظر هذا المنتج ({waiting.units} وحدة)</p>
+          <p className="mt-1 text-sm">أضف الأكواد في «إضافة مخزون» أدناه، وستُسلَّم للعملاء تلقائيًا بالأقدم أولًا مع إبلاغهم.</p>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {([['المتاح', n], ['بِيع خلال 30 يومًا', sold30], ['إجمالي المباع', soldTotal],
           ['آخر إضافة', lastAdded ? new Date(lastAdded).toLocaleDateString('ar-SA-u-nu-latn') : '—']] as [string, string | number][])

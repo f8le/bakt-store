@@ -118,7 +118,7 @@ test('deleteProduct: غير موجود → 404 بلا Audit', async () => {
 test('addInventory: يرسل العناصر الفريدة للدالة الذرية، والمكرر يُتخطى، والـ Audit بالأعداد فقط لا الأسرار', async () => {
   routes.push((c) => to(c, 'rpc/add_inventory_items', 'POST') ? Response.json(1) : undefined);   // واحد كان موجودًا مسبقًا
   const r = await A.addInventory(ME, PID, ['SECRET-XYZ-1', 'SECRET-XYZ-1', 'SECRET-XYZ-2'], 'مورد أ');
-  assert.deepEqual(r, { added: 1, skipped: 2 });
+  assert.deepEqual(r, { added: 1, skipped: 2, delivered: 0 });
   const rpc = calls.find((c) => to(c, 'rpc/add_inventory_items', 'POST'))!;
   assert.deepEqual(rpc.body, { p_product: PID, p_items: ['SECRET-XYZ-1', 'SECRET-XYZ-2'], p_note: 'مورد أ', p_actor: ME.id });
   assert.deepEqual(auditCalls()[0].body.meta, { count: 1, skipped: 2 });

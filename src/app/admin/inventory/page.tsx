@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getInventoryV2, requireAdminPage } from '@/lib/admin-data';
+import { getInventoryV2, getWaitingByProduct, requireAdminPage } from '@/lib/admin-data';
 import { stockStatus, type StockStatus as Status } from '@/lib/stock-status';
 import { SalesToggle } from '@/components/inventory/SalesToggle';
 
@@ -7,8 +7,9 @@ export const dynamic = 'force-dynamic';
 
 const BADGE: Record<Status, [string, string]> = {
   ok: ['متوفر', 'bg-green-50 text-green-700'], low: ['منخفض', 'bg-amber-50 text-amber-900'], out: ['نفد', 'bg-red-50 text-red-700'],
-  paused: ['البيع مغلق', 'bg-neutral-100 text-neutral-600'], hidden: ['المنتج موقوف', 'bg-neutral-100 text-neutral-400'],
+  paused: ['البيع مغلق', 'bg-neutral-100 text-neutral-600'], backorder: ['بالطلب', 'bg-sky-50 text-sky-800'], hidden: ['المنتج موقوف', 'bg-neutral-100 text-neutral-400'],
 };
+const ORDER: Status[] = ['out', 'backorder', 'low', 'ok', 'paused', 'hidden'];
 const FILTERS: [string, string][] = [['', 'الكل'], ['low', 'منخفض'], ['out', 'نفد'], ['paused', 'مغلق']];
 const ago = (d: string | null) => {
   if (!d) return '—';
@@ -20,11 +21,12 @@ export default async function InventoryIndex({ searchParams }: { searchParams: P
   await requireAdminPage('/admin/inventory');
   const sp = await searchParams;
   const q = (sp.q ?? '').trim().slice(0, 60), f = ['low', 'out', 'paused'].includes(sp.f ?? '') ? sp.f! : '';
-  const all = (await getInventoryV2()).map((r) => ({ ...r, status: stockStatus(r) }));
+  const [inv, waiting] = await Promise.all([getInventoryV2(), getWaitingByProduct()]);
+  const all = inv.map((r) => ({ ...r, status: stockStatus(r), waiting: waiting.get(r.product_id)?.orders ?? 0 }));
   const count = (s: Status) => all.filter((r) => r.status === s).length;
   const rows = all.filter((r) => (!f || r.status === f) && (!q || r.name.toLowerCase().includes(q.toLowerCase())))
     // الأحوج أولًا: نفد، منخفض، ثم البقية
-    .sort((a, b) => ['out', 'low', 'ok', 'paused', 'hidden'].indexOf(a.status) - ['out', 'low', 'ok', 'paused', 'hidden'].indexOf(b.status) || a.available - b.available);
+    .sort((a, b) => (b.waiting - a.waiting) || ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.available - b.available);
   const qs = (nf: string) => `?${new URLSearchParams({ ...(q ? { q } : {}), ...(nf ? { f: nf } : {}) })}`;
   const cards: [string, number, string, string][] = [
     ['وحدات متاحة', all.reduce((t, r) => t + (r.status === 'hidden' ? 0 : r.available), 0), '', ''],
@@ -36,7 +38,7 @@ export default async function InventoryIndex({ searchParams }: { searchParams: P
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><h1 className="text-2xl font-bold">المخزون</h1><p className="text-sm text-neutral-500">الأحوج للاهتمام يظهر أولًا. افتح المنتج لإضافة مخزون أو تعديل حد التنبيه.</p></div>
+        <div><h1 className="text-2xl font-bold">المخزون</h1><p className="text-sm text-neutral-500">ما عليه طلبات تنتظر يظهر أولًا، ثم الأحوج للمخزون. افتح المنتج لإضافة مخزون أو تعديل حد التنبيه.</p></div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -74,7 +76,8 @@ export default async function InventoryIndex({ searchParams }: { searchParams: P
                       {r.name}
                     </Link>
                   </td>
-                  <td className="p-3"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs ${cls}`}>{label}</span></td>
+                  <td className="p-3"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs ${cls}`}>{label}</span>
+                    {r.waiting > 0 && <div className="mt-1 whitespace-nowrap text-xs font-semibold text-amber-700">⏳ {r.waiting} طلب ينتظر</div>}</td>
                   <td className="p-3">
                     <div className="font-bold tabular-nums">{r.available}<span className="ms-1 text-xs font-normal text-neutral-400">/ حد {r.low_stock_threshold}</span></div>
                     <div className="mt-1 h-1.5 w-20 overflow-hidden rounded-full bg-neutral-100" aria-hidden>

@@ -19,6 +19,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   // الحالة الموثوقة تأتي من قاعدة البيانات (يحدّثها الـ Webhook فقط) وليس من معاملات الرابط
 
   const settings = await getSettings();
+  // مدة التسليم للطلب المدفوع المنتظر (من منتجاته التي تُباع بلا مخزون)
+  let eta: string | null = null;
+  if (o.payment_status === 'paid' && o.fulfillment_status === 'pending') {
+    const { data: items } = await sb.from('order_items').select('product_id').eq('order_id', o.id);
+    const ids = (items ?? []).map((i) => i.product_id as string);
+    if (ids.length) {
+      const { data: ps } = await sb.from('storefront_products').select('backorder_eta,allow_backorder').in('id', ids);
+      eta = (ps ?? []).find((x) => x.allow_backorder)?.backorder_eta ?? null;
+    }
+  }
   const waiting = o.payment_status === 'pending' || (o.payment_status === 'paid' && o.fulfillment_status === 'pending');
   return (
     <div className="mx-auto max-w-lg space-y-4">
@@ -36,6 +46,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <div className="card space-y-3 p-5">
           <p>بانتظار تأكيد الدفع من البنك… إن أتممت الدفع فستتحدّث الصفحة تلقائيًا.</p>
           <Link href={`/pay/${o.id}`} className="btn-ghost">لم أُكمل الدفع، العودة لصفحة الدفع</Link>
+        </div>
+      )}
+      {o.payment_status === 'paid' && o.fulfillment_status === 'pending' && (
+        <div className="card space-y-2 border-sky-200 bg-sky-50 p-5 text-sky-900">
+          <p className="font-semibold">✓ تم الدفع، وطلبك قيد التجهيز</p>
+          <p className="text-sm">سيُسلَّم {eta ?? 'قريبًا'}. يظهر في «منتجاتي» فور جاهزيته{settings.email ? ' ويصلك بريد بذلك' : ''}. لا داعي لأي إجراء منك.</p>
+          <Link href="/account/products" className="btn-ghost">منتجاتي</Link>
         </div>
       )}
       {o.payment_status === 'paid' && o.fulfillment_status === 'fulfilled' && (

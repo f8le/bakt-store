@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { FULFIL_LABELS, PAY_LABELS, formatSAR } from '@/lib/format';
-import { getRecentOrders, getSalesDaily, getStats, logAdminAccess, requireAdminPage } from '@/lib/admin-data';
+import { getRecentOrders, getSalesDaily, getStats, getWaitingByProduct, logAdminAccess, requireAdminPage } from '@/lib/admin-data';
 import SalesChart from '@/components/SalesChart';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const me = await requireAdminPage('/admin');
   await logAdminAccess(me.id);
   const range = (await searchParams).range === '7' ? 7 : 30;
-  const [s, daily, recent] = await Promise.all([getStats(), getSalesDaily(range), getRecentOrders()]);
+  const [s, daily, recent, waitingMap] = await Promise.all([getStats(), getSalesDaily(range), getRecentOrders(), getWaitingByProduct()]);
+  const waitingOrders = [...waitingMap.values()].reduce((t, w) => t + w.orders, 0);
   // الدالة تعيد الفترة السابقة + الحالية متتاليتين
   const prev = daily.slice(0, daily.length - range), cur = daily.slice(-range);
   const sum = (a: typeof daily, k: 'revenue' | 'orders') => a.reduce((t, d) => t + d[k], 0);
@@ -37,6 +38,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">لوحة التحكم</h1>
+      {waitingOrders > 0 && (
+        <Link href="/admin/orders?pay=paid&ful=pending" className="block rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
+          ⏳ {waitingOrders} طلب مدفوع ينتظر التسليم. أضف الأكواد لمخزون منتجاتها وستُسلَّم تلقائيًا.
+        </Link>
+      )}
       {s.fulfillment_failed > 0 && (
         <Link href="/admin/orders?pay=paid&ful=failed" className="block rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">
           ⚠️ {s.fulfillment_failed} طلب مدفوع تعذّر تسليمه (نفاد مخزون غالبًا). أضف مخزونًا ثم تواصل مع العميل أو أعد له المبلغ.
