@@ -52,3 +52,17 @@ test('رفع صورة البانر: في مجلد banners باسم عشوائي'
   const url = await U.uploadProductImage(ME, new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, ...new Array(32).fill(0)]) as BlobPart]), 'banners');
   assert.match(url, /\/product-images\/banners\/[0-9a-f-]{36}\.jpg$/);
 });
+
+test('SlideInput: الموضع والمحاذاة وإظهار النص بقيم افتراضية آمنة', () => {
+  const v = S.SlideInput.parse({ title: 't' });
+  assert.deepEqual([v.placement, v.text_align, v.show_text], ['hero', 'center', true]);
+  const s = S.SlideInput.parse({ title: 't', placement: 'section', after_category_id: '0b6e2a52-3f0e-4d5e-9d57-8a3f3a5f1c11', show_text: false });
+  assert.equal(s.placement, 'section'); assert.equal(s.show_text, false);
+  for (const bad of [{ placement: 'footer' }, { text_align: 'left' }, { after_category_id: 'x' }]) assert.throws(() => S.SlideInput.parse({ title: 't', ...bad }), JSON.stringify(bad));
+});
+test('createSlide: الترتيب داخل نفس الموضع فقط', async () => {
+  on('banner_slides', 'GET', () => Response.json([{ sort_order: 2 }]));
+  on('banner_slides', 'POST', () => Response.json({ id: 's2' }, { status: 201 }));
+  await A.createSlide(ME, S.SlideInput.parse({ title: 'x', placement: 'section' }));
+  assert.match(calls.find((c) => c.method === 'GET' && c.url.includes('banner_slides'))!.url, /placement=eq\.section/);
+});

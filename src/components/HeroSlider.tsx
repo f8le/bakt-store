@@ -23,7 +23,7 @@ export default function HeroSlider({ slides }: { slides: PublicSlide[] }) {
 
   return (
     <section aria-roledescription="carousel" aria-label="العروض"
-      className="relative isolate overflow-hidden rounded-3xl border border-transparent bg-[#07110b] text-white dark:border-brand/20"
+      className="full-bleed relative isolate -mt-8 overflow-hidden bg-[#07110b] text-white"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX; setPaused(true); }}
       onTouchEnd={(e) => {
@@ -38,8 +38,8 @@ export default function HeroSlider({ slides }: { slides: PublicSlide[] }) {
             {s.image_url ? (
               <>
                 <img src={s.image_url} alt="" loading={k === 0 ? 'eager' : 'lazy'} className="absolute inset-0 -z-10 h-full w-full object-cover" />
-                {/* تعتيم من جهة النص ليبقى مقروءًا على أي صورة */}
-                <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-black/80 via-black/50 to-black/10" />
+                {/* تعتيم ليبقى النص مقروءًا على أي صورة (لا تعتيم إن كان النص مخفيًا) */}
+                {s.show_text !== false && <div aria-hidden className={`absolute inset-0 -z-10 ${s.text_align === 'start' ? 'bg-gradient-to-l from-black/80 via-black/50 to-black/10' : 'bg-gradient-to-t from-black/70 via-black/35 to-black/20'}`} />}
               </>
             ) : (
               <>
@@ -47,13 +47,13 @@ export default function HeroSlider({ slides }: { slides: PublicSlide[] }) {
                 <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:32px_32px]" />
               </>
             )}
-            <div className="flex min-h-[300px] flex-col justify-center p-8 md:min-h-[380px] md:p-14">
+            <div className={`mx-auto flex min-h-[260px] max-w-6xl flex-col justify-center px-6 py-10 sm:min-h-[340px] md:min-h-[440px] md:px-10 ${s.text_align === 'start' ? '' : 'items-center text-center'} ${s.show_text === false ? 'invisible' : ''}`}>
               {s.badge && (
                 <span className="inline-flex w-fit items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-brand backdrop-blur">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" /> {s.badge}
                 </span>
               )}
-              <h2 className="mt-4 max-w-2xl text-3xl font-bold leading-tight md:text-5xl">{s.title}</h2>
+              <h2 className="mt-4 max-w-2xl text-3xl font-bold leading-tight drop-shadow md:text-5xl">{s.title}</h2>
               {s.subtitle && <p className="mt-3 max-w-xl whitespace-pre-line text-base text-white/80 md:text-lg">{s.subtitle}</p>}
               {s.button_text && s.button_link && (
                 <div className="mt-7">

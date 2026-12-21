@@ -55,7 +55,8 @@ export default async function ProductPage({ params }: Props) {
         {p.in_stock && !p.has_stock && (
           <p className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">📦 <b>يُسلَّم {p.backorder_eta}</b> بعد الدفع. سيصلك إشعار عند جاهزيته ويظهر في حسابك ضمن «منتجاتي».</p>
         )}
-        <BuyButton productId={p.id} slug={p.slug} inStock={p.in_stock} />
+        <BuyButton productId={p.id} slug={p.slug} inStock={p.in_stock} name={p.name} price={formatSAR(p.price_halalas)}
+          compareAt={p.compare_at_halalas && p.compare_at_halalas > p.price_halalas ? formatSAR(p.compare_at_halalas) : null} />
         <WishlistButton productId={p.id} variant="full" />
         <p className="text-xs text-neutral-500">{p.has_stock ? 'يُسلَّم المنتج تلقائيًا في حسابك بعد تأكيد الدفع.' : 'يظهر المنتج في حسابك فور تجهيزه.'} راجع <a href="/refund" className="text-accent underline">سياسة الاسترجاع</a> قبل الشراء.</p>
       </div>

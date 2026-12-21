@@ -85,6 +85,10 @@ export const SlideInput = z.object({
   // مسار داخلي (/products) أو https فقط
   button_link: z.string().trim().max(500).regex(/^(\/(?!\/)\S*|https:\/\/\S+)$/, 'link').nullable().optional().or(z.literal('').transform(() => null)),
   is_active: z.boolean().default(true),
+  placement: z.enum(['hero', 'section']).default('hero'),           // العلوي أو بين الأقسام
+  after_category_id: z.string().uuid().nullable().optional(),       // بانر بين الأقسام: يظهر بعد هذا القسم
+  text_align: z.enum(['start', 'center']).default('center'),
+  show_text: z.boolean().default(true),                              // إخفاء النص إن كانت الصورة فيها كتابتها
 }).strict();
 export const SlidePatch = SlideInput.partial().extend({ move: z.enum(['up', 'down']).optional() }).strict();
 

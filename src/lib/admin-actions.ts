@@ -176,7 +176,7 @@ export async function deleteCoupon(me: Me, id: string) {
 // ================= شرائح البانر =================
 export async function createSlide(me: Me, input: z.infer<typeof SlideInput>) {
   const db = admin();
-  const { data: last } = await db.from('banner_slides').select('sort_order').order('sort_order', { ascending: false }).limit(1);
+  const { data: last } = await db.from('banner_slides').select('sort_order').eq('placement', input.placement).order('sort_order', { ascending: false }).limit(1);
   const { data, error } = await db.from('banner_slides').insert({ ...input, sort_order: (last?.[0]?.sort_order ?? 0) + 1 }).select('id').single();
   if (error) throw error;
   await audit(me.id, 'banner.create', 'banner', data.id, { title: input.title });
@@ -188,7 +188,9 @@ export async function updateSlide(me: Me, id: string, patch: z.infer<typeof Slid
   const { move, ...fields } = patch;
   if (move) {
     // تبديل الترتيب مع الشريحة المجاورة
-    const { data: all } = await db.from('banner_slides').select('id,sort_order').order('sort_order').order('created_at');
+    // الترتيب داخل نفس الموضع فقط (العلوي أو بين الأقسام)
+    const { data: me_ } = await db.from('banner_slides').select('placement').eq('id', id).maybeSingle();
+    const { data: all } = await db.from('banner_slides').select('id,sort_order').eq('placement', me_?.placement ?? 'hero').order('sort_order').order('created_at');
     const list = all ?? []; const i = list.findIndex((x) => x.id === id); const j = move === 'up' ? i - 1 : i + 1;
     if (i < 0) throw new HttpError(404, 'الشريحة غير موجودة');
     if (j >= 0 && j < list.length) {

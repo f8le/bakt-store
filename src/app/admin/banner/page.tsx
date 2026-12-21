@@ -1,17 +1,17 @@
-import { listSlidesAdmin, requireAdminPage } from '@/lib/admin-data';
+import { listCategoriesAdmin, listSlidesAdmin, requireAdminPage } from '@/lib/admin-data';
 import BannerEditor from '@/components/BannerEditor';
 
 export const dynamic = 'force-dynamic';
 export default async function Banner() {
   await requireAdminPage('/admin/banner');
-  const slides = await listSlidesAdmin();
+  const [slides, cats] = await Promise.all([listSlidesAdmin(), listCategoriesAdmin()]);
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">البانر العلوي</h1>
-        <p className="text-sm text-neutral-500">شرائح تتبدل تلقائيًا أعلى الصفحة الرئيسية (حتى 10). إن لم تضف أي شريحة ظاهرة يظهر البانر الافتراضي.</p>
+        <h1 className="text-2xl font-bold">البانرات</h1>
+        <p className="text-sm text-neutral-500">البانر العلوي للرئيسية، وبانرات عريضة بين صفوف الأقسام.</p>
       </div>
-      <BannerEditor slides={slides} />
+      <BannerEditor slides={slides} categories={cats.map((c) => ({ id: c.id, name: c.name }))} />
     </div>
   );
 }
