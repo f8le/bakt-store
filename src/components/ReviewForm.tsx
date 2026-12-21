@@ -1,12 +1,8 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { pop } from './motion';
+import { hop } from './motion';
 
-/** النجوم حتى المختارة تنبض واحدة تلو الأخرى */
-function popStars(group: HTMLElement | null, upTo: number) {
-  group?.querySelectorAll('svg').forEach((svg, k) => { if (k < upTo) pop(svg, 1.35, 460, k * 60); });
-}
 
 const LABELS = ['', 'سيئ', 'مقبول', 'جيد', 'جيد جدًا', 'ممتاز'];
 
@@ -47,7 +43,7 @@ export default function ReviewForm({ productId, initial }: { productId: string; 
         <div className="flex gap-1" role="radiogroup" aria-label="عدد النجوم" onMouseLeave={() => setHover(0)}>
           {[1, 2, 3, 4, 5].map((i) => (
             <button key={i} type="button" role="radio" aria-checked={rating === i} aria-label={`${i} — ${LABELS[i]}`}
-              onClick={(e) => { setRating(i); popStars(e.currentTarget.parentElement, i); }} onMouseEnter={() => setHover(i)} className="rounded transition hover:scale-110">
+              onClick={(e) => { setRating(i); hop(e.currentTarget.parentElement?.querySelectorAll('svg') ?? [], i); /* Pebble Rating */ }} onMouseEnter={() => setHover(i)} className="rounded transition hover:scale-110">
               <svg viewBox="0 0 24 24" className={`h-8 w-8 ${i <= shown ? 'text-amber-400' : 'text-neutral-300'}`} fill="currentColor" aria-hidden="true">
                 <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
               </svg>

@@ -19,13 +19,13 @@ export default function WishlistButton({ productId, variant = 'overlay', tabInde
   const click = (e: React.MouseEvent<HTMLButtonElement>) => {
     const btn = e.currentTarget;
     toggle(productId);
-    pop(btn.querySelector('svg'), on ? 1.05 : 1.3, on ? 240 : 520);
+    pop(btn.querySelector('svg'), !on);
     if (!on) heartBurst(btn.querySelector('svg')); // حول القلب نفسه لا حول الزر العريض
   };
   if (variant === 'full') return (
     <div className="space-y-1">
       <button type="button" onClick={click} disabled={!ready} aria-pressed={on}
-        className={`btn-ghost w-full py-3 text-base ${on ? 'border-red-300 text-red-600' : ''}`}>
+        className={`btn-ghost w-full py-3 text-base ${on ? 'border-[color-mix(in_srgb,var(--color-love)_45%,transparent)] text-[var(--color-love)]' : ''}`}>
         <Heart filled={on} className="h-5 w-5" /> {on ? 'في المفضلة' : 'أضف للمفضلة'}
       </button>
       {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
@@ -34,13 +34,13 @@ export default function WishlistButton({ productId, variant = 'overlay', tabInde
   // أيقونة مربعة بحدود — للشريط الثابت أسفل صفحة المنتج
   if (variant === 'icon') return (
     <button type="button" onClick={click} disabled={!ready} aria-pressed={on} aria-label={label} title={label} tabIndex={tabIndex}
-      className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 transition ${on ? 'border-red-300 text-red-500' : 'border-neutral-300 text-neutral-500 hover:text-red-500'}`}>
+      className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 transition ${on ? 'border-[color-mix(in_srgb,var(--color-love)_45%,transparent)] text-[var(--color-love)]' : 'border-neutral-300 text-neutral-500 hover:text-[var(--color-love)]'}`}>
       <Heart filled={on} className="h-5 w-5" />
     </button>
   );
   return (
     <button type="button" onClick={click} disabled={!ready} aria-pressed={on} aria-label={label} title={label}
-      className={`grid h-9 w-9 place-items-center rounded-full bg-surface/85 shadow-sm backdrop-blur transition hover:scale-110 ${on ? 'text-red-500' : 'text-neutral-500 hover:text-red-500'}`}>
+      className={`grid h-9 w-9 place-items-center rounded-full bg-surface/85 shadow-sm backdrop-blur transition hover:scale-110 ${on ? 'text-[var(--color-love)]' : 'text-neutral-500 hover:text-[var(--color-love)]'}`}>
       <Heart filled={on} className="h-[18px] w-[18px]" />
     </button>
   );

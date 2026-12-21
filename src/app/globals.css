@@ -69,12 +69,33 @@ body.buy-bar-visible .wa-fab { bottom: 5.75rem; }
 .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-surface px-4 py-2 text-sm font-medium transition hover:bg-neutral-100; }
 .input { @apply w-full rounded-xl border border-neutral-300 bg-surface px-4 py-3 outline-none transition placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/25; }
 
-/* ===== حركات الواجهة (مستوحاة من UI Moments — MIT) ===== */
-.loading-dots i { width: .4rem; height: .4rem; border-radius: 9999px; background: currentColor; animation: dot-bounce 1s infinite ease-in-out; }
-.loading-dots i:nth-child(2) { animation-delay: .15s; }
-.loading-dots i:nth-child(3) { animation-delay: .3s; }
-@keyframes dot-bounce { 0%, 80%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-.35rem); opacity: 1; } }
+/* ===== حركات الواجهة — مستوحاة من UI Moments (MIT) ===== */
+:root { --color-love: #e5364b; }
+.dark { --color-love: #ff6b81; }
 
+/* Like Burst */
+.motion-layer { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 60; }
+.burst-ring { position: absolute; border-radius: 9999px; border: 2px solid var(--color-love); opacity: 0; }
+.burst-spark { position: absolute; width: 6px; height: 6px; left: -3px; top: -3px; border-radius: 9999px; background: var(--color-love); opacity: 0; }
+.burst-spark-alt { width: 4px; height: 4px; left: -2px; top: -2px; background: var(--color-brand); }
+
+/* Odometer Stepper */
+.reel { overflow: hidden; mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.step { display: grid; place-items: center; border-radius: 9999px; background: var(--color-neutral-100); line-height: 1; user-select: none; touch-action: manipulation; transition: scale .35s cubic-bezier(.3,1.45,.5,1), background .2s, color .2s, opacity .2s; }
+.step:hover { background: color-mix(in srgb, var(--color-brand) 18%, transparent); color: var(--color-accent); }
+.step:active { scale: .86; transition-duration: .12s; }
+.step[aria-disabled="true"] { opacity: .38; }
+
+/* Tide Ring */
+@property --tide-sweep { syntax: '<percentage>'; inherits: false; initial-value: 10%; }
+.tide-ring .track, .tide-ring .arc { position: absolute; inset: 8%; border-radius: 9999px; border: 2.5px solid currentColor; }
+.tide-ring .track { opacity: .2; }
+.tide-ring .arc { -webkit-mask: conic-gradient(#000 var(--tide-sweep), transparent 0); mask: conic-gradient(#000 var(--tide-sweep), transparent 0);
+  animation: tide-sweep 1.6s cubic-bezier(.55,.1,.35,.95) infinite, tide-turn 2.4s linear infinite; }
+@keyframes tide-sweep { 0%, 100% { --tide-sweep: 8%; } 50% { --tide-sweep: 72%; } }
+@keyframes tide-turn { to { transform: rotate(1turn); } }
+
+/* Copy Button */
 .copy-btn[data-done] { color: var(--color-accent); border-color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
 .copy-icon { display: grid; }
 .copy-icon svg { grid-area: 1 / 1; width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: scale .35s cubic-bezier(.3,1.45,.5,1), opacity .2s; }
@@ -83,6 +104,6 @@ body.buy-bar-visible .wa-fab { bottom: 5.75rem; }
 .copy-btn[data-done] .copy-icon .check { stroke-dashoffset: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .loading-dots i { animation: none; opacity: .8; }
-  .copy-icon svg, .copy-icon .check { transition: none; }
+  .tide-ring .arc { animation: none; --tide-sweep: 30%; }
+  .step, .copy-icon svg, .copy-icon .check { transition: none; }
 }
