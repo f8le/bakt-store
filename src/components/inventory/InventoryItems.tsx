@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { HoldButton } from '../motion-controls';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
@@ -22,7 +23,7 @@ export default function InventoryItems({ available, sold, soldTotal }: { availab
   const allSel = tab === 'available' && shown.length > 0 && shown.every((i) => sel.has(i.id));
 
   async function removeSelected() {
-    if (!sel.size || !confirm(`حذف ${sel.size} عنصر من المخزون المتاح نهائيًا؟`)) return;
+    if (!sel.size) return;
     setBusy(true); setMsg('');
     const r = await fetch('/api/admin/inventory', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [...sel].slice(0, 500) }) });
     const d = await r.json().catch(() => ({}));
@@ -49,7 +50,7 @@ export default function InventoryItems({ available, sold, soldTotal }: { availab
         <div className="flex flex-wrap items-center justify-between gap-2 bg-neutral-50 px-3 py-2 text-sm">
           <label className="flex items-center gap-2"><input type="checkbox" checked={allSel}
             onChange={(e) => setSel(e.target.checked ? new Set(shown.map((i) => i.id)) : new Set())} /> تحديد الكل{q && ' (المعروض)'}</label>
-          {sel.size > 0 && <button type="button" disabled={busy} onClick={removeSelected} className="text-red-600 hover:underline disabled:opacity-50">{busy ? '…' : `حذف المحدد (${sel.size})`}</button>}
+          {sel.size > 0 && <HoldButton disabled={busy} hint={`حذف ${sel.size} عنصر من المخزون المتاح نهائيًا`} onConfirm={removeSelected} className="px-3 py-1">{busy ? '…' : `حذف المحدد (${sel.size})`}</HoldButton>}
         </div>
       )}
       {msg && <p role="status" className="bg-green-50 px-3 py-2 text-sm text-green-700">{msg}</p>}

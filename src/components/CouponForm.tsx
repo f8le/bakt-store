@@ -1,5 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
+import { Switch } from './motion-controls';
 import { useState } from 'react';
 
 type P = { id: string; name: string };
@@ -44,7 +45,7 @@ export function CouponForm({ products }: { products: P[] }) {
         <label className="space-y-1 text-sm"><span>حد الاستخدام الإجمالي (اختياري)</span>
           <input name="max_uses" type="number" min={1} step={1} className="input" placeholder="بلا حد" /></label>
       </div>
-      <label className="flex items-center gap-2 text-sm"><input name="once" type="checkbox" className="h-4 w-4 accent-[var(--color-brand)]" /> مرة واحدة لكل عميل</label>
+      <Switch name="once" label="مرة واحدة لكل عميل" />
       <fieldset className="space-y-2 text-sm">
         <legend className="mb-1">يعمل على</legend>
         <div className="flex gap-4">

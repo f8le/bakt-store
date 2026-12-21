@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Switch } from './motion-controls';
 import { useRouter } from 'next/navigation';
 import ImageManager from './ImageManager';
 
@@ -55,12 +56,12 @@ export default function ProductForm({ product, categories }: { product?: P; cate
       <label className="space-y-1 text-sm">المميزات (سطر لكل ميزة، حتى 12)<textarea name="features" rows={4} defaultValue={feats} className="input" /></label>
       <label className="space-y-1 text-sm">تعليمات بعد الشراء (تظهر للمشتري فقط)<textarea name="delivery_instructions" rows={4} maxLength={3000} defaultValue={product?.delivery_instructions ?? ''} className="input" /></label>
       <fieldset className="space-y-2 rounded-xl border border-neutral-200 p-3 md:col-span-2">
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="allow_backorder" defaultChecked={product?.allow_backorder ?? false} className="mt-1" />
-          <span><b>يُباع بلا مخزون (تسليم يدوي)</b><br /><span className="text-xs text-neutral-500">إن توفر مخزون يُسلَّم فورًا، وإن نفد يبقى قابلًا للشراء وينتظر الطلب حتى تضيف الكود في المخزون فيُسلَّم تلقائيًا.</span></span></label>
+        <Switch name="allow_backorder" defaultChecked={product?.allow_backorder ?? false} label={<b>يُباع بلا مخزون (تسليم يدوي)</b>}
+          hint="إن توفر مخزون يُسلَّم فورًا، وإن نفد يبقى قابلًا للشراء وينتظر الطلب حتى تضيف الكود في المخزون فيُسلَّم تلقائيًا." />
         <label className="block space-y-1 text-sm">مدة التسليم التي تظهر للعميل عند النفاد
           <input name="backorder_eta" maxLength={40} defaultValue={product?.backorder_eta ?? 'خلال 24 ساعة'} className="input" placeholder="خلال 24 ساعة" /></label>
       </fieldset>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={product?.is_active ?? true} /> المنتج نشط (ظاهر للعملاء)</label>
+      <Switch name="is_active" defaultChecked={product?.is_active ?? true} label="المنتج نشط (ظاهر للعملاء)" />
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 md:col-span-2">{err}</p>}
       <div className="md:col-span-2"><button className="btn" disabled={busy || uploading > 0}>{uploading > 0 ? 'انتظر اكتمال رفع الصور…' : busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'إضافة المنتج'}</button></div>
     </form>

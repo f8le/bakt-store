@@ -1,5 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
+import { HoldButton } from './motion-controls';
 import { useState } from 'react';
 
 /** حظر/رفع الحظر وتغيير الصلاحية لعميل (الأدمن فقط؛ السيرفر يتحقق) */
@@ -9,8 +10,7 @@ export default function CustomerActions({ id, role, banned, self }: { id: string
   const [reason, setReason] = useState('');
   const [err, setErr] = useState('');
 
-  async function patch(body: Record<string, unknown>, confirmText: string) {
-    if (!confirm(confirmText)) return;
+  async function patch(body: Record<string, unknown>) {
     setBusy(true); setErr('');
     const r = await fetch(`/api/admin/customers/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
@@ -26,19 +26,18 @@ export default function CustomerActions({ id, role, banned, self }: { id: string
       <div className="space-y-2">
         <h3 className="text-sm font-semibold">الصلاحية</h3>
         {role === 'admin'
-          ? <button disabled={busy} onClick={() => patch({ role: 'customer' }, 'إزالة صلاحية المشرف؟ لن يستطيع دخول لوحة الإدارة.')} className="btn-ghost">إزالة صلاحية المشرف</button>
-          : <button disabled={busy || banned} onClick={() => patch({ role: 'admin' }, 'ترقية هذا الحساب لمشرف؟ سيصل لكل لوحة الإدارة: الطلبات والعملاء والمخزون وأكواده.')} className="btn-ghost">ترقية إلى مشرف</button>}
+          ? <HoldButton disabled={busy} hint="لن يستطيع دخول لوحة الإدارة" onConfirm={() => patch({ role: 'customer' })}>إزالة صلاحية المشرف</HoldButton>
+          : <HoldButton tone="brand" disabled={busy || banned} hint="سيصل لكل لوحة الإدارة" onConfirm={() => patch({ role: 'admin' })}>ترقية إلى مشرف</HoldButton>}
         <p className="text-xs text-neutral-500">المشرف يرى كل البيانات ويعدّلها. لا تمنحها إلا لمن تثق به. آخر مشرف لا يمكن إزالته.</p>
       </div>
       <div className="space-y-2 border-t border-neutral-200 pt-4">
         <h3 className="text-sm font-semibold">الحظر</h3>
         {banned
-          ? <button disabled={busy} onClick={() => patch({ is_banned: false }, 'رفع الحظر عن هذا العميل؟')} className="btn-ghost">رفع الحظر</button>
+          ? <HoldButton tone="brand" disabled={busy} onConfirm={() => patch({ is_banned: false })}>رفع الحظر</HoldButton>
           : role === 'admin' ? <p className="text-xs text-neutral-500">لا يمكن حظر مشرف. أزل صلاحيته أولًا.</p> : (
             <div className="space-y-2">
               <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} className="input py-2 text-sm" placeholder="سبب الحظر (اختياري، يظهر لك فقط)" />
-              <button disabled={busy} onClick={() => patch({ is_banned: true, ban_reason: reason.trim() || null }, 'حظر هذا العميل من الشراء والتقييم؟')}
-                className="btn-ghost border-red-300 text-red-600">حظر العميل</button>
+              <HoldButton disabled={busy} hint="يُمنع من الشراء والتقييم" onConfirm={() => patch({ is_banned: true, ban_reason: reason.trim() || null })}>حظر العميل</HoldButton>
             </div>
           )}
         <p className="text-xs text-neutral-500">المحظور يدخل حسابه ويرى منتجاته المدفوعة، لكنه لا يشتري ولا يكتب تقييمات.</p>

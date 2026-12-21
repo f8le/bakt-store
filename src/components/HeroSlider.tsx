@@ -13,13 +13,14 @@ export default function HeroSlider({ slides }: { slides: PublicSlide[] }) {
   const n = slides.length;
   const go = (k: number) => setI(((k % n) + n) % n);
 
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => { setReduce(window.matchMedia('(prefers-reduced-motion: reduce)').matches); }, []);
+  // مؤقت لكل شريحة (لا setInterval) حتى يتزامن امتلاء النقطة مع الانتقال، ويبدأ من جديد عند التنقل اليدوي
   useEffect(() => {
-    if (n < 2 || paused) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
-    const t = setInterval(() => setI((x) => (x + 1) % n), INTERVAL);
-    return () => clearInterval(t);
-  }, [n, paused]);
+    if (n < 2 || paused || reduce) return;
+    const t = setTimeout(() => setI((x) => (x + 1) % n), INTERVAL);
+    return () => clearTimeout(t);
+  }, [n, paused, reduce, i]);
 
   return (
     <section aria-roledescription="carousel" aria-label="العروض"
@@ -74,8 +75,10 @@ export default function HeroSlider({ slides }: { slides: PublicSlide[] }) {
           className="absolute end-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-xl backdrop-blur transition hover:bg-black/60 md:grid">‹</button>
         <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2">
           {slides.map((s, k) => (
-            <button key={s.id} type="button" aria-label={`الشريحة ${k + 1}`} aria-current={k === i} onClick={() => go(k)}
-              className={`h-2 rounded-full transition-all ${k === i ? 'w-6 bg-brand' : 'w-2 bg-white/40 hover:bg-white/70'}`} />
+            // Tide Progress: النقطة الحالية تتمدد وتمتلئ بلون المتجر خلال مدة الشريحة
+            <button key={k === i ? `${s.id}-${i}-${paused}` : s.id} type="button" aria-label={`الشريحة ${k + 1}`} aria-current={k === i} onClick={() => go(k)}
+              data-static={paused || reduce || undefined} style={{ ['--dur' as string]: `${INTERVAL}ms` }}
+              className={`slide-dot ${k === i ? 'w-8' : 'w-2 hover:bg-white/70'}`}><i /></button>
           ))}
         </div>
       </>}

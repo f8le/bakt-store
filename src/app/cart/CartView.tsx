@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { QtyStepper, Spinner, shake } from '@/components/motion';
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/components/CartProvider';
 import { formatSAR } from '@/lib/format';
@@ -55,6 +56,8 @@ export default function CartView({ loggedIn }: { loggedIn: boolean }) {
   const outOfStock = rows.filter((r) => r.p && (r.q ? !r.q.in_stock : !r.p.in_stock));
   const localSubtotal = rows.reduce((s, r) => s + (r.p ? r.p.price_halalas * r.quantity : 0), 0);
   const couponErr = quote?.coupon?.error ? quote.coupon.message : null;
+  const couponBox = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (coupon && couponErr) shake(couponBox.current); }, [coupon, couponErr]); // Code Shake للكوبون المرفوض
   const canCheckout = items.length > 0 && unavailable.length === 0 && outOfStock.length === 0 && !busy;
 
   function applyCoupon(e: React.FormEvent) {
@@ -110,11 +113,7 @@ export default function CartView({ loggedIn }: { loggedIn: boolean }) {
                 {noStock && <div className="text-xs text-red-600">غير متوفر بهذه الكمية حاليًا</div>}
                 <div className="mt-auto flex items-center justify-between gap-2">
                   {!gone && (
-                    <div className="flex items-center rounded-lg border border-neutral-300">
-                      <button aria-label="إنقاص" disabled={quantity <= 1} onClick={() => setQty(productId, quantity - 1)} className="px-3 py-1 disabled:opacity-30">−</button>
-                      <span className="w-8 text-center text-sm font-semibold">{quantity}</span>
-                      <button aria-label="زيادة" disabled={quantity >= 5} onClick={() => setQty(productId, quantity + 1)} className="px-3 py-1 disabled:opacity-30">+</button>
-                    </div>
+                    <QtyStepper size="sm" value={quantity} onChange={(n) => setQty(productId, n)} />
                   )}
                   {p && <span className="font-bold">{formatSAR(p.price_halalas * quantity)}</span>}
                 </div>
@@ -129,7 +128,7 @@ export default function CartView({ loggedIn }: { loggedIn: boolean }) {
         {loggedIn ? (
           <form onSubmit={applyCoupon} className="space-y-1">
             <div className="flex gap-2">
-              <input value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder="كود الخصم" maxLength={30} dir="ltr" className="input py-2 font-mono uppercase" aria-label="كود الخصم" />
+              <input ref={couponBox} value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder="كود الخصم" maxLength={30} dir="ltr" className="input py-2 font-mono uppercase" aria-label="كود الخصم" />
               {coupon && !couponErr
                 ? <button type="button" onClick={() => { setCoupon(null); setCouponInput(''); }} className="btn-ghost whitespace-nowrap">إزالة</button>
                 : <button className="btn-ghost whitespace-nowrap">تطبيق</button>}
@@ -143,7 +142,7 @@ export default function CartView({ loggedIn }: { loggedIn: boolean }) {
           {!!quote?.discount && !couponErr && <div className="flex justify-between text-green-700"><dt>الخصم</dt><dd>−{formatSAR(quote.discount)}</dd></div>}
           <div className="flex justify-between border-t border-neutral-200 pt-2 text-base"><dt>الإجمالي</dt><dd className="font-bold">{formatSAR(quote && !couponErr ? quote.total : quote?.subtotal ?? localSubtotal)}</dd></div>
         </dl>
-        <button onClick={checkout} disabled={!canCheckout} className="btn w-full">{busy ? 'جارٍ إنشاء الطلب…' : loggedIn ? 'إتمام الشراء' : 'سجّل الدخول لإتمام الشراء'}</button>
+        <button onClick={checkout} disabled={!canCheckout} className="btn w-full">{busy ? <Spinner label="جارٍ إنشاء الطلب" /> : loggedIn ? 'إتمام الشراء' : 'سجّل الدخول لإتمام الشراء'}</button>
         {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
         <p className="text-xs text-neutral-500">الأسعار تُؤكَّد عند إنشاء الطلب. يُسلَّم كل منتج تلقائيًا في حسابك بعد الدفع.</p>
       </aside>

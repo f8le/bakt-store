@@ -6,6 +6,8 @@ import { FULFIL_LABELS, PAY_LABELS, UUID_RE } from '@/lib/format';
 import AutoRefresh from '@/components/AutoRefresh';
 import OrderSummary from '@/components/OrderSummary';
 import { getSettings } from '@/lib/settings';
+import { StepTrack } from '@/components/motion-controls';
+import { orderStep, ORDER_STEPS } from '@/lib/order-steps';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'تفاصيل الطلب', robots: { index: false } };
@@ -29,6 +31,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       eta = (ps ?? []).find((x) => x.allow_backorder)?.backorder_eta ?? null;
     }
   }
+  const step = orderStep(o.payment_status, o.fulfillment_status);
   const waiting = o.payment_status === 'pending' || (o.payment_status === 'paid' && o.fulfillment_status === 'pending');
   return (
     <div className="mx-auto max-w-lg space-y-4">
@@ -36,6 +39,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       <div className="card space-y-2 p-5">
         <h1 className="text-xl font-bold">الطلب</h1>
         <OrderSummary sb={sb} order={o} />
+        {step && <div className="py-3"><StepTrack steps={[...ORDER_STEPS]} current={step.current} tone={step.tone} /></div>}
         <div className="flex flex-wrap gap-2 text-sm">
           <span className="rounded-full bg-neutral-100 px-3 py-1">الدفع: {PAY_LABELS[o.payment_status]}</span>
           <span className="rounded-full bg-neutral-100 px-3 py-1">التسليم: {FULFIL_LABELS[o.fulfillment_status]}</span>
