@@ -193,3 +193,7 @@ button:hover > .bloom b { scale: 1.08; }
   .steps-track i[data-current] { animation: none; }
   .slide-dot[aria-current="true"] > i { animation: none; transform: none; }
 }
+
+/* صفوف المنتجات الأفقية: تمرير بلا شريط ظاهر */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
