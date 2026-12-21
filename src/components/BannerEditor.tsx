@@ -1,5 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
+import { HoldButton, Switch } from './motion-controls';
 import { useRef, useState } from 'react';
 import { uploadImage } from '@/lib/image-upload';
 import type { Slide } from '@/lib/admin-data';
@@ -47,8 +48,7 @@ function SlideForm({ initial, index, total, onDone, cats }: { initial: Draft; in
     } catch (err) { setMsg({ ok: false, t: err instanceof Error ? err.message : 'تعذّر الحفظ' }); }
     finally { setBusy(false); }
   }
-  async function act(method: string, body?: unknown, confirmText?: string) {
-    if (confirmText && !confirm(confirmText)) return;
+  async function act(method: string, body?: unknown) {
     setBusy(true);
     try { await call(`/api/admin/banners/${d.id}`, method, body); router.refresh(); }
     catch (err) { setMsg({ ok: false, t: err instanceof Error ? err.message : 'تعذّر التنفيذ' }); }
@@ -63,7 +63,7 @@ function SlideForm({ initial, index, total, onDone, cats }: { initial: Draft; in
           <div className="flex items-center gap-1 text-sm">
             <button type="button" disabled={busy || index === 0} onClick={() => act('PATCH', { move: 'up' })} className="btn-ghost px-2 py-1 disabled:opacity-30" aria-label="تقديم">↑</button>
             <button type="button" disabled={busy || index === (total ?? 1) - 1} onClick={() => act('PATCH', { move: 'down' })} className="btn-ghost px-2 py-1 disabled:opacity-30" aria-label="تأخير">↓</button>
-            <button type="button" disabled={busy} onClick={() => act('DELETE', undefined, 'حذف هذه الشريحة نهائيًا؟')} className="px-2 py-1 text-red-600 hover:underline">حذف</button>
+            <HoldButton disabled={busy} hint="تُحذف الشريحة نهائيًا" onConfirm={() => act('DELETE')} className="px-3 py-1">حذف</HoldButton>
           </div>
         )}
       </div>
@@ -103,14 +103,14 @@ function SlideForm({ initial, index, total, onDone, cats }: { initial: Draft; in
         <label className="space-y-1 text-sm sm:col-span-2">العنوان *<input value={d.title} onChange={(e) => set('title', e.target.value)} required maxLength={120} className="input" placeholder="مثال: عروض نهاية الأسبوع" />
           {!d.show_text && <span className="block text-xs text-neutral-500">النص مخفي: العنوان للتعريف في اللوحة ولقارئات الشاشة فقط</span>}</label>
         <div className="flex flex-wrap items-center gap-4 text-sm sm:col-span-2">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={d.show_text} onChange={(e) => set('show_text', e.target.checked)} /> إظهار النص فوق الصورة</label>
+          <Switch checked={d.show_text} onChange={(v) => set('show_text', v)} label="إظهار النص فوق الصورة" />
           <span className="flex items-center gap-2">المحاذاة:
             {(['center', 'start'] as const).map((a) => <label key={a} className="flex items-center gap-1"><input type="radio" checked={d.text_align === a} onChange={() => set('text_align', a)} />{a === 'center' ? 'وسط' : 'يمين'}</label>)}
           </span>
         </div>
         <label className="space-y-1 text-sm sm:col-span-2">الوصف<textarea value={d.subtitle ?? ''} onChange={(e) => set('subtitle', e.target.value)} maxLength={300} rows={2} className="input" placeholder="سطر أو سطران تحت العنوان" /></label>
         <label className="space-y-1 text-sm">الشارة (اختياري)<input value={d.badge ?? ''} onChange={(e) => set('badge', e.target.value)} maxLength={60} className="input" placeholder="تسليم فوري" /></label>
-        <label className="flex items-center gap-2 self-end pb-3 text-sm"><input type="checkbox" checked={d.is_active} onChange={(e) => set('is_active', e.target.checked)} /> ظاهرة في الموقع</label>
+        <Switch className="self-end pb-3" checked={d.is_active} onChange={(v) => set('is_active', v)} label="ظاهرة في الموقع" />
         <label className="space-y-1 text-sm">نص الزر (اختياري)<input value={d.button_text ?? ''} onChange={(e) => set('button_text', e.target.value)} maxLength={40} className="input" placeholder="تسوّق الآن" /></label>
         <label className="space-y-1 text-sm">رابط الزر<input value={d.button_link ?? ''} onChange={(e) => set('button_link', e.target.value)} maxLength={500} dir="ltr" className="input" placeholder="/products أو https://…" />
           <span className="block text-xs text-neutral-500">صفحة من موقعك تبدأ بـ / (مثل /products/netflix) أو رابط https</span></label>

@@ -1,5 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
+import { flyPlane, PlaneIcon } from './motion-controls';
 import { useState } from 'react';
 
 type S = { whatsapp: string | null; support_email: string | null; tagline: string | null };
@@ -11,6 +12,7 @@ export default function SettingsForm({ initial, defaults }: { initial: S; defaul
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setMsg(null);
+    const btn = e.currentTarget.querySelector('button[type=submit], button:not([type])');
     const f = new FormData(e.currentTarget);
     const v = (k: string) => String(f.get(k) ?? '').trim() || null;
     const r = await fetch('/api/admin/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -18,7 +20,7 @@ export default function SettingsForm({ initial, defaults }: { initial: S; defaul
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, t: d.error === 'بيانات الطلب غير صالحة' ? 'تحقق من الرقم (أرقام فقط بالصيغة الدولية مثل 9665…) والبريد' : d.error ?? 'تعذّر الحفظ' });
-    setMsg({ ok: true, t: 'تم الحفظ. يظهر التغيير في الموقع فورًا.' }); router.refresh();
+    flyPlane(btn); setMsg({ ok: true, t: 'تم الحفظ. يظهر التغيير في الموقع فورًا.' }); router.refresh();
   }
 
   return (
@@ -35,7 +37,7 @@ export default function SettingsForm({ initial, defaults }: { initial: S; defaul
       </div>
       <p className="text-xs text-neutral-500">الحقل الفارغ يعود للقيمة الافتراضية الظاهرة فيه.</p>
       {msg && <p role="status" className={`rounded-lg p-2 text-sm ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.t}</p>}
-      <button className="btn" disabled={busy}>{busy ? '…' : 'حفظ'}</button>
+      <button className="btn" disabled={busy}><PlaneIcon />{busy ? '…' : 'حفظ'}</button>
     </form>
   );
 }
@@ -45,13 +47,15 @@ export function TestButton({ url, label, ok: okText }: { url: string; label: str
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   return (
     <div className="space-y-2">
-      <button type="button" disabled={busy} className="btn-ghost" onClick={async () => {
+      <button type="button" disabled={busy} className="btn-ghost" onClick={async (e) => {
+        const btn = e.currentTarget;
         setBusy(true); setMsg(null);
         const r = await fetch(url, { method: 'POST' });
         const d = await r.json().catch(() => ({}));
         setBusy(false);
+        if (r.ok) flyPlane(btn);
         setMsg(r.ok ? { ok: true, t: okText + (d.to ? ` (${d.to})` : '') } : { ok: false, t: d.error ?? 'تعذّر الإرسال' });
-      }}>{busy ? '…' : label}</button>
+      }}><PlaneIcon />{busy ? '…' : label}</button>
       {msg && <p role="status" className={`rounded-lg p-2 text-sm ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.t}</p>}
     </div>
   );
@@ -62,13 +66,15 @@ export function TelegramTest() {
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   return (
     <div className="space-y-2">
-      <button type="button" disabled={busy} className="btn-ghost" onClick={async () => {
+      <button type="button" disabled={busy} className="btn-ghost" onClick={async (e) => {
+        const btn = e.currentTarget;
         setBusy(true); setMsg(null);
         const r = await fetch('/api/admin/settings/telegram', { method: 'POST' });
         const d = await r.json().catch(() => ({}));
         setBusy(false);
+        if (r.ok) flyPlane(btn);
         setMsg(r.ok ? { ok: true, t: 'أُرسلت رسالة تجريبية. تحقق من تيليجرام.' } : { ok: false, t: d.error ?? 'تعذّر الإرسال' });
-      }}>{busy ? '…' : 'إرسال رسالة تجريبية'}</button>
+      }}><PlaneIcon />{busy ? '…' : 'إرسال رسالة تجريبية'}</button>
       {msg && <p role="status" className={`rounded-lg p-2 text-sm ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.t}</p>}
     </div>
   );

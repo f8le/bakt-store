@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { QtyStepper, Spinner } from '@/components/motion';
+import { QtyStepper, Spinner, shake } from '@/components/motion';
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/components/CartProvider';
 import { formatSAR } from '@/lib/format';
@@ -56,6 +56,8 @@ export default function CartView({ loggedIn }: { loggedIn: boolean }) {
   const outOfStock = rows.filter((r) => r.p && (r.q ? !r.q.in_stock : !r.p.in_stock));
   const localSubtotal = rows.reduce((s, r) => s + (r.p ? r.p.price_halalas * r.quantity : 0), 0);
   const couponErr = quote?.coupon?.error ? quote.coupon.message : null;
+  const couponBox = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (coupon && couponErr) shake(couponBox.current); }, [coupon, couponErr]); // Code Shake للكوبون المرفوض
   const canCheckout = items.length > 0 && unavailable.length === 0 && outOfStock.length === 0 && !busy;
 
   function applyCoupon(e: React.FormEvent) {
@@ -126,7 +128,7 @@ export default function CartView({ loggedIn }: { loggedIn: boolean }) {
         {loggedIn ? (
           <form onSubmit={applyCoupon} className="space-y-1">
             <div className="flex gap-2">
-              <input value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder="كود الخصم" maxLength={30} dir="ltr" className="input py-2 font-mono uppercase" aria-label="كود الخصم" />
+              <input ref={couponBox} value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder="كود الخصم" maxLength={30} dir="ltr" className="input py-2 font-mono uppercase" aria-label="كود الخصم" />
               {coupon && !couponErr
                 ? <button type="button" onClick={() => { setCoupon(null); setCouponInput(''); }} className="btn-ghost whitespace-nowrap">إزالة</button>
                 : <button className="btn-ghost whitespace-nowrap">تطبيق</button>}

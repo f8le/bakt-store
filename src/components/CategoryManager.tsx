@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { HoldButton, InkTrack, inkMotion } from './motion-controls';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { uploadImage } from '@/lib/image-upload';
@@ -61,9 +62,11 @@ function Row({ c, i, n }: { c: AdminCategory; i: number; n: number }) {
           </> : <>
             <button type="button" disabled={busy || i === 0} onClick={() => run(() => call(`/api/admin/categories/${c.id}`, 'PATCH', { move: 'up' }))} aria-label="تقديم" className="btn-ghost px-2 py-1.5 disabled:opacity-30">↑</button>
             <button type="button" disabled={busy || i === n - 1} onClick={() => run(() => call(`/api/admin/categories/${c.id}`, 'PATCH', { move: 'down' }))} aria-label="تأخير" className="btn-ghost px-2 py-1.5 disabled:opacity-30">↓</button>
-            <button type="button" disabled={busy} onClick={() => run(() => call(`/api/admin/categories/${c.id}`, 'PATCH', { is_active: !c.is_active }))} className="btn-ghost px-3 py-1.5">{c.is_active ? 'إخفاء' : 'إظهار'}</button>
+            <button type="button" role="switch" aria-checked={c.is_active} aria-label={`إظهار قسم ${c.name} في المتجر`} disabled={busy}
+              onClick={(e) => { const ink = e.currentTarget.querySelector('.ink'); ink?.toggleAttribute('data-on', !c.is_active); inkMotion(ink, !c.is_active); run(() => call(`/api/admin/categories/${c.id}`, 'PATCH', { is_active: !c.is_active })); }}
+              className="inline-flex items-center gap-2 px-1 text-sm disabled:opacity-60"><InkTrack on={c.is_active} /><span className="text-neutral-500">{c.is_active ? 'ظاهر' : 'مخفي'}</span></button>
             <button type="button" onClick={() => setEdit(true)} className="btn-ghost px-3 py-1.5">تعديل</button>
-            <button type="button" disabled={busy} onClick={() => confirm(`حذف قسم «${c.name}»؟ منتجاته تبقى في المتجر بلا قسم.`) && run(() => call(`/api/admin/categories/${c.id}`, 'DELETE'))} className="px-2 py-1.5 text-red-600 hover:underline">حذف</button>
+            <HoldButton disabled={busy} hint="منتجاته تبقى في المتجر بلا قسم" onConfirm={() => { run(() => call(`/api/admin/categories/${c.id}`, 'DELETE')); }} className="px-3 py-1.5">حذف</HoldButton>
           </>}
         </div>
       </div>

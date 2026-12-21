@@ -35,9 +35,22 @@ git clone -q https://github.com/guanmo-ai/ui-moments.git "$SCRATCH/ui-moments" &
 
 ## 3. ما هو موجود في المتجر
 
-`src/components/motion.tsx` فيه: `motionOK()` و`pop()` و`heartBurst()` و`RollingNumber` و`Dots` و`CopyButton` و`CART_ADDED_EVENT`. أنماطها في آخر `src/app/globals.css` تحت «حركات الواجهة». **أعد استخدامها ووسّعها** قبل كتابة شيء جديد.
+**أعد استخدام هذه ووسّعها** قبل كتابة شيء جديد. الأنماط في آخر `src/app/globals.css` تحت «حركات الواجهة» و«أدوات التحكم المتحركة».
 
-مستخدمة في: `WishlistButton`، `BuyButton`، `CartLink`، `CartProvider` (يطلق الحدث)، `app/cart/CartView`، `ReviewForm`، `SecretReveal`.
+| الملف | ما فيه | من المعرض |
+|---|---|---|
+| `src/components/motion.tsx` | `motionOK` · `pop` · `heartBurst` · `swing` · `hop` · `shake` · `RollingNumber` · `QtyStepper` · `Spinner` · `CopyButton` · `CART_ADDED_EVENT` | Like Burst · Bell Toggle · Pebble Rating · Code Shake · Odometer Stepper · Tide Ring · Copy Button |
+| `src/components/motion-controls.tsx` | `Switch` / `InkTrack` / `inkMotion` · `HoldButton` · `PasswordField` · `StepTrack` · `flyPlane` / `PlaneIcon` · `BloomIcon` | Ink Switch · Hold to Confirm · Strength Meter · Step Track · Paper Plane · Bloom Toggle |
+| `src/lib/password-strength.ts` · `src/lib/order-steps.ts` | منطق قابل للاختبار (`tests/motion.test.ts`) | — |
+
+أين تُستخدم:
+- المفضلة `WishlistButton` · الكمية `BuyButton` و`app/cart/CartView` · السلة `CartLink` (+ حدث من `CartProvider`) · النجوم `ReviewForm` · النسخ `SecretReveal`
+- مؤشر البانر `HeroSlider` (Tide Progress بـ CSS) · الوضع `ThemeToggle` · مراحل الطلب `app/orders/[id]`
+- كلمات المرور وهزّة الخطأ `AuthForm` · `ResetForm` · `AccountSettings` · الكوبون `CartView`
+- الإرسال `ForgotForm` · `SettingsForm` · `AccountSettings`
+- الإدارة: `HoldButton` بدل `confirm()` في `AdminButtons` · `OrderActions` · `CustomerActions` · `CategoryManager` · `BannerEditor` · `InventoryItems`؛ والمفاتيح في `ProductForm` · `BannerEditor` · `CouponForm` · `CategoryManager` · `SalesToggle`
+
+**قاعدة:** لا تضف `confirm()` جديدًا؛ استخدم `HoldButton` بتلميح يشرح العاقبة. ولا تضف checkbox تشغيل/إيقاف؛ استخدم `Switch`.
 
 ## 4. قواعد النقل
 

@@ -1,5 +1,7 @@
 'use client';
+import type React from 'react';
 import { useRouter } from 'next/navigation';
+import { InkTrack, inkMotion } from '../motion-controls';
 import { useState } from 'react';
 
 const patch = (id: string, body: object) => fetch(`/api/admin/products/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -10,20 +12,19 @@ export function SalesToggle({ id, paused, compact = false }: { id: string; pause
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [on, setOn] = useState(!paused);
-  async function toggle() {
+  // يُعكس فورًا بضغطة ثانية، فلا نافذة تأكيد
+  async function toggle(e: React.MouseEvent<HTMLButtonElement>) {
     const next = !on;
-    if (!next && !confirm('إغلاق البيع؟ سيظهر المنتج للعملاء «غير متوفر» حتى تفتحه.')) return;
+    inkMotion(e.currentTarget.querySelector('.ink'), next);
     setBusy(true); setOn(next);
     try { await patch(id, { sales_paused: !next }); router.refresh(); }
     catch (e) { setOn(!next); alert(e instanceof Error ? e.message : 'تعذّر الحفظ'); }
     finally { setBusy(false); }
   }
   return (
-    <button type="button" role="switch" aria-checked={on} disabled={busy} onClick={toggle}
+    <button type="button" role="switch" aria-checked={on} disabled={busy} onClick={toggle} title={on ? 'إغلاق البيع: سيظهر المنتج «غير متوفر»' : 'فتح البيع'}
       className={`inline-flex items-center gap-2 rounded-full text-sm font-semibold transition disabled:opacity-60 ${compact ? '' : 'border border-neutral-200 bg-surface px-3 py-1.5'}`}>
-      <span className={`relative h-5 w-9 shrink-0 rounded-full transition ${on ? 'bg-brand' : 'bg-neutral-300'}`}>
-        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${on ? 'end-0.5' : 'start-0.5'}`} />
-      </span>
+      <InkTrack on={on} />
       <span className={on ? 'text-accent' : 'text-neutral-500'}>{on ? 'البيع مفتوح' : 'البيع مغلق'}</span>
     </button>
   );

@@ -1,7 +1,7 @@
 'use client';
 /**
  * حركات الواجهة — مستوحاة من UI Moments (https://github.com/guanmo-ai/ui-moments) — MIT.
- * منقولة من: Like Burst · Copy Button · Odometer Stepper · Bell Toggle · Pebble Rating · Tide Ring.
+ * منقولة من: Like Burst · Copy Button · Odometer Stepper · Bell Toggle · Pebble Rating · Tide Ring · Code Shake.
  * كلها تحترم «تقليل الحركة»، وتستخدم Web Animations API وCSS بلا مكتبات، وألوانها من توكنز المتجر.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -60,6 +60,15 @@ export function heartBurst(el: Element | null) {
 export function swing(el: Element | null | undefined) {
   if (!el || !motionOK()) return;
   el.animate([0, 18, -15, 11, -7, 3, 0].map((d) => ({ rotate: `${d}deg` })), { duration: 760, easing: 'ease-out' });
+}
+
+/** Code Shake: هزّة أفقية متخامدة وإطار أحمر مؤقت للحقل الخاطئ */
+export function shake(el: Element | null | undefined) {
+  if (!el) return;
+  el.classList.add('field-error');
+  setTimeout(() => el.classList.remove('field-error'), 1400);
+  if (!motionOK()) return;
+  el.animate([{ translate: '0 0' }, { translate: '-9px 0' }, { translate: '8px 0' }, { translate: '-6px 0' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 420, easing: 'ease-out' });
 }
 
 /** Pebble Rating: العناصر حتى المختارة تقفز وتنضغط واحدة تلو الأخرى */
