@@ -40,10 +40,11 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   return (data ?? []) as Product[];
 }
 
-export type PublicSlide = { id: string; title: string; subtitle: string | null; badge: string | null; image_url: string | null; button_text: string | null; button_link: string | null };
+export type PublicSlide = { id: string; title: string; subtitle: string | null; badge: string | null; image_url: string | null; button_text: string | null; button_link: string | null;
+  placement: 'hero' | 'section'; after_category_id: string | null; text_align: 'start' | 'center'; show_text: boolean };
 /** شرائح البانر المفعّلة (RLS يُظهر المفعّلة فقط) */
 export async function listSlides(): Promise<PublicSlide[]> {
-  const { data } = await sb().from('banner_slides').select('id,title,subtitle,badge,image_url,button_text,button_link').order('sort_order').order('created_at').limit(10);
+  const { data } = await sb().from('banner_slides').select('id,title,subtitle,badge,image_url,button_text,button_link,placement,after_category_id,text_align,show_text').order('sort_order').order('created_at').limit(40);
   return (data ?? []) as PublicSlide[];
 }
 

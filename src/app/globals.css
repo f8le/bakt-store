@@ -55,6 +55,12 @@
 /* لون الحدود الافتراضي (Tailwind 4 يجعله currentColor فيظهر أبيض في الداكن): يتبع الوضع */
 @layer base { *, ::after, ::before, ::backdrop { border-color: var(--color-neutral-200); } }
 html { -webkit-tap-highlight-color: transparent; }
+body { overflow-x: clip; }
+/* عنصر بعرض الشاشة كاملًا وهو داخل حاوية الصفحة */
+.full-bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
+/* زر واتساب يرتفع فوق شريط الشراء الثابت */
+.wa-fab { transition: bottom .3s, transform .15s; }
+body.buy-bar-visible .wa-fab { bottom: 5.75rem; }
 ::selection { background: color-mix(in oklab, var(--color-brand) 45%, transparent); }
 
 .card { @apply rounded-2xl border border-neutral-200 bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_16px_-8px_rgb(0_0_0/0.08)]; }

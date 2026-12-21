@@ -3,6 +3,7 @@ import { SITE } from '@/lib/site';
 import { listCategories, listProducts, listSlides, type Product } from '@/lib/storefront';
 import ProductCard from '@/components/ProductCard';
 import HeroSlider from '@/components/HeroSlider';
+import SectionBanner from '@/components/SectionBanner';
 import { getSettings } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic'; // المخزون يجب أن يكون دقيقًا
@@ -15,16 +16,21 @@ export default async function Home() {
   const rows = categories.filter((c) => byCat.has(c.id)).map((c) => ({ key: c.id, title: c.name, href: `/products?c=${c.slug}`, items: byCat.get(c.id)! }));
   const others = products.filter((p) => !p.category_id || !categories.some((c) => c.id === p.category_id));
   if (rows.length && others.length) rows.push({ key: 'other', title: 'منتجات أخرى', href: '/products', items: others });
+  const hero = slides.filter((s) => s.placement !== 'section');
+  // بانرات بين الأقسام: بعد صف قسمها، وما لا يظهر صف قسمه (أو بلا قسم) يظهر قبل أول صف
+  const sectionBanners = slides.filter((s) => s.placement === 'section');
+  const shownRows = new Set(rows.map((r) => r.key));
+  const bannersAfter = (key: string | null) => sectionBanners.filter((b) => (key === null ? !b.after_category_id || !shownRows.has(b.after_category_id) : b.after_category_id === key));
   return (
     <div className="space-y-10">
       {/* البانر: شرائح من لوحة الإدارة، وإن لم توجد يظهر البانر الافتراضي */}
-      {slides.length > 0 ? <><h1 className="sr-only">{SITE.nameAr} | {SITE.nameEn}</h1><HeroSlider slides={slides} /></> : (
-      <section className="relative isolate overflow-hidden rounded-3xl border border-transparent bg-[#07110b] dark:border-brand/20 p-8 text-white md:p-14">
+      {hero.length > 0 ? <><h1 className="sr-only">{SITE.nameAr} | {SITE.nameEn}</h1><HeroSlider slides={hero} /></> : (
+      <section className="full-bleed relative isolate -mt-8 overflow-hidden bg-[#07110b] px-6 py-14 text-center text-white md:py-24">
         {/* توهج نيون خلفي + شبكة خفيفة */}
         <div aria-hidden className="pointer-events-none absolute -top-24 start-1/4 h-72 w-72 rounded-full bg-brand/30 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 end-0 h-80 w-80 rounded-full bg-brand/15 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:32px_32px]" />
-        <div className="relative">
+        <div className="relative mx-auto flex max-w-3xl flex-col items-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" /> تسليم فوري على مدار الساعة
           </span>
@@ -32,7 +38,7 @@ export default async function Home() {
             {SITE.nameAr} <span className="text-brand [text-shadow:0_0_32px_rgb(43_240_122/0.5)]">{SITE.nameEn}</span>
           </h1>
           <p className="mt-4 max-w-xl text-lg text-white/70">{settings.tagline}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/products" className="btn">تصفّح المنتجات</Link>
             <Link href="/faq" className="inline-flex items-center rounded-xl border border-white/20 px-5 py-3 font-semibold transition hover:bg-white/10">كيف أشتري؟</Link>
           </div>
@@ -58,8 +64,11 @@ export default async function Home() {
         </section>
       )}
 
+      {bannersAfter(null).map((b) => <SectionBanner key={b.id} b={b} />)}
+
       {rows.length > 0 ? rows.map((r) => (
-        <section key={r.key} aria-labelledby={`row-${r.key}`}>
+        <div key={r.key} className="space-y-10">
+        <section aria-labelledby={`row-${r.key}`}>
           <div className="mb-4 flex items-end justify-between gap-3">
             <h2 id={`row-${r.key}`} className="text-2xl font-bold">{r.title}</h2>
             <Link href={r.href} className="shrink-0 text-sm font-medium text-accent hover:underline">عرض الكل ←</Link>
@@ -69,6 +78,8 @@ export default async function Home() {
             {r.items.slice(0, 8).map((p, i) => <div key={p.id} className={i >= 4 ? 'hidden md:block' : ''}><ProductCard p={p} /></div>)}
           </div>
         </section>
+        {bannersAfter(r.key).map((b) => <SectionBanner key={b.id} b={b} />)}
+        </div>
       )) : (
         <section>
           <div className="mb-4 flex items-end justify-between">

@@ -1,4 +1,4 @@
--- اختبارات شرائح البانر. التشغيل بعد 001..007: psql -v ON_ERROR_STOP=1 -d t -f banner_tests.sql → "BANNER: ALL PASS"
+-- اختبارات شرائح البانر. التشغيل بعد 001..013: psql -v ON_ERROR_STOP=1 -d t -f banner_tests.sql → "BANNER: ALL PASS"
 begin;
 create function pg_temp.expect_error(q text, label text) returns void language plpgsql as $$
 begin begin execute q; exception when others then return; end; raise exception 'FAIL (لم يُرفض): %', label; end $$;
@@ -27,5 +27,13 @@ select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001
 select pg_temp.expect_error($q$update banner_slides set title = 'x'$q$, 'العميل يعدّل');
 select pg_temp.check((select count(*) from banner_slides) = 2, 'العميل يرى المفعّلة فقط');
 reset role;
+-- 013: موضع البانر ومحاذاته
+insert into categories (id, slug, name) values ('c1000000-0000-0000-0000-000000000001', 'subs', 'اشتراكات');
+insert into banner_slides (title, placement, after_category_id, text_align, show_text) values ('بين الأقسام', 'section', 'c1000000-0000-0000-0000-000000000001', 'start', false);
+select pg_temp.expect_error($q$insert into banner_slides (title, placement) values ('x', 'footer')$q$, 'موضع غير معروف');
+select pg_temp.expect_error($q$insert into banner_slides (title, text_align) values ('x', 'left')$q$, 'محاذاة غير معروفة');
+select pg_temp.check((select placement = 'hero' and text_align = 'center' and show_text from banner_slides where title = 'عرض'), 'القيم الافتراضية');
+delete from categories where id = 'c1000000-0000-0000-0000-000000000001';
+select pg_temp.check((select after_category_id is null from banner_slides where title = 'بين الأقسام'), 'حذف القسم لا يحذف البانر');
 select 'BANNER: ALL PASS' as result;
 rollback;

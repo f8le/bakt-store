@@ -9,7 +9,7 @@ const Heart = ({ filled, className }: { filled: boolean; className: string }) =>
 );
 
 /** زر القلب: variant="overlay" فوق صورة بطاقة المنتج، و"full" بجانب زر الشراء */
-export default function WishlistButton({ productId, variant = 'overlay' }: { productId: string; variant?: 'overlay' | 'full' }) {
+export default function WishlistButton({ productId, variant = 'overlay', tabIndex }: { productId: string; variant?: 'overlay' | 'full' | 'icon'; tabIndex?: number }) {
   const { has, toggle, ready, error } = useWishlist();
   const on = has(productId);
   const label = on ? 'إزالة من المفضلة' : 'إضافة للمفضلة';
@@ -21,6 +21,13 @@ export default function WishlistButton({ productId, variant = 'overlay' }: { pro
       </button>
       {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
     </div>
+  );
+  // أيقونة مربعة بحدود — للشريط الثابت أسفل صفحة المنتج
+  if (variant === 'icon') return (
+    <button type="button" onClick={() => toggle(productId)} disabled={!ready} aria-pressed={on} aria-label={label} title={label} tabIndex={tabIndex}
+      className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 transition ${on ? 'border-red-300 text-red-500' : 'border-neutral-300 text-neutral-500 hover:text-red-500'}`}>
+      <Heart filled={on} className="h-5 w-5" />
+    </button>
   );
   return (
     <button type="button" onClick={() => toggle(productId)} disabled={!ready} aria-pressed={on} aria-label={label} title={label}

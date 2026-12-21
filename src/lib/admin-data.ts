@@ -146,10 +146,11 @@ export async function listCouponsAdmin() {
 }
 
 export type Slide = { id: string; title: string; subtitle: string | null; badge: string | null; image_url: string | null;
-  button_text: string | null; button_link: string | null; sort_order: number; is_active: boolean };
+  button_text: string | null; button_link: string | null; sort_order: number; is_active: boolean;
+  placement: 'hero' | 'section'; after_category_id: string | null; text_align: 'start' | 'center'; show_text: boolean };
 export async function listSlidesAdmin() {
   await requireAdmin();
-  const { data } = await admin().from('banner_slides').select('id,title,subtitle,badge,image_url,button_text,button_link,sort_order,is_active').order('sort_order').order('created_at');
+  const { data } = await admin().from('banner_slides').select('id,title,subtitle,badge,image_url,button_text,button_link,sort_order,is_active,placement,after_category_id,text_align,show_text').order('sort_order').order('created_at');
   return (data ?? []) as Slide[];
 }
 
