@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
 import { listCategories, listProducts, listSlides, type Product } from '@/lib/storefront';
-import ProductCard from '@/components/ProductCard';
+import ProductRow from '@/components/ProductRow';
 import HeroSlider from '@/components/HeroSlider';
 import SectionBanner from '@/components/SectionBanner';
 import { getSettings } from '@/lib/settings';
@@ -68,28 +68,13 @@ export default async function Home() {
 
       {rows.length > 0 ? rows.map((r) => (
         <div key={r.key} className="space-y-10">
-        <section aria-labelledby={`row-${r.key}`}>
-          <div className="mb-4 flex items-end justify-between gap-3">
-            <h2 id={`row-${r.key}`} className="text-2xl font-bold">{r.title}</h2>
-            <Link href={r.href} className="shrink-0 text-sm font-medium text-accent hover:underline">عرض الكل ←</Link>
-          </div>
-          {/* حتى 4 في الجوال و8 في الكمبيوتر */}
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {r.items.slice(0, 8).map((p, i) => <div key={p.id} className={i >= 4 ? 'hidden md:block' : ''}><ProductCard p={p} /></div>)}
-          </div>
-        </section>
+        <ProductRow id={r.key} title={r.title} href={r.href} items={r.items.slice(0, 16)} />
         {bannersAfter(r.key).map((b) => <SectionBanner key={b.id} b={b} />)}
         </div>
       )) : (
-        <section>
-          <div className="mb-4 flex items-end justify-between">
-            <h2 className="text-2xl font-bold">المنتجات</h2>
-            <Link href="/products" className="text-sm font-medium text-accent hover:underline">عرض الكل ←</Link>
-          </div>
-          {products.length === 0
-            ? <p className="card p-10 text-center text-neutral-500">لا توجد منتجات حاليًا، عُد قريبًا.</p>
-            : <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{products.slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}</div>}
-        </section>
+        products.length === 0
+          ? <p className="card p-10 text-center text-neutral-500">لا توجد منتجات حاليًا، عُد قريبًا.</p>
+          : <ProductRow id="all" title="المنتجات" href="/products" items={products.slice(0, 16)} />
       )}
     </div>
   );
