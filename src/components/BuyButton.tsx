@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from './CartProvider';
+import WishlistButton from './WishlistButton';
 
 type Props = { productId: string; slug: string; inStock: boolean; name: string; price: string; compareAt?: string | null };
 
@@ -13,7 +14,7 @@ const CartIcon = () => (
 
 /**
  * صندوق الشراء: كمية بأزرار +/−، و«أضف للسلة» و«اشترِ الآن».
- * عند خروجه من الشاشة أثناء التمرير يظهر شريط ثابت أسفل الشاشة بالسعر والزرين.
+ * عند خروجه من الشاشة أثناء التمرير يظهر شريط ثابت أسفل الشاشة بالسعر والمفضلة والزرين.
  */
 export default function BuyButton({ productId, slug, inStock, name, price, compareAt }: Props) {
   const { add, items } = useCart();
@@ -100,8 +101,10 @@ export default function BuyButton({ productId, slug, inStock, name, price, compa
             <div className="truncate text-sm font-semibold">{name}</div>
             <div className="flex items-baseline gap-2"><span className="font-bold tabular-nums">{price}</span>{compareAt && <s className="hidden text-xs text-neutral-400 sm:inline">{compareAt}</s>}{qty > 1 && <span className="text-xs text-neutral-500">× {qty}</span>}</div>
           </div>
-          <button tabIndex={showBar ? 0 : -1} onClick={buyNow} disabled={loading} className="btn-ghost hidden border-2 border-brand px-4 py-2.5 font-bold sm:inline-flex">{loading ? '…' : 'اشترِ الآن'}</button>
-          <button tabIndex={showBar ? 0 : -1} onClick={addToCart} className="btn px-4 py-2.5"><CartIcon /><span>{added ? '✓ أُضيف' : 'أضف للسلة'}</span></button>
+          <WishlistButton productId={productId} variant="icon" tabIndex={showBar ? 0 : -1} />
+          <button tabIndex={showBar ? 0 : -1} onClick={buyNow} disabled={loading} className="btn-ghost h-11 shrink-0 border-2 border-brand px-3 font-bold sm:px-4">{loading ? '…' : 'اشترِ الآن'}</button>
+          {/* على الجوال أيقونة السلة فقط ليتسع الشريط */}
+          <button tabIndex={showBar ? 0 : -1} onClick={addToCart} aria-label={added ? 'أُضيف للسلة' : 'أضف للسلة'} className="btn h-11 shrink-0 px-3 sm:px-4">{added ? '✓' : <CartIcon />}<span className="hidden sm:inline">{added ? 'أُضيف' : 'أضف للسلة'}</span></button>
         </div>
       </div>
     </>
