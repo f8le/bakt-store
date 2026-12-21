@@ -1,6 +1,8 @@
 'use client';
+import type React from 'react';
 import Link from 'next/link';
 import { useWishlist } from './WishlistProvider';
+import { heartBurst, pop } from './motion';
 
 const Heart = ({ filled, className }: { filled: boolean; className: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
@@ -13,9 +15,16 @@ export default function WishlistButton({ productId, variant = 'overlay', tabInde
   const { has, toggle, ready, error } = useWishlist();
   const on = has(productId);
   const label = on ? 'إزالة من المفضلة' : 'إضافة للمفضلة';
+  // عند الإضافة: القلب ينبض وتتطاير شرارات حوله
+  const click = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const btn = e.currentTarget;
+    toggle(productId);
+    pop(btn.querySelector('svg'), on ? 1.05 : 1.3, on ? 240 : 520);
+    if (!on) heartBurst(btn.querySelector('svg')); // حول القلب نفسه لا حول الزر العريض
+  };
   if (variant === 'full') return (
     <div className="space-y-1">
-      <button type="button" onClick={() => toggle(productId)} disabled={!ready} aria-pressed={on}
+      <button type="button" onClick={click} disabled={!ready} aria-pressed={on}
         className={`btn-ghost w-full py-3 text-base ${on ? 'border-red-300 text-red-600' : ''}`}>
         <Heart filled={on} className="h-5 w-5" /> {on ? 'في المفضلة' : 'أضف للمفضلة'}
       </button>
@@ -24,13 +33,13 @@ export default function WishlistButton({ productId, variant = 'overlay', tabInde
   );
   // أيقونة مربعة بحدود — للشريط الثابت أسفل صفحة المنتج
   if (variant === 'icon') return (
-    <button type="button" onClick={() => toggle(productId)} disabled={!ready} aria-pressed={on} aria-label={label} title={label} tabIndex={tabIndex}
+    <button type="button" onClick={click} disabled={!ready} aria-pressed={on} aria-label={label} title={label} tabIndex={tabIndex}
       className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 transition ${on ? 'border-red-300 text-red-500' : 'border-neutral-300 text-neutral-500 hover:text-red-500'}`}>
       <Heart filled={on} className="h-5 w-5" />
     </button>
   );
   return (
-    <button type="button" onClick={() => toggle(productId)} disabled={!ready} aria-pressed={on} aria-label={label} title={label}
+    <button type="button" onClick={click} disabled={!ready} aria-pressed={on} aria-label={label} title={label}
       className={`grid h-9 w-9 place-items-center rounded-full bg-surface/85 shadow-sm backdrop-blur transition hover:scale-110 ${on ? 'text-red-500' : 'text-neutral-500 hover:text-red-500'}`}>
       <Heart filled={on} className="h-[18px] w-[18px]" />
     </button>

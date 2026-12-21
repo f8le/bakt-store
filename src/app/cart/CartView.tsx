@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { Dots, RollingNumber } from '@/components/motion';
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/components/CartProvider';
 import { formatSAR } from '@/lib/format';
@@ -112,7 +113,7 @@ export default function CartView({ loggedIn }: { loggedIn: boolean }) {
                   {!gone && (
                     <div className="flex items-center rounded-lg border border-neutral-300">
                       <button aria-label="إنقاص" disabled={quantity <= 1} onClick={() => setQty(productId, quantity - 1)} className="px-3 py-1 disabled:opacity-30">−</button>
-                      <span className="w-8 text-center text-sm font-semibold">{quantity}</span>
+                      <span className="grid w-8 place-items-center text-sm font-semibold"><RollingNumber value={quantity} /></span>
                       <button aria-label="زيادة" disabled={quantity >= 5} onClick={() => setQty(productId, quantity + 1)} className="px-3 py-1 disabled:opacity-30">+</button>
                     </div>
                   )}
@@ -143,7 +144,7 @@ export default function CartView({ loggedIn }: { loggedIn: boolean }) {
           {!!quote?.discount && !couponErr && <div className="flex justify-between text-green-700"><dt>الخصم</dt><dd>−{formatSAR(quote.discount)}</dd></div>}
           <div className="flex justify-between border-t border-neutral-200 pt-2 text-base"><dt>الإجمالي</dt><dd className="font-bold">{formatSAR(quote && !couponErr ? quote.total : quote?.subtotal ?? localSubtotal)}</dd></div>
         </dl>
-        <button onClick={checkout} disabled={!canCheckout} className="btn w-full">{busy ? 'جارٍ إنشاء الطلب…' : loggedIn ? 'إتمام الشراء' : 'سجّل الدخول لإتمام الشراء'}</button>
+        <button onClick={checkout} disabled={!canCheckout} className="btn w-full">{busy ? <Dots label="جارٍ إنشاء الطلب" /> : loggedIn ? 'إتمام الشراء' : 'سجّل الدخول لإتمام الشراء'}</button>
         {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
         <p className="text-xs text-neutral-500">الأسعار تُؤكَّد عند إنشاء الطلب. يُسلَّم كل منتج تلقائيًا في حسابك بعد الدفع.</p>
       </aside>
