@@ -67,6 +67,8 @@ reset role;
 select pg_temp.expect_error($q$update store_settings set whatsapp = '+966500000000'$q$, 'check', 'واتساب بعلامة +');
 select pg_temp.expect_error($q$update store_settings set support_email = 'not-an-email'$q$, 'check', 'بريد غير صالح');
 select pg_temp.expect_error($q$insert into store_settings (id) values (2)$q$, 'check|duplicate', 'صف ثانٍ');
+select pg_temp.expect_error($q$update store_settings set footer_description = repeat('x', 501)$q$, 'check', 'وصف أطول من 500');
+update store_settings set footer_description = repeat('x', 500);
 update store_settings set whatsapp = '966557580122', support_email = 'baktstore@gmail.com';
 
 select 'ADMIN TOOLS: ALL PASS' as result;

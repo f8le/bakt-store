@@ -3,15 +3,17 @@ import { cache } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { SITE } from './site';
 
-export type StoreSettings = { whatsapp: string; email: string; tagline: string };
+export type StoreSettings = { whatsapp: string; email: string; tagline: string; footer: string };
 
 /** إعدادات المتجر من لوحة الإدارة (store_settings)، والقيم الفارغة تعود للافتراضي في site.ts. مرة لكل طلب */
 export const getSettings = cache(async (): Promise<StoreSettings> => {
-  const fallback = { whatsapp: SITE.whatsapp, email: SITE.email, tagline: SITE.tagline };
+  const fallback = { whatsapp: SITE.whatsapp, email: SITE.email, tagline: SITE.tagline, footer: SITE.tagline };
   try {
     const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
-    const { data } = await sb.from('store_settings').select('whatsapp,support_email,tagline').eq('id', 1).maybeSingle();
-    return { whatsapp: data?.whatsapp || fallback.whatsapp, email: data?.support_email || fallback.email, tagline: data?.tagline || fallback.tagline };
+    // select('*') حتى لا يفشل الاستعلام كله إن لم يُنفَّذ ملف SQL لعمود جديد بعد
+    const { data } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
+    const tagline = data?.tagline || fallback.tagline;
+    return { whatsapp: data?.whatsapp || fallback.whatsapp, email: data?.support_email || fallback.email, tagline, footer: data?.footer_description || tagline };
   } catch { return fallback; }                         // الجدول غير موجود بعد أو خطأ شبكة: الموقع يعمل بالافتراضي
 });
 

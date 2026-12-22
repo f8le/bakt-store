@@ -180,8 +180,10 @@ export async function getRecentOrders() {
 
 export async function getSettingsAdmin() {
   await requireAdmin();
-  const { data } = await admin().from('store_settings').select('whatsapp,support_email,tagline').eq('id', 1).maybeSingle();
-  return (data ?? { whatsapp: null, support_email: null, tagline: null }) as { whatsapp: string | null; support_email: string | null; tagline: string | null };
+  const { data } = await admin().from('store_settings').select('*').eq('id', 1).maybeSingle();
+  type Row = { whatsapp: string | null; support_email: string | null; tagline: string | null; footer_description: string | null };
+  const { whatsapp = null, support_email = null, tagline = null, footer_description = null } = (data ?? {}) as Partial<Row>;
+  return { whatsapp, support_email, tagline, footer_description } satisfies Row;
 }
 
 export type AdminCategory = { id: string; slug: string; name: string; image_url: string | null; sort_order: number; is_active: boolean; products: number; active_products: number };

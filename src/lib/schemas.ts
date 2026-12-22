@@ -97,6 +97,7 @@ export const SettingsInput = z.object({
   whatsapp: z.string().trim().regex(/^[1-9][0-9]{7,14}$/, 'whatsapp').nullable().optional(),
   support_email: z.string().trim().toLowerCase().max(120).email().nullable().optional(),
   tagline: z.string().trim().max(160).nullable().optional(),
+  footer_description: z.string().transform((v) => v.replace(/\r\n?/g, '\n').trim()).pipe(z.string().max(500)).nullable().optional(),   // أسفل الموقع، متعدد الأسطر
 }).strict();
 export const CustomerPatch = z.object({
   is_banned: z.boolean().optional(),

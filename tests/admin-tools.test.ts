@@ -79,6 +79,9 @@ test('SettingsInput: واتساب بالصيغة الدولية فقط، وبر�
   assert.throws(() => S.SettingsInput.parse({ support_email: 'nope' }));
   assert.throws(() => S.SettingsInput.parse({ tagline: 'x'.repeat(161) }));
   assert.throws(() => S.SettingsInput.parse({ id: 2 }));
+  assert.equal(S.SettingsInput.parse({ footer_description: ' سطر\r\nثانٍ ' }).footer_description, 'سطر\nثانٍ');
+  assert.equal(S.SettingsInput.parse({ footer_description: null }).footer_description, null);
+  assert.throws(() => S.SettingsInput.parse({ footer_description: 'x'.repeat(501) }));
 });
 test('updateSettings: upsert على الصف 1 فقط + Audit بأسماء الحقول', async () => {
   await A.updateSettings(ME, { whatsapp: '966557580122', tagline: '' as any });
