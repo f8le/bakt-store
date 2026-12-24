@@ -18,6 +18,14 @@
         "width": 393,
         "height": 356,
         "free_distribution": false
+      },
+      "empty-orders": {
+        "id": "6a6787f2c9b110f9acd03d1a",
+        "heading": "Box surprise with confetti bursting out and sparkling star shapes",
+        "file": "public/illustrations/empty-orders.webp",
+        "width": 330,
+        "height": 388,
+        "free_distribution": false
       }
     }
   }
