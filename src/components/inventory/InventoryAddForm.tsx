@@ -42,7 +42,7 @@ export default function InventoryAddForm({ productId }: { productId: string }) {
         if (!r.ok) throw new Error(d.error ?? 'تعذّرت الإضافة');
         added += d.added; skipped += d.skipped; delivered += d.delivered ?? 0;
       }
-      setRes({ ok: true, t: `أُضيف ${added} عنصر${skipped ? ` • تُخطّي ${skipped} موجود مسبقًا` : ''}${stats.dup ? ` • و${stats.dup} مكرر في القائمة` : ''}${delivered ? ` • 🎉 سُلّم ${delivered} طلب كان ينتظر` : ''}` });
+      setRes({ ok: true, t: `أُضيف ${added} عنصر${skipped ? ` • تُخطّي ${skipped} موجود مسبقًا` : ''}${stats.dup ? ` • و${stats.dup} مكرر في القائمة` : ''}${delivered ? ` • سُلّم ${delivered} طلب كان ينتظر` : ''}` });
       setText(''); router.refresh();
     } catch (err) {
       setRes({ ok: false, t: `${err instanceof Error ? err.message : 'تعذّرت الإضافة'}${added ? ` (أُضيف ${added} قبل الخطأ)` : ''}` });

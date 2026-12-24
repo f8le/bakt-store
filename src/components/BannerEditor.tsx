@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { useRouter } from 'next/navigation';
 import { HoldButton, Switch } from './motion-controls';
 import { useRef, useState } from 'react';
@@ -61,8 +62,8 @@ function SlideForm({ initial, index, total, onDone, cats }: { initial: Draft; in
         <h2 className="font-bold">{isNew ? 'شريحة جديدة' : `الشريحة ${(index ?? 0) + 1}`}{!isNew && !d.is_active && <span className="ms-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-500">مخفية</span>}</h2>
         {!isNew && (
           <div className="flex items-center gap-1 text-sm">
-            <button type="button" disabled={busy || index === 0} onClick={() => act('PATCH', { move: 'up' })} className="btn-ghost px-2 py-1 disabled:opacity-30" aria-label="تقديم">↑</button>
-            <button type="button" disabled={busy || index === (total ?? 1) - 1} onClick={() => act('PATCH', { move: 'down' })} className="btn-ghost px-2 py-1 disabled:opacity-30" aria-label="تأخير">↓</button>
+            <button type="button" disabled={busy || index === 0} onClick={() => act('PATCH', { move: 'up' })} className="btn-ghost px-2 py-1 disabled:opacity-30" aria-label="تقديم"><Icon name="arrow-up" className="h-4 w-4" /></button>
+            <button type="button" disabled={busy || index === (total ?? 1) - 1} onClick={() => act('PATCH', { move: 'down' })} className="btn-ghost px-2 py-1 disabled:opacity-30" aria-label="تأخير"><Icon name="arrow-down" className="h-4 w-4" /></button>
             <HoldButton disabled={busy} hint="تُحذف الشريحة نهائيًا" onConfirm={() => act('DELETE')} className="px-3 py-1">حذف</HoldButton>
           </div>
         )}

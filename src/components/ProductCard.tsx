@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import Link from 'next/link';
 import { formatSAR } from '@/lib/format';
 import type { Product } from '@/lib/storefront';
@@ -25,7 +26,7 @@ export default function ProductCard({ p, compact = false }: { p: Product; compac
           <div className="line-clamp-2 min-h-[2.6rem] text-[0.95rem] font-medium leading-snug transition group-hover:text-accent">{p.name}</div>
           {!compact && p.rating_count > 0 && (
             <div className="mt-1 flex items-center gap-1 text-xs text-neutral-500" aria-label={`التقييم ${Number(p.rating_avg).toFixed(1)} من 5، ${p.rating_count} تقييم`}>
-              <span className="text-amber-400" aria-hidden="true">★</span>
+              <Icon name="star-fill" className="h-3.5 w-3.5 text-amber-400" />
               <b className="text-neutral-700">{Number(p.rating_avg).toFixed(1)}</b> ({p.rating_count})
             </div>
           )}

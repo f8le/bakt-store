@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import type React from 'react';
 import { useRouter } from 'next/navigation';
 import { InkTrack, inkMotion } from '../motion-controls';
@@ -48,7 +49,7 @@ export function ThresholdEditor({ id, value }: { id: string; value: number }) {
       <label htmlFor={`th-${id}`} className="text-neutral-600">نبّهني عندما يصل المتاح إلى</label>
       <span className="w-24"><input id={`th-${id}`} value={v} onChange={(e) => { setV(e.target.value.replace(/\D/g, '')); setState(''); }} inputMode="numeric" maxLength={6} className="input py-1.5 text-center" /></span>
       <button disabled={!dirty || state === 'busy'} className="btn-ghost px-3 py-1.5 disabled:opacity-40">{state === 'busy' ? '…' : 'حفظ'}</button>
-      {state === 'ok' && !dirty && <span className="text-xs text-green-700">✓ حُفظ</span>}
+      {state === 'ok' && !dirty && <span className="inline-flex items-center gap-1 text-xs text-green-700"><Icon name="check" className="h-3.5 w-3.5" /> حُفظ</span>}
       {state === 'err' && <span className="text-xs text-red-600">رقم من 0 إلى 100000</span>}
     </form>
   );

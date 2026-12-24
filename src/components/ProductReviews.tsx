@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import Link from 'next/link';
 import { currentUser } from '@/lib/auth';
 import { userClient } from '@/lib/supabase/server';
@@ -33,7 +34,7 @@ export default async function ProductReviews({ p }: { p: Product }) {
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-brand/15 text-sm font-bold text-accent">{r.reviewer.slice(0, 1)}</span>
                   <div className="leading-tight">
                     <div className="text-sm font-semibold">{r.reviewer}</div>
-                    <div className="text-[11px] text-green-700">✓ مشترٍ موثّق</div>
+                    <div className="flex items-center gap-1 text-[11px] text-green-700"><Icon name="seal-check" className="h-3.5 w-3.5" /> مشترٍ موثّق</div>
                   </div>
                 </div>
                 <Stars value={r.rating} />

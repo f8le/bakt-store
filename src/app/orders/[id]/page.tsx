@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -54,14 +55,14 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       )}
       {o.payment_status === 'paid' && o.fulfillment_status === 'pending' && (
         <div className="card space-y-2 border-sky-200 bg-sky-50 p-5 text-sky-900">
-          <p className="font-semibold">✓ تم الدفع، وطلبك قيد التجهيز</p>
+          <p className="flex items-center gap-2 font-semibold"><Icon name="check-circle" /> تم الدفع، وطلبك قيد التجهيز</p>
           <p className="text-sm">سيُسلَّم {eta ?? 'قريبًا'}. يظهر في «منتجاتي» فور جاهزيته{settings.email ? ' ويصلك بريد بذلك' : ''}. لا داعي لأي إجراء منك.</p>
           <Link href="/account/products" className="btn-ghost">منتجاتي</Link>
         </div>
       )}
       {o.payment_status === 'paid' && o.fulfillment_status === 'fulfilled' && (
         <div className="card space-y-3 border-green-300 bg-green-50 p-5">
-          <p className="font-semibold text-green-800">تم الدفع وتسليم طلبك 🎉</p>
+          <p className="flex items-center gap-2 font-semibold text-green-800"><Icon name="seal-check" className="h-6 w-6" /> تم الدفع وتسليم طلبك</p>
           <Link href="/account/products" className="btn">عرض منتجي</Link>
         </div>
       )}

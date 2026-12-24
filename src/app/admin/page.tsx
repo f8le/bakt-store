@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import Link from 'next/link';
 import { FULFIL_LABELS, PAY_LABELS, formatSAR } from '@/lib/format';
 import { getRecentOrders, getSalesDaily, getStats, getWaitingByProduct, logAdminAccess, requireAdminPage } from '@/lib/admin-data';
@@ -10,7 +11,7 @@ function Delta({ cur, prev }: { cur: number; prev: number }) {
   if (prev === 0) return cur > 0 ? <span className="text-xs text-green-700">جديد</span> : <span className="text-xs text-neutral-400">—</span>;
   const pct = Math.round(((cur - prev) / prev) * 100);
   const up = pct >= 0;
-  return <span className={`text-xs font-semibold ${up ? 'text-green-700' : 'text-red-600'}`}>{up ? '▲' : '▼'} {Math.abs(pct)}%<span className="font-normal text-neutral-400"> عن الفترة السابقة</span></span>;
+  return <span className={`inline-flex items-center gap-1 text-xs font-semibold ${up ? 'text-green-700' : 'text-red-600'}`}><Icon name={up ? 'trend-up' : 'trend-down'} className="h-3.5 w-3.5" /> {Math.abs(pct)}%<span className="font-normal text-neutral-400"> عن الفترة السابقة</span></span>;
 }
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
@@ -45,7 +46,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       )}
       {s.fulfillment_failed > 0 && (
         <Link href="/admin/orders?pay=paid&ful=failed" className="block rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">
-          ⚠️ {s.fulfillment_failed} طلب مدفوع تعذّر تسليمه (نفاد مخزون غالبًا). أضف مخزونًا ثم تواصل مع العميل أو أعد له المبلغ.
+          <Icon name="warning" className="me-1 inline h-5 w-5 align-text-bottom" /> {s.fulfillment_failed} طلب مدفوع تعذّر تسليمه (نفاد مخزون غالبًا). أضف مخزونًا ثم تواصل مع العميل أو أعد له المبلغ.
         </Link>
       )}
 
@@ -80,7 +81,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       <section className="card overflow-hidden">
-        <div className="flex items-center justify-between p-4 pb-2"><h2 className="font-bold">آخر الطلبات</h2><Link href="/admin/orders" className="text-sm text-accent hover:underline">كل الطلبات ←</Link></div>
+        <div className="flex items-center justify-between p-4 pb-2"><h2 className="font-bold">آخر الطلبات</h2><Link href="/admin/orders" className="inline-flex items-center gap-1 text-sm text-accent hover:underline">كل الطلبات <Icon name="arrow-left" className="h-4 w-4" /></Link></div>
         {recent.length === 0 ? <p className="p-6 text-center text-sm text-neutral-500">لا طلبات بعد.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
