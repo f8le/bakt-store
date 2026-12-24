@@ -228,11 +228,13 @@ export const PlaneIcon = () => (
 /* ---------------- Bloom Toggle ---------------- */
 
 /** تبديل الوضع: بتلات الشمس تتفتح وتنغلق حول القرص، والقرص يتحول لهلال */
+const RAYS = ['M12 2v2', 'm19.07 4.93-1.41 1.41', 'M20 12h2', 'm17.66 17.66 1.41 1.41', 'M12 20v2', 'm6.34 17.66-1.41 1.41', 'M2 12h2', 'm4.93 4.93 1.41 1.41'];
 export function BloomIcon() {
   return (
-    <span className="bloom" aria-hidden="true">
-      {Array.from({ length: 8 }, (_, k) => <i key={k} style={{ ['--r' as string]: `${k * 45}deg`, ['--n' as string]: k }} />)}
-      <b />
-    </span>
+    <svg viewBox="0 0 24 24" className="bar-icon bloom h-6 w-6" aria-hidden="true">
+      <path className="moon" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+      <circle className="disc" cx="12" cy="12" r="4" />
+      {RAYS.map((d, i) => <path key={d} className="ray" d={d} style={{ transitionDelay: `${i * 35}ms` }} />)}
+    </svg>
   );
 }
