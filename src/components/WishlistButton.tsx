@@ -1,14 +1,11 @@
 'use client';
+import Icon from '@/components/Icon';
 import type React from 'react';
 import Link from 'next/link';
 import { useWishlist } from './WishlistProvider';
 import { heartBurst, pop } from './motion';
 
-const Heart = ({ filled, className }: { filled: boolean; className: string }) => (
-  <svg viewBox="0 0 24 24" className={className} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z" />
-  </svg>
-);
+const Heart = ({ filled, tint, className }: { filled: boolean; tint?: boolean; className: string }) => <Icon name={filled ? 'heart-fill' : 'heart'} tint={tint} className={className} />;
 
 /** زر القلب: variant="overlay" فوق صورة بطاقة المنتج، و"full" بجانب زر الشراء */
 export default function WishlistButton({ productId, variant = 'overlay', tabIndex }: { productId: string; variant?: 'overlay' | 'full' | 'icon'; tabIndex?: number }) {
@@ -52,7 +49,7 @@ export function WishlistLink({ className, current }: { className: string; curren
   return (
     <Link href="/wishlist" aria-label={`المفضلة (${ids.length})`} title="المفضلة"
       aria-current={current} className={className}>
-      <Heart filled={false} className="h-6 w-6" />
+      <Heart filled={false} tint={!!current} className="h-[26px] w-[26px]" />
       {ids.length > 0 && <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-ink">{ids.length}</span>}
     </Link>
   );

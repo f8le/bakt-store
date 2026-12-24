@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { useRef, useState } from 'react';
 import { uploadImage } from '@/lib/image-upload';
 
@@ -58,7 +59,7 @@ export default function ImageManager({ initial, onChange, onUploading }: { initi
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm">صور المنتج <span className="text-neutral-500">(الأولى هي الرئيسية، حتى {MAX_IMAGES})</span></span>
         <button type="button" onClick={() => input.current?.click()} disabled={items.length >= MAX_IMAGES} className="btn-ghost">
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+          <Icon name="upload-simple" className="h-[18px] w-[18px]" />
           رفع صور من الجهاز
         </button>
         {/* accept=image/* يفتح الألبوم أو الكاميرا أو الملفات في الجوال */}
@@ -81,11 +82,11 @@ export default function ImageManager({ initial, onChange, onUploading }: { initi
               {it.status !== 'uploading' && (
                 <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-black/60 p-1 text-[11px] text-white">
                   <span className="flex gap-1">
-                    <button type="button" aria-label="تقديم" onClick={() => move(it.key, -1)} disabled={i === 0} className="px-1 disabled:opacity-30">→</button>
-                    <button type="button" aria-label="تأخير" onClick={() => move(it.key, 1)} disabled={i === items.length - 1} className="px-1 disabled:opacity-30">←</button>
+                    <button type="button" aria-label="تقديم" onClick={() => move(it.key, -1)} disabled={i === 0} className="px-1 disabled:opacity-30"><Icon name="arrow-right" className="h-4 w-4" /></button>
+                    <button type="button" aria-label="تأخير" onClick={() => move(it.key, 1)} disabled={i === items.length - 1} className="px-1 disabled:opacity-30"><Icon name="arrow-left" className="h-4 w-4" /></button>
                   </span>
                   {i !== 0 && it.status === 'done' && <button type="button" onClick={() => makeMain(it.key)} className="px-1">رئيسية</button>}
-                  <button type="button" aria-label="حذف" onClick={() => remove(it.key)} className="px-1 text-red-300">✕</button>
+                  <button type="button" aria-label="حذف" onClick={() => remove(it.key)} className="px-1 text-red-300"><Icon name="x" className="h-4 w-4" /></button>
                 </div>
               )}
             </li>

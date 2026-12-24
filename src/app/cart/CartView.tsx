@@ -86,9 +86,14 @@ export default function CartView({ loggedIn }: { loggedIn: boolean }) {
 
   if (!ready || (items.length > 0 && !loaded)) return <div className="card h-40 animate-pulse bg-neutral-100" />;
   if (items.length === 0) return (
-    <div className="card space-y-4 p-10 text-center">
-      <p className="text-neutral-500">سلتك فارغة.</p>
+    <div className="card flex flex-col items-center gap-5 px-6 py-10 text-center">
+      {/* خلفية فاتحة ثابتة: خطوط الرسمة سوداء فلا تظهر على الداكن */}
+      <div className="grid h-56 w-56 place-items-center rounded-full bg-[#e6faee]">
+        <img src="/illustrations/empty-cart.webp" alt="" width={176} height={155} className="w-44 [filter:hue-rotate(-45deg)_saturate(1.15)]" />
+      </div>
+      <p className="text-xl font-bold">سلتك فارغة</p>
       <Link href="/products" className="btn">تصفّح المنتجات</Link>
+      <a href="https://icons8.com" target="_blank" rel="noopener noreferrer" className="text-[11px] text-neutral-500 hover:underline">الرسمة من Icons8</a>
     </div>
   );
 

@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { UUID_RE } from '@/lib/format';
@@ -24,7 +25,7 @@ export default async function ProductInventory({ params }: { params: Promise<{ p
 
   return (
     <div className="space-y-4">
-      <Link href="/admin/inventory" className="text-sm text-accent">→ كل المخزون</Link>
+      <Link href="/admin/inventory" className="inline-flex items-center gap-1 text-sm text-accent"><Icon name="arrow-right" className="h-4 w-4" /> كل المخزون</Link>
       <div className="card flex flex-wrap items-center gap-4 p-4">
         {p.image_url ? <img src={p.image_url} alt="" className="h-16 w-16 rounded-xl object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-xl bg-brand/15 text-2xl font-bold text-accent">{p.name.slice(0, 1)}</span>}
         <div className="min-w-0 flex-1 space-y-1">
@@ -33,7 +34,7 @@ export default async function ProductInventory({ params }: { params: Promise<{ p
         </div>
         <div className="flex flex-col items-start gap-2">
           {p.is_active && <SalesToggle id={p.id} paused={p.sales_paused} />}
-          <Link href={`/products/${p.slug}`} className="text-xs text-neutral-500 hover:text-accent">عرض في المتجر ↗</Link>
+          <Link href={`/products/${p.slug}`} className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-accent">عرض في المتجر <Icon name="arrow-up-right" className="h-3.5 w-3.5" /></Link>
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { hop } from './motion';
@@ -44,9 +45,7 @@ export default function ReviewForm({ productId, initial }: { productId: string; 
           {[1, 2, 3, 4, 5].map((i) => (
             <button key={i} type="button" role="radio" aria-checked={rating === i} aria-label={`${i} — ${LABELS[i]}`}
               onClick={(e) => { setRating(i); hop(e.currentTarget.parentElement?.querySelectorAll('svg') ?? [], i); /* Pebble Rating */ }} onMouseEnter={() => setHover(i)} className="rounded transition hover:scale-110">
-              <svg viewBox="0 0 24 24" className={`h-8 w-8 ${i <= shown ? 'text-amber-400' : 'text-neutral-300'}`} fill="currentColor" aria-hidden="true">
-                <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
-              </svg>
+              <Icon name="star-fill" className={`h-8 w-8 ${i <= shown ? 'text-amber-400' : 'text-neutral-300'}`} />
             </button>
           ))}
         </div>

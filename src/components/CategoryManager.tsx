@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import Link from 'next/link';
 import { HoldButton, InkTrack, inkMotion } from './motion-controls';
 import { useRouter } from 'next/navigation';
@@ -60,8 +61,8 @@ function Row({ c, i, n }: { c: AdminCategory; i: number; n: number }) {
             <button type="button" disabled={busy} onClick={async () => { if (await run(() => call(`/api/admin/categories/${c.id}`, 'PATCH', { name: name.trim(), slug: slug.trim(), image_url: img }))) setEdit(false); }} className="btn px-4 py-1.5 text-sm">حفظ</button>
             <button type="button" disabled={busy} onClick={() => { setEdit(false); setName(c.name); setSlug(c.slug); setImg(c.image_url); setErr(''); }} className="btn-ghost px-3 py-1.5">إلغاء</button>
           </> : <>
-            <button type="button" disabled={busy || i === 0} onClick={() => run(() => call(`/api/admin/categories/${c.id}`, 'PATCH', { move: 'up' }))} aria-label="تقديم" className="btn-ghost px-2 py-1.5 disabled:opacity-30">↑</button>
-            <button type="button" disabled={busy || i === n - 1} onClick={() => run(() => call(`/api/admin/categories/${c.id}`, 'PATCH', { move: 'down' }))} aria-label="تأخير" className="btn-ghost px-2 py-1.5 disabled:opacity-30">↓</button>
+            <button type="button" disabled={busy || i === 0} onClick={() => run(() => call(`/api/admin/categories/${c.id}`, 'PATCH', { move: 'up' }))} aria-label="تقديم" className="btn-ghost px-2 py-1.5 disabled:opacity-30"><Icon name="arrow-up" className="h-4 w-4" /></button>
+            <button type="button" disabled={busy || i === n - 1} onClick={() => run(() => call(`/api/admin/categories/${c.id}`, 'PATCH', { move: 'down' }))} aria-label="تأخير" className="btn-ghost px-2 py-1.5 disabled:opacity-30"><Icon name="arrow-down" className="h-4 w-4" /></button>
             <button type="button" role="switch" aria-checked={c.is_active} aria-label={`إظهار قسم ${c.name} في المتجر`} disabled={busy}
               onClick={(e) => { const ink = e.currentTarget.querySelector('.ink'); ink?.toggleAttribute('data-on', !c.is_active); inkMotion(ink, !c.is_active); run(() => call(`/api/admin/categories/${c.id}`, 'PATCH', { is_active: !c.is_active })); }}
               className="inline-flex items-center gap-2 px-1 text-sm disabled:opacity-60"><InkTrack on={c.is_active} /><span className="text-neutral-500">{c.is_active ? 'ظاهر' : 'مخفي'}</span></button>

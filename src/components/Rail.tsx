@@ -1,11 +1,9 @@
 'use client';
+import Icon from '@/components/Icon';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { nextDir } from '@/lib/rail';
 
-const Chevron = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-);
 const EVERY = 3500;   // بين كل حركة تلقائية
 const REST = 6000;    // توقف بعد لمس العميل للصف
 
@@ -80,8 +78,8 @@ export default function Rail({ id, title, href, auto = false, gap, children }: {
         <h2 id={`row-${id}`} className="min-w-0 truncate text-xl font-bold">{title}</h2>
         <div className="flex shrink-0 items-center gap-1.5">
           {href && <Link href={href} className="me-3 text-sm text-neutral-600 hover:text-accent">عرض الكل</Link>}
-          <button type="button" onClick={() => go(-1)} disabled={edge.start} aria-label={`السابق في ${title}`} className={arrow}><Chevron d="M9 6l6 6-6 6" /></button>
-          <button type="button" onClick={() => go(1)} disabled={edge.end} aria-label={`التالي في ${title}`} className={arrow}><Chevron d="M15 6l-6 6 6 6" /></button>
+          <button type="button" onClick={() => go(-1)} disabled={edge.start} aria-label={`السابق في ${title}`} className={arrow}><Icon name="caret-right" /></button>
+          <button type="button" onClick={() => go(1)} disabled={edge.end} aria-label={`التالي في ${title}`} className={arrow}><Icon name="caret-left" /></button>
         </div>
       </div>
       <div ref={track} className={`no-scrollbar -mx-4 flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-4 pb-1 sm:mx-0 sm:scroll-px-0 sm:px-0 ${gap}`}>

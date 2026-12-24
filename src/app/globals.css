@@ -103,7 +103,7 @@ body.buy-bar-visible .wa-fab { bottom: calc(var(--tabbar) + 5.25rem); }
 /* Copy Button */
 .copy-btn[data-done] { color: var(--color-accent); border-color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
 .copy-icon { display: grid; }
-.copy-icon svg { grid-area: 1 / 1; width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: scale .35s cubic-bezier(.3,1.45,.5,1), opacity .2s; }
+.copy-icon svg { grid-area: 1 / 1; width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: scale .35s cubic-bezier(.3,1.45,.5,1), opacity .2s; }
 .copy-icon .check { stroke-width: 2.2; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .35s cubic-bezier(.16,1,.3,1) .1s; }
 .copy-btn[data-done] .copy-icon .clip { scale: .4; opacity: 0; }
 .copy-btn[data-done] .copy-icon .check { stroke-dashoffset: 0; }
@@ -135,14 +135,14 @@ label:hover > .ink .ink-knob, button:hover > .ink .ink-knob { box-shadow: 0 1px 
 .hold-danger .hold-fill { background: var(--danger-soft); }
 .hold-brand .hold-fill { background: color-mix(in srgb, var(--color-brand) 28%, transparent); }
 .hold-label { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
-.hold-label svg { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.hold-label svg { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .hold-hint { position: absolute; top: calc(100% + 4px); inset-inline-start: 0; z-index: 20; white-space: nowrap; pointer-events: none; border-radius: .5rem; background: var(--color-surface); padding: .15rem .5rem; font-size: .7rem; color: var(--color-neutral-500); box-shadow: 0 2px 8px rgb(0 0 0 / .12); transition: opacity .25s; }
 .hold:hover + .hold-hint, .hold:focus-visible + .hold-hint { opacity: 1; }
 
 /* Strength Meter */
 .secret-eye { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: .6rem; color: var(--color-neutral-500); }
 .secret-eye:hover { color: var(--color-neutral-900); background: var(--color-neutral-100); }
-.secret-eye svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.secret-eye svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .secret-eye .slash { stroke-dasharray: 23; stroke-dashoffset: 0; transition: stroke-dashoffset .3s cubic-bezier(.16,1,.3,1); }
 .secret-eye[aria-pressed="true"] .slash { stroke-dashoffset: 23; }
 .secret-eye .lid { transform-origin: center; transform-box: fill-box; }
@@ -180,7 +180,7 @@ label:hover > .ink .ink-knob, button:hover > .ink .ink-knob { box-shadow: 0 1px 
 
 /* Paper Plane */
 .send-plane { display: inline-grid; width: 1.1rem; height: 1.1rem; transform: scaleX(-1); }
-.send-plane svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.send-plane svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Bloom Toggle (الشمس/القمر) */
 .bloom { position: relative; display: block; width: 1.4rem; height: 1.4rem; }

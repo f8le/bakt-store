@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "illustrations": {
+    "style": "watercolor-sketch",
+    "slots": {
+      "empty-cart": {
+        "id": "6ac614e50fb033b1fc4b31cc",
+        "heading": "Cute blue cat riding in empty shopping cart",
+        "file": "public/illustrations/empty-cart.webp",
+        "width": 427,
+        "height": 377,
+        "free_distribution": false
+      }
+    }
+  }
+}
