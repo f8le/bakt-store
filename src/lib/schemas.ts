@@ -111,3 +111,5 @@ export const CategoryInput = z.object({
   is_active: z.boolean().default(true),
 }).strict();
 export const CategoryPatch = CategoryInput.partial().extend({ move: z.enum(['up', 'down']).optional() }).strict();
+// حذف الطلبات غير المدفوعة من «طلباتي»: طلب واحد، أو الكل صراحةً
+export const HideOrders = z.union([z.object({ orderId: z.string().uuid() }).strict(), z.object({ all: z.literal(true) }).strict()]);
