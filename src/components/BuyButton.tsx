@@ -94,8 +94,8 @@ export default function BuyButton({ productId, slug, inStock, name, price, compa
       </div>
 
       {/* الشريط الثابت أسفل الشاشة */}
-      <div aria-hidden={!showBar} className={`fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-page/95 backdrop-blur-lg transition-transform duration-300 ${showBar ? 'translate-y-0' : 'pointer-events-none invisible translate-y-[120%]'}`}>
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div aria-hidden={!showBar} className={`above-tabbar fixed inset-x-0 z-30 border-t border-neutral-200 bg-page/95 backdrop-blur-lg transition-transform duration-300 ${showBar ? 'translate-y-0' : 'pointer-events-none invisible translate-y-[120%]'}`}>
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold">{name}</div>
             <div className="flex items-baseline gap-2"><span className="font-bold tabular-nums">{price}</span>{compareAt && <s className="hidden text-xs text-neutral-400 sm:inline">{compareAt}</s>}{qty > 1 && <span className="text-xs text-neutral-500">× <RollingNumber value={qty} /></span>}</div>

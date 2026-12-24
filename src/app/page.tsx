@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
 import { listCategories, listProducts, listSlides, type Product } from '@/lib/storefront';
+import CategoryRow from '@/components/CategoryRow';
 import ProductRow from '@/components/ProductRow';
 import HeroSlider from '@/components/HeroSlider';
 import SectionBanner from '@/components/SectionBanner';
@@ -46,23 +47,7 @@ export default async function Home() {
       </section>
       )}
 
-      {categories.length > 0 && (
-        <section aria-labelledby="cats-title">
-          <h2 id="cats-title" className="mb-4 text-2xl font-bold">الأقسام</h2>
-          {/* جوال: تمرير أفقي، كمبيوتر: شبكة */}
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 md:grid-cols-4 lg:grid-cols-6">
-            {categories.map((c) => (
-              <Link key={c.id} href={`/products?c=${c.slug}`} className="card group w-28 shrink-0 snap-start overflow-hidden transition hover:-translate-y-0.5 hover:border-brand/60 sm:w-auto">
-                <div className="aspect-square overflow-hidden bg-gradient-to-br from-brand/10 to-brand/30">
-                  {c.image_url ? <img src={c.image_url} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                    : <div className="grid h-full place-items-center text-3xl font-bold text-brand/60">{c.name.slice(0, 1)}</div>}
-                </div>
-                <div className="truncate p-2 text-center text-sm font-semibold group-hover:text-accent">{c.name}</div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      {categories.length > 0 && <CategoryRow items={categories} />}
 
       {bannersAfter(null).map((b) => <SectionBanner key={b.id} b={b} />)}
 

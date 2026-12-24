@@ -16,7 +16,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
       <h1 className="text-2xl font-bold">المنتجات</h1>
       <form className="flex gap-2" action="/products">
         {cat && <input type="hidden" name="c" value={cat.slug} />}
-        <input name="q" defaultValue={q ?? ''} maxLength={50} placeholder="ابحث عن منتج…" className="input" />
+        <input key={q} name="q" defaultValue={q ?? ''} maxLength={50} placeholder="ابحث عن منتج…" className="input" />
         <button className="btn">بحث</button>
       </form>
       {categories.length > 0 && (

@@ -55,12 +55,16 @@
 /* لون الحدود الافتراضي (Tailwind 4 يجعله currentColor فيظهر أبيض في الداكن): يتبع الوضع */
 @layer base { *, ::after, ::before, ::backdrop { border-color: var(--color-neutral-200); } }
 html { -webkit-tap-highlight-color: transparent; }
-body { overflow-x: clip; }
+/* الشريط السفلي الثابت: ما يلتصق بالأسفل يرتفع فوقه */
+:root { --tabbar: calc(3.5rem + 1px + env(safe-area-inset-bottom)); }
+body { overflow-x: clip; padding-bottom: var(--tabbar); }
+.tabbar { padding-bottom: env(safe-area-inset-bottom); }
+.above-tabbar { bottom: var(--tabbar); margin-block: 0 !important; }  /* space-y في الحاوية يضيف هامشًا */
 /* عنصر بعرض الشاشة كاملًا وهو داخل حاوية الصفحة */
 .full-bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
 /* زر واتساب يرتفع فوق شريط الشراء الثابت */
-.wa-fab { transition: bottom .3s, transform .15s; }
-body.buy-bar-visible .wa-fab { bottom: 5.75rem; }
+.wa-fab { bottom: calc(var(--tabbar) + 1rem); transition: bottom .3s, transform .15s; }
+body.buy-bar-visible .wa-fab { bottom: calc(var(--tabbar) + 5.25rem); }
 ::selection { background: color-mix(in oklab, var(--color-brand) 45%, transparent); }
 
 .card { @apply rounded-2xl border border-neutral-200 bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_16px_-8px_rgb(0_0_0/0.08)]; }
@@ -82,6 +86,7 @@ body.buy-bar-visible .wa-fab { bottom: 5.75rem; }
 /* Odometer Stepper */
 .reel { overflow: hidden; mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
 .step { display: grid; place-items: center; border-radius: 9999px; background: var(--color-neutral-100); line-height: 1; user-select: none; touch-action: manipulation; transition: scale .35s cubic-bezier(.3,1.45,.5,1), background .2s, color .2s, opacity .2s; }
+.step.rail-arrow { background: color-mix(in srgb, var(--color-neutral-900) 9%, transparent); }
 .step:hover { background: color-mix(in srgb, var(--color-brand) 18%, transparent); color: var(--color-accent); }
 .step:active { scale: .86; transition-duration: .12s; }
 .step[aria-disabled="true"] { opacity: .38; }

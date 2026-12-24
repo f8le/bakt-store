@@ -46,14 +46,14 @@ export default function WishlistButton({ productId, variant = 'overlay', tabInde
   );
 }
 
-/** رابط المفضلة في الـ Header مع العدد */
-export function WishlistLink() {
+/** رابط المفضلة في الشريط السفلي مع العدد */
+export function WishlistLink({ className, current }: { className: string; current?: 'page' }) {
   const { ids } = useWishlist();
   return (
     <Link href="/wishlist" aria-label={`المفضلة (${ids.length})`} title="المفضلة"
-      className="relative grid h-9 w-9 place-items-center rounded-lg text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900">
-      <Heart filled={false} className="h-5 w-5" />
-      {ids.length > 0 && <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-ink">{ids.length}</span>}
+      aria-current={current} className={className}>
+      <Heart filled={false} className="h-6 w-6" />
+      {ids.length > 0 && <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-ink">{ids.length}</span>}
     </Link>
   );
 }
