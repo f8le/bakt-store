@@ -10,6 +10,14 @@
         "width": 427,
         "height": 377,
         "free_distribution": false
+      },
+      "empty-wishlist": {
+        "id": "6a99a2140e92acb186740fab",
+        "heading": "Heart hugging itself with closed eyes and peaceful smile",
+        "file": "public/illustrations/empty-wishlist.webp",
+        "width": 393,
+        "height": 356,
+        "free_distribution": false
       }
     }
   }

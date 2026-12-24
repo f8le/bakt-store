@@ -1,4 +1,5 @@
 'use client';
+import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -36,10 +37,9 @@ export default function WishlistView({ loggedIn }: { loggedIn: boolean }) {
         : !ready || products === null ? (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="card aspect-[3/4] animate-pulse bg-neutral-100" />)}</div>
         ) : shown.length === 0 ? (
-          <div className="card space-y-4 p-10 text-center">
-            <p className="text-neutral-500">لا توجد منتجات في المفضلة بعد. اضغط <Icon name="heart" className="inline h-4 w-4 align-text-bottom" /> على أي منتج لحفظه هنا.</p>
-            <Link href="/products" className="btn">تصفّح المنتجات</Link>
-          </div>
+          <EmptyState image="/illustrations/empty-wishlist.webp" width={176} height={159} title="مفضلتك فارغة">
+            اضغط <Icon name="heart" className="inline h-4 w-4 align-text-bottom" /> على أي منتج لحفظه هنا.
+          </EmptyState>
         ) : <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{shown.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
     </div>
   );
