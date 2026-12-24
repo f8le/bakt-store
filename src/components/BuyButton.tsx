@@ -1,4 +1,5 @@
 'use client';
+import BarIcon from './BarIcon';
 import Icon from '@/components/Icon';
 import Link from 'next/link';
 import type React from 'react';
@@ -81,7 +82,7 @@ export default function BuyButton({ productId, slug, inStock, name, price, compa
           <QtyStepper value={qty} onChange={setQty} />
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
-          <button onClick={addToCart} className="btn py-3.5 text-base"><Icon name={added ? 'check' : 'shopping-cart'} />{addLabel}</button>
+          <button onClick={addToCart} className="btn py-3.5 text-base">{added ? <Icon name="check" /> : <BarIcon name="bag" className="h-5 w-5" />}{addLabel}</button>
           <button onClick={buyNow} disabled={loading} className="btn-ghost border-2 border-brand py-3 text-base font-bold">{loading ? <Spinner label="جارٍ إنشاء الطلب" /> : 'اشترِ الآن'}</button>
         </div>
         {inCart > 0 && <p className="text-center text-sm text-neutral-500">في سلتك {inCart} من هذا المنتج · <Link href="/cart" className="font-semibold text-accent hover:underline">إتمام الشراء</Link></p>}
@@ -98,7 +99,7 @@ export default function BuyButton({ productId, slug, inStock, name, price, compa
           <WishlistButton productId={productId} variant="icon" tabIndex={showBar ? 0 : -1} />
           <button tabIndex={showBar ? 0 : -1} onClick={buyNow} disabled={loading} className="btn-ghost h-11 shrink-0 border-2 border-brand px-3 font-bold sm:px-4">{loading ? <Spinner label="جارٍ إنشاء الطلب" /> : 'اشترِ الآن'}</button>
           {/* على الجوال أيقونة السلة فقط ليتسع الشريط */}
-          <button tabIndex={showBar ? 0 : -1} onClick={addToCart} aria-label={added ? 'أُضيف للسلة' : 'أضف للسلة'} className="btn h-11 shrink-0 px-3 sm:px-4"><Icon name={added ? 'check' : 'shopping-cart'} /><span className="hidden sm:inline">{added ? 'أُضيف' : 'أضف للسلة'}</span></button>
+          <button tabIndex={showBar ? 0 : -1} onClick={addToCart} aria-label={added ? 'أُضيف للسلة' : 'أضف للسلة'} className="btn h-11 shrink-0 px-3 sm:px-4">{added ? <Icon name="check" /> : <BarIcon name="bag" className="h-5 w-5" />}<span className="hidden sm:inline">{added ? 'أُضيف' : 'أضف للسلة'}</span></button>
         </div>
       </div>
     </>
