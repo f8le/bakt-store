@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { requirePageUser } from '@/lib/auth';
 import { FULFIL_LABELS, PAY_LABELS, formatSAR } from '@/lib/format';
 import AccountSettings from '@/components/AccountSettings';
+import EmptyState from '@/components/EmptyState';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'حسابي', robots: { index: false } };
@@ -25,7 +26,7 @@ export default async function Account() {
       </div>
       <section className="space-y-3">
         <h2 className="text-lg font-bold">طلباتي</h2>
-        {!orders?.length ? <p className="card p-8 text-center text-neutral-500">لا توجد طلبات بعد.</p> : (
+        {!orders?.length ? <EmptyState image="/illustrations/empty-orders.webp" width={143} height={168} title="لا توجد طلبات بعد">أول طلب لك سيظهر هنا.</EmptyState> : (
           <div className="space-y-2">
             {orders.map((o) => (
               <Link key={o.id} href={`/orders/${o.id}`} className="card flex flex-wrap items-center justify-between gap-2 p-4 hover:shadow-md">
