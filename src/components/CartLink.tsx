@@ -1,5 +1,5 @@
 'use client';
-import Icon from '@/components/Icon';
+import BarIcon from './BarIcon';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { useCart } from './CartProvider';
@@ -21,8 +21,8 @@ export default function CartLink({ className, current }: { className: string; cu
   return (
     <Link href="/cart" aria-label={`السلة (${count})`} title="السلة"
       aria-current={current} className={className}>
-      <Icon ref={icon} name="shopping-cart" tint={!!current} className="h-[26px] w-[26px] origin-[50%_15%]" />
-      {count > 0 && <span ref={badge} className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-ink">{count}</span>}
+      <BarIcon ref={icon} name="bag" className="h-6 w-6 origin-[50%_10%]" />
+      {count > 0 && <span ref={badge} className="absolute end-2 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-ink">{count}</span>}
     </Link>
   );
 }

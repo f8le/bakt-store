@@ -1,11 +1,12 @@
 'use client';
+import BarIcon from './BarIcon';
 import Icon from '@/components/Icon';
 import type React from 'react';
 import Link from 'next/link';
 import { useWishlist } from './WishlistProvider';
 import { heartBurst, pop } from './motion';
 
-const Heart = ({ filled, tint, className }: { filled: boolean; tint?: boolean; className: string }) => <Icon name={filled ? 'heart-fill' : 'heart'} tint={tint} className={className} />;
+const Heart = ({ filled, className }: { filled: boolean; className: string }) => <Icon name={filled ? 'heart-fill' : 'heart'} className={className} />;
 
 /** زر القلب: variant="overlay" فوق صورة بطاقة المنتج، و"full" بجانب زر الشراء */
 export default function WishlistButton({ productId, variant = 'overlay', tabIndex }: { productId: string; variant?: 'overlay' | 'full' | 'icon'; tabIndex?: number }) {
@@ -49,8 +50,8 @@ export function WishlistLink({ className, current }: { className: string; curren
   return (
     <Link href="/wishlist" aria-label={`المفضلة (${ids.length})`} title="المفضلة"
       aria-current={current} className={className}>
-      <Heart filled={false} tint={!!current} className="h-[26px] w-[26px]" />
-      {ids.length > 0 && <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-ink">{ids.length}</span>}
+      <BarIcon name="heart" />
+      {ids.length > 0 && <span className="absolute end-2 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-ink">{ids.length}</span>}
     </Link>
   );
 }

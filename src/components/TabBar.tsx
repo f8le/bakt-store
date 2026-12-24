@@ -1,11 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import BarIcon from './BarIcon';
 import CartLink from './CartLink';
-import Icon from './Icon';
 import { WishlistLink } from './WishlistButton';
 
-const tabClass = (on: boolean) => `relative grid h-12 w-12 place-items-center rounded-xl transition ${on ? 'text-accent' : 'text-neutral-600 hover:text-neutral-900'}`;
+const tabClass = (on: boolean) => `relative grid h-10 w-14 place-items-center rounded-full transition ${on ? 'bg-brand/20 text-accent' : 'text-neutral-600 hover:text-neutral-900'}`;
 
 /** شريط التنقل السفلي: المتجر، السلة، الرئيسية، المفضلة، حسابي */
 export default function TabBar() {
@@ -17,15 +17,15 @@ export default function TabBar() {
     <nav aria-label="التنقل الرئيسي" className="tabbar fixed inset-x-0 bottom-0 z-[35] border-t border-neutral-200 bg-surface">
       <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-3">
         <Link href="/products" aria-label="المتجر" title="المتجر" aria-current={cur('/products')} className={tabClass(on('/products'))}>
-          <Icon name="storefront" tint={on('/products')} className="h-[26px] w-[26px]" />
+          <BarIcon name="store" />
         </Link>
         <CartLink className={tabClass(on('/cart'))} current={cur('/cart')} />
         <Link href="/" aria-label="الرئيسية" title="الرئيسية" aria-current={cur('/')} className={tabClass(on('/'))}>
-          <Icon name="house" tint={on('/')} className="h-7 w-7" />
+          <BarIcon name="house" />
         </Link>
         <WishlistLink className={tabClass(on('/wishlist'))} current={cur('/wishlist')} />
         <Link href="/account" aria-label="حسابي" title="حسابي" aria-current={cur('/account')} className={tabClass(account)}>
-          <Icon name="user" tint={account} className="h-[26px] w-[26px]" />
+          <BarIcon name="user" />
         </Link>
       </div>
     </nav>
