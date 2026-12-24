@@ -26,7 +26,7 @@ export default function AccountSettings({ userId, fullName, phone }: { userId: s
     if (!error) form.reset();
   }
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <form onSubmit={saveProfile} className="card space-y-3 p-4">
         <h2 className="font-bold">بياناتي</h2>
         <input name="name" defaultValue={fullName} maxLength={100} placeholder="الاسم" className="input" />

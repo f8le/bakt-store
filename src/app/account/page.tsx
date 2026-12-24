@@ -10,14 +10,15 @@ export const metadata: Metadata = { title: 'حسابي', robots: { index: false 
 export default async function Account() {
   const { user, sb } = await requirePageUser('/account');
   const [{ data: profile }, { data: orders }] = await Promise.all([
-    sb.from('profiles').select('full_name,phone').eq('id', user.id).maybeSingle(),
+    sb.from('profiles').select('full_name,phone,role').eq('id', user.id).maybeSingle(),
     sb.from('orders').select('id,product_name,quantity,total_halalas,payment_status,fulfillment_status,created_at').order('created_at', { ascending: false }).limit(50),
   ]);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="text-2xl font-bold">حسابي</h1><p className="text-sm text-neutral-500" dir="ltr">{user.email}</p></div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {profile?.role === 'admin' && <Link href="/admin" className="btn-ghost border-accent py-3 text-accent">لوحة الإدارة</Link>}
           <Link href="/account/products" className="btn">منتجاتي</Link>
           <form action="/api/auth/signout" method="post"><button className="btn-ghost py-3">تسجيل الخروج</button></form>
         </div>

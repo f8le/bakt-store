@@ -74,7 +74,7 @@ export function CartProvider({ loggedIn, children }: { loggedIn: boolean; childr
     const cur = items.find((l) => l.productId === productId)?.quantity ?? 0;
     if (cur >= MAX_QTY) return { ok: false, reason: `الحد ${MAX_QTY} قطع لكل منتج` };
     update((c) => exists ? c.map((l) => l.productId === productId ? { ...l, quantity: Math.min(l.quantity + quantity, MAX_QTY) } : l) : [...c, { productId, quantity }]);
-    window.dispatchEvent(new Event(CART_ADDED_EVENT)); // يحرّك أيقونة السلة في الأعلى
+    window.dispatchEvent(new Event(CART_ADDED_EVENT)); // يحرّك أيقونة السلة في الشريط السفلي
     return { ok: true };
   }, [items, update]);
   const setQty = useCallback((productId: string, quantity: number) => update((c) => c.map((l) => l.productId === productId ? { ...l, quantity } : l)), [update]);
