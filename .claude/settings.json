@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "icons8": {
+      "source": {
+        "source": "github",
+        "repo": "icons8/agent-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "icons8@icons8": true
+  }
+}
