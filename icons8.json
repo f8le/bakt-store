@@ -26,6 +26,14 @@
         "width": 330,
         "height": 388,
         "free_distribution": false
+      },
+      "empty-products": {
+        "id": "6a8db266c3e851dfcf26e6c1",
+        "heading": "Access control symbol with hand inserting key into padlock",
+        "file": "public/illustrations/empty-products.webp",
+        "width": 396,
+        "height": 307,
+        "free_distribution": false
       }
     }
   }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requirePageUser } from '@/lib/auth';
+import EmptyState from '@/components/EmptyState';
 import SecretReveal from '@/components/SecretReveal';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,7 @@ export default async function MyProducts() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between"><h1 className="text-2xl font-bold">منتجاتي</h1><Link href="/account" className="text-sm text-accent">حسابي</Link></div>
-      {items.length === 0 ? <p className="card p-10 text-center text-neutral-500">لم تشترِ أي منتج بعد.</p> : items.map((it, i) => (
+      {items.length === 0 ? <EmptyState image="/illustrations/empty-products.webp" width={176} height={136} title="لا توجد منتجات بعد">بعد الشراء تجد أكوادك وحساباتك هنا.</EmptyState> : items.map((it, i) => (
         <div key={`${it.order_id}-${i}`} className="card space-y-3 p-4">
           <div className="font-bold">{it.product_name}</div>
           <SecretReveal value={it.secret} />
