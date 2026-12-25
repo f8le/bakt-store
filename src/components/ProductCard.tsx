@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { formatSAR } from '@/lib/format';
 import type { Product } from '@/lib/storefront';
 import AddToCart from './AddToCart';
+import Tilt from './Tilt';
 import WishlistButton from './WishlistButton';
 
 /** بطاقة المنتج. compact: نسخة صفوف الرئيسية (صورة واسم وسعر وزر فقط، بلا قلب وتقييم) */
@@ -11,7 +12,7 @@ export default function ProductCard({ p, compact = false }: { p: Product; compac
     ? Math.round((1 - p.price_halalas / p.compare_at_halalas) * 100) : 0;
   return (
     // الأزرار خارج الرابط (لا يجوز عنصر تفاعلي داخل <a>)
-    <div className="card relative flex h-full flex-col p-1.5 transition duration-300 hover:border-brand/60">
+    <Tilt className="card relative flex h-full flex-col p-1.5 hover:border-brand/60">
       <Link href={`/products/${p.slug}`} className="group flex flex-1 flex-col">
         <div className="relative aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-brand/10 to-brand/30">
           {p.image_url
@@ -38,6 +39,6 @@ export default function ProductCard({ p, compact = false }: { p: Product; compac
       </Link>
       <AddToCart productId={p.id} name={p.name} inStock={p.in_stock} />
       {!compact && <div className="absolute start-3 top-3 z-10"><WishlistButton productId={p.id} /></div>}
-    </div>
+    </Tilt>
   );
 }
