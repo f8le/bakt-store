@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatSAR } from '@/lib/format';
 import { addRecent, searchProducts } from '@/lib/search';
 import BarIcon from './BarIcon';
+import Tilt from './Tilt';
 
 type Item = { id: string; slug: string; name: string; image: string | null; price: number; inStock: boolean; category: string | null; duration: string | null; description: string | null };
 type Index = { products: Item[]; categories: { slug: string; name: string }[] };
@@ -40,6 +41,8 @@ export default function HeaderSearch() {
   const text = q.trim();
   const results = useMemo(() => (index && text ? searchProducts(index.products, text) : []), [index, text]);
   const close = () => { setOpen(false); button.current?.focus(); };
+  // الإغلاق بعد لحظة حتى تُرى حركة الضغط (وتغيّر الصفحة يغلقها أيضًا)
+  const closeSoon = () => { setTimeout(() => setOpen(false), 300); };
   const remember = (v: string) => { const next = addRecent(readRecent(), v); writeRecent(next); setRecent(next); };
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -50,7 +53,8 @@ export default function HeaderSearch() {
   }
   const row = (p: Item) => (
     <li key={p.id}>
-      <Link href={`/products/${p.slug}`} onClick={() => { if (text) remember(text); setOpen(false); }} className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-neutral-100 focus-visible:bg-neutral-100">
+      <Tilt max={7}>
+      <Link href={`/products/${p.slug}`} onClick={() => { if (text) remember(text); closeSoon(); }} className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-neutral-100 focus-visible:bg-neutral-100">
         {p.image ? <img src={p.image} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
           : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-brand/15 font-bold text-accent">{p.name.slice(0, 1)}</span>}
         <span className="min-w-0 flex-1">
@@ -59,6 +63,7 @@ export default function HeaderSearch() {
         </span>
         <span className="shrink-0 text-sm font-semibold text-accent">{formatSAR(p.price)}</span>
       </Link>
+      </Tilt>
     </li>
   );
   const heading = 'text-xs font-semibold text-neutral-500';
@@ -66,7 +71,7 @@ export default function HeaderSearch() {
   const categories = !!index?.categories.length && (
     <section className="space-y-2">
       <h2 className={heading}>الأقسام</h2>
-      <div className="flex flex-wrap gap-2">{index.categories.map((c) => <Link key={c.slug} href={`/products?c=${encodeURIComponent(c.slug)}`} onClick={() => setOpen(false)} className={chip}>{c.name}</Link>)}</div>
+      <div className="flex flex-wrap gap-2">{index.categories.map((c) => <Tilt key={c.slug}><Link href={`/products?c=${encodeURIComponent(c.slug)}`} onClick={closeSoon} className={chip}>{c.name}</Link></Tilt>)}</div>
     </section>
   );
 
