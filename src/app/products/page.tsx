@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { searchProducts } from '@/lib/search';
 import { listCategories, listProducts, type Product } from '@/lib/storefront';
+import Tilt from '@/components/Tilt';
 import Reveal from '@/components/Reveal';
 import ProductCard from '@/components/ProductCard';
 
@@ -29,9 +30,9 @@ export default async function Products({ searchParams }: { searchParams: Promise
       </form>
       {categories.length > 0 && (
         <div className="flex flex-wrap gap-2 text-sm">
-          <Link href="/products" className={`rounded-full border px-3 py-1 ${!cat ? 'border-brand bg-brand font-semibold text-brand-ink' : 'border-neutral-200 bg-surface hover:border-brand/60'}`}>الكل</Link>
+          <Tilt><Link href="/products" className={`block rounded-full border px-3 py-1 ${!cat ? 'border-brand bg-brand font-semibold text-brand-ink' : 'border-neutral-200 bg-surface hover:border-brand/60'}`}>الكل</Link></Tilt>
           {categories.map((x) => (
-            <Link key={x.id} href={`/products?c=${x.slug}`} className={`rounded-full border px-3 py-1 ${cat?.id === x.id ? 'border-brand bg-brand font-semibold text-brand-ink' : 'border-neutral-200 bg-surface hover:border-brand/60'}`}>{x.name}</Link>
+            <Tilt key={x.id}><Link href={`/products?c=${x.slug}`} className={`block rounded-full border px-3 py-1 ${cat?.id === x.id ? 'border-brand bg-brand font-semibold text-brand-ink' : 'border-neutral-200 bg-surface hover:border-brand/60'}`}>{x.name}</Link></Tilt>
           ))}
         </div>
       )}
