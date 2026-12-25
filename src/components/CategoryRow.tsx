@@ -7,7 +7,7 @@ export default function CategoryRow({ items }: { items: Category[] }) {
   return (
     <Rail id="cats" title="التصنيفات" auto gap="gap-3">
       {items.map((c) => (
-        <Link key={c.id} href={`/products?c=${c.slug}`} aria-label={c.name}
+        <Link key={c.id} data-reveal href={`/products?c=${c.slug}`} aria-label={c.name}
           className="group relative block aspect-square w-[calc((100%-1.5rem)/3)] shrink-0 snap-start overflow-hidden rounded-lg bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-40">
           <span className="absolute inset-x-0 bottom-[5px] top-0 overflow-hidden rounded-b-lg bg-[#0d1511]">
             {c.image_url ? <img src={c.image_url} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />

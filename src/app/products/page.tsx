@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { listCategories, listProducts } from '@/lib/storefront';
+import Reveal from '@/components/Reveal';
 import ProductCard from '@/components/ProductCard';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
       )}
       {products.length === 0
         ? <p className="card p-10 text-center text-neutral-500">لا توجد نتائج.</p>
-        : <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
+        : <Reveal key={`${cat?.id}|${q}`} className="grid grid-cols-2 gap-3 md:grid-cols-4">{products.map((p) => <div key={p.id} data-reveal><ProductCard p={p} /></div>)}</Reveal>}
     </div>
   );
 }

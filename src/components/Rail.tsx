@@ -83,7 +83,7 @@ export default function Rail({ id, title, href, auto = false, gap, children }: {
         </div>
       </div>
       {/* الصف داخل هوامش الصفحة بلا padding جانبي: سفاري يتجاهل هامش النهاية في الصف القابل للسحب */}
-      <div ref={track} className={`no-scrollbar flex snap-x snap-mandatory overflow-x-auto pb-1 ${gap}`}>
+      <div ref={track} className={`no-scrollbar flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden pb-1 ${gap}`}>
         {children}
       </div>
     </section>
