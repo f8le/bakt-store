@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { SITE } from '@/lib/site';
 import { listCategories, listProducts, listSlides, type Product } from '@/lib/storefront';
 import CategoryRow from '@/components/CategoryRow';
+import Reveal from '@/components/Reveal';
 import ProductRow from '@/components/ProductRow';
 import HeroSlider from '@/components/HeroSlider';
 import SectionBanner from '@/components/SectionBanner';
@@ -23,7 +24,7 @@ export default async function Home() {
   const shownRows = new Set(rows.map((r) => r.key));
   const bannersAfter = (key: string | null) => sectionBanners.filter((b) => (key === null ? !b.after_category_id || !shownRows.has(b.after_category_id) : b.after_category_id === key));
   return (
-    <div className="space-y-10">
+    <Reveal className="space-y-10">
       {/* البانر: شرائح من لوحة الإدارة، وإن لم توجد يظهر البانر الافتراضي */}
       {hero.length > 0 ? <><h1 className="sr-only">{SITE.nameAr} | {SITE.nameEn}</h1><HeroSlider slides={hero} /></> : (
       <section className="full-bleed relative isolate -mt-8 overflow-hidden bg-[#07110b] px-6 py-14 text-center text-white md:py-24">
@@ -49,18 +50,18 @@ export default async function Home() {
 
       {categories.length > 0 && <CategoryRow items={categories} />}
 
-      {bannersAfter(null).map((b) => <SectionBanner key={b.id} b={b} />)}
+      {bannersAfter(null).map((b) => <div key={b.id} data-reveal><SectionBanner b={b} /></div>)}
 
       {rows.length > 0 ? rows.map((r) => (
         <div key={r.key} className="space-y-10">
         <ProductRow id={r.key} title={r.title} href={r.href} items={r.items.slice(0, 16)} />
-        {bannersAfter(r.key).map((b) => <SectionBanner key={b.id} b={b} />)}
+        {bannersAfter(r.key).map((b) => <div key={b.id} data-reveal><SectionBanner b={b} /></div>)}
         </div>
       )) : (
         products.length === 0
           ? <p className="card p-10 text-center text-neutral-500">لا توجد منتجات حاليًا، عُد قريبًا.</p>
           : <ProductRow id="all" title="المنتجات" href="/products" items={products.slice(0, 16)} />
       )}
-    </div>
+    </Reveal>
   );
 }
