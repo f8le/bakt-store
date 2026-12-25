@@ -5,7 +5,7 @@ import Rail from './Rail';
 /** التصنيفات: مربعات صور فقط بحافة سفلية ملوّنة. الاسم يظهر داخل المربع إن لم تكن للقسم صورة */
 export default function CategoryRow({ items }: { items: Category[] }) {
   return (
-    <Rail id="cats" title="التصنيفات" gap="gap-3.5">
+    <Rail id="cats" title="التصنيفات" auto gap="gap-3.5">
       {items.map((c) => (
         <Link key={c.id} href={`/products?c=${c.slug}`} aria-label={c.name}
           className="group relative block h-32 w-32 shrink-0 snap-start overflow-hidden rounded-lg bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:h-40 sm:w-40">
