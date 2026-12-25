@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
 import HeaderSearch from '@/components/HeaderSearch';
@@ -17,7 +18,7 @@ export default function Header() {
           </span>
         </Link>
         <div className="flex items-center gap-1">
-          <HeaderSearch />
+          <Suspense><HeaderSearch /></Suspense>
           <ThemeToggle />
         </div>
       </div>

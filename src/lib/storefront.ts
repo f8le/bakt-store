@@ -19,9 +19,8 @@ export async function listCategories(): Promise<Category[]> {
   return (data ?? []) as Category[];
 }
 
-export async function listProducts(opts: { q?: string; categoryId?: string; limit?: number } = {}): Promise<Product[]> {
+export async function listProducts(opts: { categoryId?: string; limit?: number } = {}): Promise<Product[]> {
   let q = sb().from('storefront_products').select(COLS).order('name').limit(opts.limit ?? 60);
-  if (opts.q) q = q.ilike('name', `%${opts.q.slice(0, 50).replace(/[\\%_]/g, '\\$&')}%`);
   if (opts.categoryId) q = q.eq('category_id', opts.categoryId);
   const { data } = await q;
   return (data ?? []) as Product[];

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { listCategories, listProducts } from '@/lib/storefront';
+import { searchProducts } from '@/lib/search';
+import { listCategories, listProducts, type Product } from '@/lib/storefront';
 import Reveal from '@/components/Reveal';
 import ProductCard from '@/components/ProductCard';
 
@@ -11,7 +12,13 @@ export default async function Products({ searchParams }: { searchParams: Promise
   const { q, c } = await searchParams;
   const categories = await listCategories();
   const cat = categories.find((x) => x.slug === c);
-  const products = await listProducts({ q: q?.trim() || undefined, categoryId: cat?.id });
+  const query = q?.trim().slice(0, 50) ?? '';
+  const all = await listProducts({ categoryId: cat?.id, limit: query ? 200 : undefined });
+  const names = new Map(categories.map((x) => [x.id, x.name]));
+  const products = query ? searchProducts(all.map((p) => ({ ...p, category: p.category_id ? names.get(p.category_id) : null })), query) : all;
+  // بحث بلا نتيجة: نعرض من منتجات المتجر بدل صفحة فارغة (المتوفر أولًا)
+  const suggested = query && !products.length ? (all.length ? all : await listProducts({ limit: 60 })).sort((a, b) => +b.in_stock - +a.in_stock).slice(0, 4) : [];
+  const grid = (items: Product[]) => <Reveal key={`${cat?.id}|${q}`} className="grid grid-cols-2 gap-3 md:grid-cols-4">{items.map((p) => <div key={p.id} data-reveal><ProductCard p={p} /></div>)}</Reveal>;
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">المنتجات</h1>
@@ -28,9 +35,12 @@ export default async function Products({ searchParams }: { searchParams: Promise
           ))}
         </div>
       )}
-      {products.length === 0
-        ? <p className="card p-10 text-center text-neutral-500">لا توجد نتائج.</p>
-        : <Reveal key={`${cat?.id}|${q}`} className="grid grid-cols-2 gap-3 md:grid-cols-4">{products.map((p) => <div key={p.id} data-reveal><ProductCard p={p} /></div>)}</Reveal>}
+      {products.length > 0 ? grid(products) : !query ? <p className="card p-10 text-center text-neutral-500">لا توجد منتجات هنا حاليًا.</p> : (
+        <>
+          <p className="card p-6 text-center text-neutral-500">ما لقينا نتيجة لـ «<b className="text-neutral-900">{query}</b>». جرّب كلمة ثانية أو اختر قسمًا من فوق.</p>
+          {suggested.length > 0 && <><h2 className="text-lg font-bold">من منتجاتنا</h2>{grid(suggested)}</>}
+        </>
+      )}
     </div>
   );
 }
