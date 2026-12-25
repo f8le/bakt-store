@@ -82,7 +82,8 @@ export default function Rail({ id, title, href, auto = false, gap, children }: {
           <button type="button" onClick={() => go(1)} disabled={edge.end} aria-label={`التالي في ${title}`} className={arrow}><Icon name="caret-left" /></button>
         </div>
       </div>
-      <div ref={track} className={`no-scrollbar -mx-4 flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-4 pb-1 sm:mx-0 sm:scroll-px-0 sm:px-0 ${gap}`}>
+      {/* الصف داخل هوامش الصفحة بلا padding جانبي: سفاري يتجاهل هامش النهاية في الصف القابل للسحب */}
+      <div ref={track} className={`no-scrollbar flex snap-x snap-mandatory overflow-x-auto pb-1 ${gap}`}>
         {children}
       </div>
     </section>
