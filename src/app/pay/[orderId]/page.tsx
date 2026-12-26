@@ -6,6 +6,7 @@ import { SITE } from '@/lib/site';
 import PayForm from '@/components/PayForm';
 import OrderSummary from '@/components/OrderSummary';
 import Link from 'next/link';
+import { applePayEnabled } from '@/lib/payment-methods';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'إتمام الدفع', robots: { index: false } };
@@ -36,7 +37,7 @@ export default async function Pay({ params }: { params: Promise<{ orderId: strin
       </div>
       <div className="card p-4">
         <PayForm orderId={o.id} amount={o.total_halalas} description={`${SITE.nameAr} - ${o.product_name}`.slice(0, 200)}
-          publishableKey={process.env.MOYASAR_PUBLISHABLE_KEY!} callbackUrl={`${SITE.url}/orders/${o.id}`} />
+          publishableKey={process.env.MOYASAR_PUBLISHABLE_KEY!} callbackUrl={`${SITE.url}/orders/${o.id}`} applePay={applePayEnabled(process.env.APPLE_PAY_ENABLED)} />
       </div>
       <p className="text-center text-xs text-neutral-500">تتم معالجة الدفع لدى بوابة الدفع مباشرة، ولا تمر بيانات بطاقتك عبر خوادمنا.</p>
     </div>

@@ -24,6 +24,12 @@ export function pop(el: Element | null | undefined, on = true, delay = 0) {
     : [{ scale: '1' }, { scale: '.82' }, { scale: '1' }], { duration: on ? 520 : 240, delay, easing: 'ease-out' });
 }
 
+/** ضغطة أيقونات الشريطين: تنكمش ثم ترتد */
+export function press(el: Element | null | undefined) {
+  if (!el || !motionOK()) return;
+  el.animate([{ scale: '1' }, { scale: '.7', offset: .25 }, { scale: '1.22', offset: .6 }, { scale: '1' }], { duration: 420, easing: 'ease-out' });
+}
+
 /** Like Burst: حلقة تتسع وثماني شرارات بالتناوب (لون القلب / لون المتجر). طبقة مؤقتة فوق الصفحة لا تمس التخطيط. */
 export function heartBurst(el: Element | null) {
   if (!el || !motionOK()) return;

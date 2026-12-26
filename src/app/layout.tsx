@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import './globals.css';
 import { SITE } from '@/lib/site';
+import PageArea from '@/components/PageArea';
 import TabBar from '@/components/TabBar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -36,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <WishlistProvider loggedIn={!!user}>
         <CartProvider loggedIn={!!user}>
         <Header />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8"><PageArea>{children}</PageArea></main>
         <Footer />
         <WhatsAppButton />
         <BackToTop />
