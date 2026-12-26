@@ -7,8 +7,15 @@ export const GAMES = {
   type: { name: 'أسرع كتابة', about: 'تطلع عبارة للكل، وأول من يكتبها يفوز', xp: xpText(15), icon: 'pencil-simple' },
   xo: { name: 'إكس أو', about: 'تحدّى واحد من الشات', xp: `${xpText(30)} للفائز`, icon: 'x' },
   rps: { name: 'حجر ورقة مقص', about: 'أول من يفوز بجولتين', xp: `${xpText(20)} للفائز`, icon: 'target' },
+  c4: { name: 'أربعة تربح', about: 'نزّل أقراصك، وأول من يصف أربعة يفوز', xp: `${xpText(30)} للفائز`, icon: 'squares-four' },
+  mem: { name: 'لعبة الذاكرة', about: 'افتح كرتين، والمتطابق لك', xp: `${xpText(25)} للفائز`, icon: 'brain' },
+  math: { name: 'سباق الحساب', about: 'نفس المسائل، وأول من يحل 5 يفوز', xp: `${xpText(20)} للفائز`, icon: 'calculator' },
+  box: { name: 'توصيل المربعات', about: 'ارسم خط، واللي يقفل المربع ياخذه', xp: `${xpText(30)} للفائز`, icon: 'squares-four' },
 } as const;
-export type Duel = 'xo' | 'rps';
+export type Duel = Exclude<keyof typeof GAMES, 'quiz' | 'type'>;
+export const DUELS = (Object.keys(GAMES) as (keyof typeof GAMES)[]).filter((g): g is Duel => g !== 'quiz' && g !== 'type');
+export const FACES = ['🎮', '🐉', '⚔️', '👾', '🍥', '🏆', '🚀', '👑'];
+export const MATH_MS = 90_000;
 export const PICKS = [['✊', 'حجر'], ['✋', 'ورقة'], ['✌️', 'مقص']] as const;
 /** مطابقة لـ lounge_bump في 018 */
 export const QUESTS = [
@@ -29,9 +36,12 @@ export const progress = (xp: number) => { const l = level(xp), a = levelAt(l), b
 
 export type Badge = 'team' | 'vip' | 'customer' | null;
 export type Match = { id: string; game: Duel; status: 'open' | 'playing' | 'done' | 'cancelled'; side: 1 | 2; opp: string | null; opp_avatar: string | null; left: number; board: string; mine: boolean;
-  my_score: number; opp_score: number; rounds: number; my_pick: number | null; opp_ready: boolean; last: [number, number] | null; result: 'win' | 'lose' | 'draw' | null; xp: number };
+  my_score: number; opp_score: number; rounds: number; my_pick: number | null; opp_ready: boolean; last: [number, number] | null; result: 'win' | 'lose' | 'draw' | null; xp: number;
+  to: string | null; cards?: (number | null)[]; starts?: number; q?: string | null; wrong?: number };
+export type Person = { id: string; name: string; xp: number; avatar: string | null; badge: Badge; busy: boolean };
 export type Msg = { id: number; del?: true; kind: 'chat' | 'order' | 'challenge' | 'prize'; body: string; at: number; by: string | null; name: string | null; xp: number; avatar: string | null; badge: Badge;
-  re: Record<string, number> | null; my: string[] | null; match: { id: string; game: Duel; status: Match['status']; p2: string | null; winner: string | null } | null };
+  re: Record<string, number> | null; my: string[] | null; match: { id: string; game: Duel; status: Match['status']; p2: string | null; winner: string | null; to: string | null; to_id: string | null } | null;
+  re_to: { id: number; by: string; name: string; body: string | null } | null };
 export type Round = { id: number; kind: 'quiz' | 'type'; q: string; options: string[] | null; over: boolean; left: number; answer: number | null; mine: { choice: number | null; correct: boolean | null; xp: number | null } | null; count: number; top: { name: string; ms: number; xp: number }[] | null };
 export type Board = { ends: number; mine: number; rows: { rank: number; name: string; avatar: string | null; xp: number; total: number; badge: Badge; me: boolean }[]; prize: { rank: number; code: string; percent: number; expires: number } | null };
 export type Quests = Record<(typeof QUESTS)[number]['key'] | 'orders', number>;
@@ -44,7 +54,8 @@ const ERRORS: Record<string, string> = {
   lounge_banned: 'حسابك موقوف من الاستراحة', lounge_busy: 'فيه زحمة، جرّب بعد شوي', lounge_name: 'الاسم من 2 إلى 20 حرف، بدون رموز أو أرقام طويلة', lounge_name_reserved: 'هذا الاسم محجوز لفريق المتجر',
   lounge_name_taken: 'الاسم مأخوذ، جرّب غيره', lounge_length: 'الرسالة من 1 إلى 200 حرف', lounge_link: 'الروابط ممنوعة هنا', lounge_private: 'رسالتك فيها إيميل أو رقم أو كود. احذفه لحماية حسابك',
   lounge_slow: 'شوي شوي، انتظر 3 ثواني', lounge_repeat: 'أرسلت نفس الرسالة قبل شوي', lounge_late: 'انتهى الوقت', lounge_once: 'جاوبت من قبل', lounge_fast: 'سريع زيادة! اكتبها مرة ثانية',
-  lounge_in_match: 'عندك مباراة شغالة', lounge_gone: 'التحدي انتهى', lounge_self: 'هذا تحديك أنت', lounge_turn: 'مو دورك', lounge_bad: 'حركة غير صالحة',
+  lounge_in_match: 'عندك مباراة شغالة', lounge_gone: 'التحدي انتهى', lounge_self: 'هذا تحديك أنت', lounge_turn: 'مو دورك', lounge_bad: 'حركة غير صالحة', lounge_wait: 'لحظة وجاوب', lounge_not_you: 'هذا التحدي لشخص ثاني',
+  lounge_offline: 'طلع من الاستراحة، تحدّ غيره', lounge_playing: 'يلعب الحين، جرّب بعد شوي', lounge_enough: 'ما قبل تحديك 3 مرات، جرّب بعد 10 دقايق',
 };
 export const loungeError = (m?: string) => ERRORS[m ?? ''] ?? 'ما قدرنا نكمل، جرّب مرة ثانية';
 
@@ -63,6 +74,8 @@ export function untilText(sec: number) {
   return `${d ? `${d} يوم ` : ''}${p(Math.floor(s / 3600) % 24)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
 }
 export const onlineLabel = (n: number) => (n > 0 ? `${n} متصل في الاستراحة` : 'الاستراحة');
+/** الخط i من 24: موقعه في شبكة النقاط 4×4 (مطابق لـ lounge_move) */
+export const boxLine = (i: number) => (i < 12 ? { r: Math.floor(i / 3), c: i % 3, h: true } : { r: Math.floor((i - 12) / 4), c: (i - 12) % 4, h: false });
 /** أحد الأسبوع بتوقيت الرياض، مطابق لـ lounge_week */
 export function weekStart(now = Date.now(), back = 0) {
   const d = new Date(now + 3 * 3600_000); d.setUTCDate(d.getUTCDate() - d.getUTCDay() - 7 * back);

@@ -3,18 +3,20 @@ import { useEffect, useRef, useState } from 'react';
 import Avatar from '@/components/Avatar';
 import Icon from '@/components/Icon';
 import type { IconName } from '@/lib/icons';
-import { progress, rankOf, type View, xpText } from '@/lib/lounge';
+import { GAMES, progress, rankOf, type Duel, type View, xpText } from '@/lib/lounge';
 import { BadgeTag, Name } from './bits';
 import Chat from './Chat';
 import Games, { type GameView } from './Games';
+import People, { type Rival } from './People';
 import { Leaderboard, Quests } from './Tabs';
 import { useLounge, type Lounge } from './useLounge';
 
 type Tab = 'chat' | 'games' | 'quests' | 'board';
 const TABS: { key: Tab; label: string; icon: IconName }[] = [{ key: 'chat', label: 'الشات', icon: 'chats-circle' }, { key: 'games', label: 'الألعاب', icon: 'game-controller' }, { key: 'quests', label: 'التحديات', icon: 'target' }, { key: 'board', label: 'الصدارة', icon: 'trophy' }];
 
-export default function LoungePanel({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<Tab>('chat');
+export default function LoungePanel({ onClose, start = 'chat' }: { onClose: () => void; start?: Tab }) {
+  const [tab, setTab] = useState<Tab>(start);
+  const [people, setPeople] = useState<Rival | 'list' | null>(null);          // قائمة المتصلين، أو اختيار لعبة لشخص محدد
   const [game, setGame] = useState<GameView>(null);
   const view: View = tab === 'games' ? game ?? 'games' : tab;
   const l = useLounge(view);
@@ -22,7 +24,10 @@ export default function LoungePanel({ onClose }: { onClose: () => void }) {
   const status = l.match?.status, mid = l.match?.id;
 
   // بدأت المباراة (قَبِل أحد التحدي، أو قبلته من الشات): ننتقل لها
-  useEffect(() => { if (status === 'playing') { setTab('games'); setGame('match'); } }, [status, mid]);
+  useEffect(() => { if (status === 'playing') { setPeople(null); setTab('games'); setGame('match'); } }, [status, mid]);
+  useEffect(() => { document.documentElement.dataset.lounge = tab; return () => { delete document.documentElement.dataset.lounge; }; }, [tab]);
+  const calls = status === 'playing' ? [] : l.msgs.filter((m) => m.match?.status === 'open' && m.match.to_id === l.me?.id);
+  const duel = async (g: Duel, to: string) => { l.clearMatch(); const bad = await l.act('duel', { p_game: g, p_to: to }); if (!bad) { setPeople(null); setTab('games'); setGame('match'); } return bad; };
   // جوال: النافذة تملأ الجزء المرئي فقط، فيبقى حقل الكتابة فوق لوحة المفاتيح، والصفحة خلفها لا تتحرك
   useEffect(() => {
     const el = box.current!, vv = window.visualViewport, small = matchMedia('(max-width: 639px)');
@@ -38,24 +43,26 @@ export default function LoungePanel({ onClose }: { onClose: () => void }) {
     const n = TABS[(TABS.findIndex((t) => t.key === tab) + d + 4) % 4].key; setTab(n); document.getElementById(`lt-${n}`)?.focus();
   };
   return (
-    <div ref={box} role="dialog" aria-modal="true" aria-label="الاستراحة" tabIndex={-1} onClick={click} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
+    <div ref={box} role="dialog" aria-modal="true" aria-label="الاستراحة" tabIndex={-1} onClick={click} onKeyDown={(e) => { if (e.key === 'Escape') { if (people) setPeople(null); else onClose(); } }}
       className="lounge-panel fixed inset-x-0 top-0 z-50 flex h-dvh flex-col overflow-hidden bg-page outline-none sm:inset-x-auto sm:bottom-6 sm:end-6 sm:top-auto sm:h-[min(680px,calc(100dvh-3rem))] sm:w-[410px] sm:rounded-3xl sm:border sm:border-neutral-200 sm:shadow-2xl sm:shadow-black/60">
       <header className="space-y-3 border-b border-neutral-200 px-4 pb-3 pt-[max(.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3"><h2 className="text-lg font-bold">الاستراحة</h2>{l.online > 0 && <span className="flex items-center gap-1.5 text-sm text-neutral-600"><span className="lounge-dot h-2 w-2 rounded-full" />{l.online} متصل</span>}</div>
+          <div className="flex items-center gap-3"><h2 className="text-lg font-bold">الاستراحة</h2>{l.online > 0 && !l.blocked && <button type="button" onClick={() => setPeople('list')} className="-my-2 flex h-11 items-center gap-1.5 rounded-full px-2 text-sm text-neutral-600 hover:text-neutral-900"><span className="lounge-dot h-2 w-2 rounded-full" />{l.online} متصل<Icon name="caret-left" className="h-3.5 w-3.5" /></button>}</div>
           <button type="button" onClick={onClose} aria-label="إغلاق" className="-me-2 grid h-11 w-11 place-items-center rounded-full text-neutral-600 hover:text-neutral-900"><Icon name="x" className="h-5 w-5" /></button>
         </div>
         {l.me && <Profile l={l} />}
       </header>
       {l.down && <p role="status" className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">انقطع الاتصال، نحاول نرجّعه</p>}
+      {!l.blocked && !people && calls.map((m) => <Incoming key={m.id} name={m.name!} avatar={m.avatar} game={m.match!.game} yes={() => l.act('accept', { p_match: m.match!.id })} no={() => l.act('leave', { p_match: m.match!.id })} />)}
       {l.blocked ? <p className="grid flex-1 place-items-center p-8 text-center leading-7 text-neutral-600">{l.blocked}. إذا تشوف فيه غلط تواصل معنا.</p>
         : <div role="tabpanel" aria-labelledby={`lt-${tab}`} className="flex min-h-0 flex-1 flex-col">
           {!l.me ? <p className="grid flex-1 place-items-center text-sm text-neutral-500">نجهّز لك مكان…</p>
-            : tab === 'chat' ? <Chat l={l} /> : tab === 'games' ? <Games l={l} game={game} setGame={setGame} /> : tab === 'quests' ? <Quests l={l} /> : <Leaderboard l={l} />}
+            : people ? <People l={l} who={people} pick={setPeople} duel={duel} />
+            : tab === 'chat' ? <Chat l={l} rival={setPeople} /> : tab === 'games' ? <Games l={l} game={game} setGame={setGame} choose={() => setPeople('list')} /> : tab === 'quests' ? <Quests l={l} /> : <Leaderboard l={l} />}
         </div>}
       <div role="tablist" aria-label="أقسام الاستراحة" onKeyDown={tabKey} className="grid grid-cols-4 border-t border-neutral-200 bg-surface pb-[env(safe-area-inset-bottom)]">
         {TABS.map((t) => (
-          <button key={t.key} id={`lt-${t.key}`} type="button" role="tab" aria-selected={tab === t.key} tabIndex={tab === t.key ? 0 : -1} onClick={() => { if (t.key === 'games' && tab === 'games' && status !== 'playing') setGame(null); setTab(t.key); }}
+          <button key={t.key} id={`lt-${t.key}`} type="button" role="tab" aria-selected={tab === t.key} tabIndex={tab === t.key ? 0 : -1} onClick={() => { setPeople(null); if (t.key === 'games' && tab === 'games' && status !== 'playing') setGame(null); setTab(t.key); }}
             className={`flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium transition ${tab === t.key ? 'text-accent' : 'text-neutral-500 hover:text-neutral-900'}`}><Icon name={t.icon} className="h-6 w-6" />{t.label}</button>
         ))}
       </div>
@@ -84,6 +91,19 @@ function Profile({ l }: { l: Lounge }) {
       </div>
       <div className="relative shrink-0 text-end text-xs leading-5"><div className={`font-bold ${r.key === 'legend' ? 'lounge-legend' : ''}`}>{r.name} · {p.level}</div><div className="tabular-nums text-neutral-500">{xpText(me.xp)}</div>
         {l.gain && <span key={l.gain.k} role="status" className="lounge-xp absolute -top-1 end-0 whitespace-nowrap rounded-full bg-brand px-2.5 py-1 font-bold text-brand-ink opacity-0">{xpText(l.gain.n, true)}</span>}</div>
+    </div>
+  );
+}
+
+/** تحدٍّ موجّه لي: يظهر فوق أي تبويب */
+function Incoming({ name, avatar, game, yes, no }: { name: string; avatar: string | null; game: Duel; yes: () => Promise<string | null>; no: () => Promise<string | null> }) {
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
+  const run = async (f: () => Promise<string | null>) => { setBusy(true); setErr(await f()); setBusy(false); };
+  return (
+    <div role="alert" className="lounge-toast border-b border-brand bg-brand/15 px-4 py-3 text-sm">
+      <div className="flex items-center gap-3"><Avatar id={avatar} name={name} size={36} /><span className="min-w-0 flex-1 leading-6"><bdi className="font-bold">{name}</bdi> يتحداك في {GAMES[game].name}</span>
+        <button type="button" disabled={busy} onClick={() => run(yes)} className="h-10 rounded-full bg-brand px-5 font-bold text-brand-ink hover:bg-brand-dark">أقبل</button><button type="button" disabled={busy} onClick={() => run(no)} className="h-10 px-1 text-neutral-600 hover:text-neutral-900">رفض</button></div>
+      {err && <p className="pt-2 text-red-700">{err}</p>}
     </div>
   );
 }

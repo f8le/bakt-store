@@ -4,6 +4,7 @@ import { audit } from './audit';
 import { HttpError } from './http-error';
 import { paymentProvider } from './payments';
 import { notifyCustomer } from './customer-notify';
+import { flushPush } from './push';
 import type { z } from 'zod';
 import type { ProductInput, ProductPatch, CategoryInput, CategoryPatch, CouponInput, SlideInput, SlidePatch, SettingsInput, CustomerPatch, StaffAdd, StaffPatch, LoungeAction } from './schemas';
 
@@ -61,7 +62,7 @@ export async function addInventory(me: Me, productId: string, rawItems: string[]
     const { data: done } = await admin().rpc('fulfill_waiting_orders', { p_product: productId });
     const ids = (done ?? []) as string[];
     delivered = ids.length;
-    await Promise.all(ids.map((id) => notifyCustomer(id, 'delivered')));
+    await Promise.all([flushPush(), ...ids.map((id) => notifyCustomer(id, 'delivered'))]);
   }
   await logged;
   return { added, skipped: rawItems.length - added, delivered };
@@ -302,7 +303,7 @@ export async function retryFulfillment(me: Me, id: string) {
   if (error) throw error;
   const after = await orderForAction(id);
   await audit(me.id, 'fulfillment.retry', 'order', id, { result: after.fulfillment_status });
-  if (after.fulfillment_status === 'fulfilled') await notifyCustomer(id, 'delivered');
+  await Promise.all([flushPush(), after.fulfillment_status === 'fulfilled' && notifyCustomer(id, 'delivered')]);
   return after.fulfillment_status;
 }
 
@@ -327,7 +328,7 @@ export async function refundOrder(me: Me, id: string) {
   if (!refunded) throw new HttpError(502, 'لم تؤكد بوابة الدفع الاسترداد الكامل. راجع لوحة Moyasar');
   const { data, error } = await admin().rpc('mark_order_refunded', { p_order: id, p_actor: me.id, p_payment_id: o.payment_reference, p_amount: o.total_halalas });
   if (error) throw new HttpError(500, 'تم الاسترداد لدى بوابة الدفع لكن تعذّر تحديث الطلب. اضغط «استرداد» مرة أخرى لإكمال التحديث');
-  if (data === 'ok') await notifyCustomer(id, 'refunded');
+  if (data === 'ok') await Promise.all([flushPush(), notifyCustomer(id, 'refunded')]);
 }
 
 // ================= الاستراحة =================
@@ -345,5 +346,6 @@ export async function loungeAction(me: Me, input: z.infer<typeof LoungeAction>) 
   if (error?.message === 'week_open') throw new HttpError(409, 'الأسبوع ما انتهى بعد');
   if (error) throw error;
   await audit(me.id, 'lounge.award', 'lounge', input.week, { winners: data });
+  await flushPush();
   return { winners: data as number };
 }
