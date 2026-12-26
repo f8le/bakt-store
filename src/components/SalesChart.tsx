@@ -33,8 +33,8 @@ export default function SalesChart({ data }: { data: Day[] }) {
             <button key={d.day} type="button" aria-label={`${fmtDay(d.day, true)}: ${formatSAR(d.revenue)}، ${d.orders} طلب`}
               onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => setHover(i)}
               className="group relative flex h-[86%] flex-1 items-end justify-center focus:outline-none">
-              <span className={`w-full max-w-7 rounded-t-[4px] transition-opacity ${hover !== null && hover !== i ? 'opacity-40' : ''}`}
-                style={{ height: d.revenue ? `max(${(d.revenue / top) * 100}%, 3px)` : '0', background: 'var(--color-chart)' }} />
+              <span className={`bar-grow w-full max-w-7 rounded-t-[4px] transition-opacity ${hover !== null && hover !== i ? 'opacity-40' : ''}`}
+                style={{ height: d.revenue ? `max(${(d.revenue / top) * 100}%, 3px)` : '0', background: 'var(--color-chart)', animationDelay: `${Math.round((i / n) * 300)}ms` }} />
               {i % labelEvery === 0 && <span className="absolute -bottom-6 whitespace-nowrap text-[10px] tabular-nums text-neutral-400">{fmtDay(d.day)}</span>}
             </button>
           ))}

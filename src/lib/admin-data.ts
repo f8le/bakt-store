@@ -1,7 +1,7 @@
 import 'server-only';
 import { notFound } from 'next/navigation';
 import { admin } from './supabase/admin';
-import { requireAdmin, requirePageUser } from './auth';
+import { currentAdmin, requireAdmin, requirePageUser } from './auth';
 import { audit } from './audit';
 import { mask } from './mask';
 
@@ -9,10 +9,10 @@ export const PAGE_SIZE = 50;
 
 /** لصفحات الإدارة: غير المسجّل → دخول، والعميل العادي → 404 (لا نكشف وجود اللوحة) */
 export async function requireAdminPage(path: string) {
-  const { user } = await requirePageUser(path);
-  const { data } = await admin().from('profiles').select('role').eq('id', user.id).maybeSingle();
-  if (data?.role !== 'admin') notFound();
-  return user;
+  const user = await currentAdmin();
+  if (user) return user;
+  await requirePageUser(path);
+  notFound();
 }
 
 /** تسجيل دخول الأدمن للوحة (مرة كل ساعة كحد أقصى لتجنب الضجيج) */

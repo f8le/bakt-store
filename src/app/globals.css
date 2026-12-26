@@ -206,6 +206,22 @@ label:hover > .ink .ink-knob, button:hover > .ink .ink-knob { box-shadow: 0 1px 
   .slide-dot[aria-current="true"] > i { animation: none; transform: none; }
 }
 
+/* لوحة الإدارة: القائمة تنفتح وعناصرها تتتابع، وأقسام الصفحة تدخل بالتتابع، وأعمدة المبيعات تنمو */
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes bar-grow { from { transform: scaleY(0); } }
+.admin-menu { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s cubic-bezier(.16,1,.3,1), visibility 0s .3s; }
+.admin-menu > div { min-height: 0; overflow: hidden; }
+.admin-menu[data-open] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+@media (prefers-reduced-motion: no-preference) {
+  .admin-menu[data-open] li { animation: rise-in .32s cubic-bezier(.16,1,.3,1) calc(var(--i) * 22ms) backwards; }
+  .admin-enter > * > * { animation: rise-in .42s cubic-bezier(.16,1,.3,1) backwards; }
+  .admin-enter > * > :nth-child(2) { animation-delay: 60ms; }
+  .admin-enter > * > :nth-child(3) { animation-delay: 120ms; }
+  .admin-enter > * > :nth-child(n+4) { animation-delay: 180ms; }
+  .bar-grow { transform-origin: bottom; animation: bar-grow .6s cubic-bezier(.16,1,.3,1) backwards; }
+}
+@media (prefers-reduced-motion: reduce) { .admin-menu { transition: none; } }
+
 /* صفوف المنتجات الأفقية: تمرير بلا شريط ظاهر */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
