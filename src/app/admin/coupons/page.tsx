@@ -5,7 +5,7 @@ import { DeleteButton } from '@/components/AdminButtons';
 
 export const dynamic = 'force-dynamic';
 export default async function Coupons() {
-  await requireAdminPage('/admin/coupons');
+  await requireAdminPage('/admin/coupons', 'coupons');
   const [rows, products] = await Promise.all([listCouponsAdmin(), listProductsAdmin()]);
   const now = Date.now();
   return (

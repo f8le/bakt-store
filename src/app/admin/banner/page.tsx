@@ -3,7 +3,7 @@ import BannerEditor from '@/components/BannerEditor';
 
 export const dynamic = 'force-dynamic';
 export default async function Banner() {
-  await requireAdminPage('/admin/banner');
+  await requireAdminPage('/admin/banner', 'banner');
   const [slides, cats] = await Promise.all([listSlidesAdmin(), listCategoriesAdmin()]);
   return (
     <div className="space-y-4">

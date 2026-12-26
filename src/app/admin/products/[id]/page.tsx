@@ -8,7 +8,7 @@ import ProductForm from '@/components/ProductForm';
 export const dynamic = 'force-dynamic';
 export default async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await requireAdminPage(`/admin/products/${id}`);
+  await requireAdminPage(`/admin/products/${id}`, 'products');
   if (!UUID_RE.test(id)) notFound();
   const [p, cats] = await Promise.all([getProductAdmin(id), listCategoriesAdmin()]);
   if (!p) notFound();

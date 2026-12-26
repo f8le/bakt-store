@@ -9,7 +9,7 @@ import OrderActions from '@/components/OrderActions';
 export const dynamic = 'force-dynamic';
 export default async function AdminOrder({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await requireAdminPage(`/admin/orders/${id}`);
+  const me = await requireAdminPage(`/admin/orders/${id}`, 'orders');
   if (!UUID_RE.test(id)) notFound();
   const d = await getOrderAdmin(id);
   if (!d) notFound();
@@ -26,7 +26,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
       </section>
       {/* عناصر الطلب: تُقرأ بعد requireAdminPage أعلاه */}
       <section className="card p-4"><h2 className="mb-2 text-sm font-bold">العناصر</h2><OrderSummary sb={admin()} order={o} /></section>
-      <OrderActions id={o.id} pay={o.payment_status} ful={o.fulfillment_status} total={formatSAR(o.total_halalas)} />
+      <OrderActions id={o.id} pay={o.payment_status} ful={o.fulfillment_status} total={formatSAR(o.total_halalas)} canRefund={me.owner} />
       {o.refunded_at && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">استُرد المبلغ في {new Date(o.refunded_at).toLocaleString('ar-SA-u-nu-latn')}.</p>}
       <section className="card p-4 text-sm"><h2 className="mb-2 font-bold">المدفوعات ({d.payments.length})</h2>
         {d.payments.map((p) => <div key={p.provider_payment_id} className="flex justify-between border-t py-2" dir="ltr"><span>{p.provider}: {p.provider_payment_id}</span><span>{formatSAR(p.amount_halalas)} • {p.status}</span></div>)}

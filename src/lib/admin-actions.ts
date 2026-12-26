@@ -5,7 +5,7 @@ import { HttpError } from './http-error';
 import { paymentProvider } from './payments';
 import { notifyCustomer } from './customer-notify';
 import type { z } from 'zod';
-import type { ProductInput, ProductPatch, CategoryInput, CategoryPatch, CouponInput, SlideInput, SlidePatch, SettingsInput, CustomerPatch } from './schemas';
+import type { ProductInput, ProductPatch, CategoryInput, CategoryPatch, CouponInput, SlideInput, SlidePatch, SettingsInput, CustomerPatch, StaffAdd, StaffPatch } from './schemas';
 
 type Me = { id: string };
 const conflict = (e: { code?: string } | null, msg: string) => { if (e?.code === '23505') throw new HttpError(409, msg); };
@@ -250,6 +250,40 @@ export async function updateCustomer(me: Me, id: string, patch: z.infer<typeof C
     if (error) throw error;
     await audit(me.id, patch.is_banned ? 'user.ban' : 'user.unban', 'user', id, {});   // السبب لا يُسجَّل (قد يحوي بيانات شخصية)
   }
+}
+
+// ================= الموظفون (للمالك فقط) =================
+export async function isStaffMember(id: string) {
+  const { data, error } = await admin().from('staff').select('user_id').eq('user_id', id).maybeSingle();
+  if (error) throw error;
+  return !!data;
+}
+
+const STAFF_ERRORS: Record<string, string> = {
+  user_not_found: 'ما فيه حساب بهذا البريد. خلّ الموظف يسجّل في المتجر أولًا', is_admin: 'هذا الحساب مالك وله كل الصلاحيات',
+  is_banned: 'هذا الحساب محظور. ارفع الحظر أولًا', already_staff: 'هذا الحساب موظف عندك من قبل',
+};
+export async function addStaff(me: Me, input: z.infer<typeof StaffAdd>) {
+  const { data, error } = await admin().rpc('staff_add', { p_email: input.email, p_permissions: input.permissions, p_actor: me.id });
+  if (error) {
+    const known = Object.keys(STAFF_ERRORS).find((k) => error.message?.includes(k));
+    if (known) throw new HttpError(known === 'user_not_found' ? 404 : 409, STAFF_ERRORS[known]);
+    throw error;
+  }
+  await audit(me.id, 'staff.add', 'user', data as string, { permissions: input.permissions });
+  return data as string;
+}
+
+export async function updateStaff(me: Me, id: string, patch: z.infer<typeof StaffPatch>) {
+  if (patch.coupon_id) {
+    const { data } = await admin().from('coupons').select('id').eq('id', patch.coupon_id).maybeSingle();
+    if (!data) throw new HttpError(404, 'الكوبون غير موجود');
+  }
+  const { data, error } = await admin().from('staff').update(patch).eq('user_id', id).select('user_id');
+  conflict(error, patch.ref_code ? 'هذا الرابط مستخدم لموظف آخر' : 'هذا الكوبون مربوط بموظف آخر');
+  if (error) throw error;
+  if (!data?.length) throw new HttpError(404, 'الموظف غير موجود');
+  await audit(me.id, 'staff.update', 'user', id, patch);
 }
 
 // ================= الطلبات: إعادة التسليم والاسترداد =================

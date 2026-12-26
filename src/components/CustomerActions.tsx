@@ -4,7 +4,7 @@ import { HoldButton } from './motion-controls';
 import { useState } from 'react';
 
 /** حظر/رفع الحظر وتغيير الصلاحية لعميل (الأدمن فقط؛ السيرفر يتحقق) */
-export default function CustomerActions({ id, role, banned, self }: { id: string; role: 'customer' | 'admin'; banned: boolean; self: boolean }) {
+export default function CustomerActions({ id, role, banned, self, owner }: { id: string; role: 'customer' | 'admin'; banned: boolean; self: boolean; owner: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [reason, setReason] = useState('');
@@ -23,14 +23,14 @@ export default function CustomerActions({ id, role, banned, self }: { id: string
   return (
     <section className="card space-y-4 p-4">
       <h2 className="font-bold">الإجراءات</h2>
-      <div className="space-y-2">
+      {owner && <div className="space-y-2">
         <h3 className="text-sm font-semibold">الصلاحية</h3>
         {role === 'admin'
           ? <HoldButton disabled={busy} hint="لن يستطيع دخول لوحة الإدارة" onConfirm={() => patch({ role: 'customer' })}>إزالة صلاحية المشرف</HoldButton>
           : <HoldButton tone="brand" disabled={busy || banned} hint="سيصل لكل لوحة الإدارة" onConfirm={() => patch({ role: 'admin' })}>ترقية إلى مشرف</HoldButton>}
-        <p className="text-xs text-neutral-500">المشرف يرى كل البيانات ويعدّلها. لا تمنحها إلا لمن تثق به. آخر مشرف لا يمكن إزالته.</p>
-      </div>
-      <div className="space-y-2 border-t border-neutral-200 pt-4">
+        <p className="text-xs text-neutral-500">المشرف يرى كل البيانات ويعدّلها. لا تمنحها إلا لمن تثق به. آخر مشرف لا يمكن إزالته. لو تبي تعطيه أقسام محددة، أضفه من صفحة الموظفين.</p>
+      </div>}
+      <div className={owner ? 'space-y-2 border-t border-neutral-200 pt-4' : 'space-y-2'}>
         <h3 className="text-sm font-semibold">الحظر</h3>
         {banned
           ? <HoldButton tone="brand" disabled={busy} onConfirm={() => patch({ is_banned: false })}>رفع الحظر</HoldButton>

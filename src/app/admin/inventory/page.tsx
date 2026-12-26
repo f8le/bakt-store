@@ -12,7 +12,7 @@ const ago = (d: string | null) => {
 };
 
 export default async function InventoryIndex({ searchParams }: { searchParams: Promise<{ q?: string; f?: string }> }) {
-  await requireAdminPage('/admin/inventory');
+  await requireAdminPage('/admin/inventory', 'inventory');
   const [inv, waiting, sp] = await Promise.all([getInventoryV2(), getWaitingByProduct(), searchParams]);
   const items = inv.map(({ product_id, last_added_at, ...r }) => ({ ...r, id: product_id, last_added: ago(last_added_at), waiting: waiting.get(product_id)?.orders ?? 0 }))
     // ما عليه طلبات تنتظر أولًا، ثم الأحوج: نفد، منخفض، ثم البقية

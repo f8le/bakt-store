@@ -10,7 +10,7 @@ import InventoryItems from '@/components/inventory/InventoryItems';
 export const dynamic = 'force-dynamic';
 export default async function ProductInventory({ params }: { params: Promise<{ productId: string }> }) {
   const { productId } = await params;
-  await requireAdminPage(`/admin/inventory/${productId}`);
+  await requireAdminPage(`/admin/inventory/${productId}`, 'inventory');
   if (!UUID_RE.test(productId)) notFound();
   const [{ product: p, available, sold, soldTotal, sold30 }, waitingMap] = await Promise.all([getInventoryForProduct(productId), getWaitingByProduct()]);
   if (!p) notFound();

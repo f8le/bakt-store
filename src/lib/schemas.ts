@@ -1,3 +1,4 @@
+import { PERMS } from './staff';
 import { z } from 'zod';
 import { GUIDE_MAX_STEPS, socialUrl, type SocialKey } from './store-content';
 
@@ -118,6 +119,16 @@ export const CustomerPatch = z.object({
   ban_reason: z.string().trim().max(300).nullable().optional(),
   role: z.enum(['customer', 'admin']).optional(),
 }).strict().refine((v) => v.is_banned !== undefined || v.role !== undefined, 'empty');
+
+// الموظفون
+const permissions = z.array(z.enum(PERMS)).max(PERMS.length).transform((a) => [...new Set(a)]);
+export const StaffAdd = z.object({ email: z.string().trim().toLowerCase().max(255).email(), permissions }).strict();
+export const StaffPatch = z.object({
+  permissions: permissions.optional(),
+  is_active: z.boolean().optional(),
+  ref_code: z.string().trim().toLowerCase().regex(/^[a-z0-9_-]{3,20}$/).optional(),
+  coupon_id: z.string().uuid().nullable().optional(),
+}).strict().refine((v) => Object.keys(v).length > 0, 'empty');
 
 export const CategoryInput = z.object({
   name: z.string().trim().min(1).max(60), slug,

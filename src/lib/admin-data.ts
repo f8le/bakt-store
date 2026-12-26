@@ -1,16 +1,25 @@
 import 'server-only';
 import { notFound } from 'next/navigation';
 import { admin } from './supabase/admin';
-import { currentAdmin, requireAdmin, requirePageUser } from './auth';
+import { can, currentAccess, requireAdmin, requirePageUser, requirePerm } from './auth';
+import type { Perm, StaffRow } from './staff';
 import { audit } from './audit';
 import { mask } from './mask';
 
 export const PAGE_SIZE = 50;
 
-/** لصفحات الإدارة: غير المسجّل → دخول، والعميل العادي → 404 (لا نكشف وجود اللوحة) */
-export async function requireAdminPage(path: string) {
-  const user = await currentAdmin();
-  if (user) return user;
+/** لصفحات الإدارة: للمالك فقط ما لم تُذكر صلاحية تكفي. غير المسجّل → دخول، ومن لا يملكها → 404 (لا نكشف وجود اللوحة) */
+export async function requireAdminPage(path: string, ...any: Perm[]) {
+  const me = await currentAccess();
+  if (me && can(me, ...any)) return me;
+  await requirePageUser(path);
+  notFound();
+}
+
+/** رئيسية اللوحة: المالك وأي موظف فعّال، ولو بلا صلاحيات بعد */
+export async function requirePanelPage(path: string) {
+  const me = await currentAccess();
+  if (me) return me;
   await requirePageUser(path);
   notFound();
 }
@@ -34,13 +43,13 @@ export async function getStats() {
 }
 
 export async function getInventorySummary() {
-  await requireAdmin();
+  await requirePerm('products', 'inventory', 'coupons');
   const { data } = await admin().rpc('admin_inventory_summary');
   return (data ?? []) as { product_id: string; name: string; is_active: boolean; available: number; sold: number }[];
 }
 
 export async function listProductsAdmin() {
-  await requireAdmin();
+  await requirePerm('products', 'coupons');
   const [{ data: products }, stock] = await Promise.all([
     admin().from('products').select('id,slug,name,image_url,category_id,duration,price_halalas,compare_at_halalas,is_active,allow_backorder,product_type,created_at').is('deleted_at', null).order('created_at', { ascending: false }),
     getInventorySummary(),
@@ -50,19 +59,19 @@ export async function listProductsAdmin() {
 }
 
 export async function getProductAdmin(id: string) {
-  await requireAdmin();
+  await requirePerm('products');
   const { data } = await admin().from('products').select('*').eq('id', id).is('deleted_at', null).maybeSingle();
   return data;
 }
 
 export async function listCategoriesAdmin() {
-  await requireAdmin();
+  await requirePerm('products', 'banner');
   const { data } = await admin().from('categories').select('id,slug,name').is('deleted_at', null).order('sort_order').order('created_at');
   return data ?? [];
 }
 
 export async function getInventoryForProduct(productId: string) {
-  await requireAdmin();
+  await requirePerm('inventory');
   const db = admin();
   const [{ data: product }, { data: available }, { data: sold }, { count: soldTotal }, { count: sold30 }] = await Promise.all([
     db.from('products').select('id,name,slug,image_url,is_active,sales_paused,low_stock_threshold,allow_backorder,backorder_eta').eq('id', productId).is('deleted_at', null).maybeSingle(),
@@ -82,7 +91,7 @@ export async function getInventoryForProduct(productId: string) {
 export type InventoryRow = { product_id: string; name: string; image_url: string | null; is_active: boolean; sales_paused: boolean; low_stock_threshold: number;
   available: number; sold: number; sold_30d: number; last_added_at: string | null };
 export async function getInventoryV2() {
-  await requireAdmin();
+  await requirePerm('inventory');
   const [{ data }, { data: bo }] = await Promise.all([
     admin().rpc('admin_inventory_v2'),
     admin().from('products').select('id').eq('allow_backorder', true).is('deleted_at', null),
@@ -92,7 +101,7 @@ export async function getInventoryV2() {
 }
 
 export async function listOrdersAdmin(f: { q?: string; pay?: string; ful?: string; page: number }) {
-  await requireAdmin();
+  await requirePerm('orders');
   const { data } = await admin().rpc('admin_orders', {
     p_search: f.q || null, p_pay: f.pay || null, p_fulfil: f.ful || null, p_limit: PAGE_SIZE, p_offset: (f.page - 1) * PAGE_SIZE,
   });
@@ -100,7 +109,7 @@ export async function listOrdersAdmin(f: { q?: string; pay?: string; ful?: strin
 }
 
 export async function getOrderAdmin(id: string) {
-  await requireAdmin();
+  await requirePerm('orders');
   const db = admin();
   const { data: order } = await db.from('orders').select('*').eq('id', id).maybeSingle();
   if (!order) return null;
@@ -114,9 +123,9 @@ export async function getOrderAdmin(id: string) {
 }
 
 export async function listCustomersAdmin(q: string, page: number) {
-  await requireAdmin();
-  const { data } = await admin().rpc('admin_customers_v2', { p_search: q || null, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE });
-  return (data ?? []) as { id: string; email: string; full_name: string | null; role: string; is_banned: boolean; created_at: string; orders_count: number; total_spent: number; total_count: number }[];
+  await requirePerm('customers');
+  const { data } = await admin().rpc('admin_customers_v3', { p_search: q || null, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE });
+  return (data ?? []) as { id: string; email: string; full_name: string | null; role: string; is_banned: boolean; created_at: string; orders_count: number; total_spent: number; total_count: number; avatar: string | null; is_staff: boolean }[];
 }
 
 export async function listAudit() {
@@ -126,7 +135,7 @@ export async function listAudit() {
 }
 
 export async function listReviewsAdmin() {
-  await requireAdmin();
+  await requirePerm('reviews');
   const { data } = await admin().from('product_reviews')
     .select('id,rating,comment,created_at,updated_at,products(name,slug),profiles(full_name)')
     .order('created_at', { ascending: false }).limit(200);
@@ -137,7 +146,7 @@ export async function listReviewsAdmin() {
 }
 
 export async function listCouponsAdmin() {
-  await requireAdmin();
+  await requirePerm('coupons');
   const { data } = await admin().rpc('admin_coupons');
   return (data ?? []) as {
     id: string; code: string; amount_halalas: number; expires_at: string | null; max_uses: number | null; once_per_customer: boolean;
@@ -149,7 +158,7 @@ export type Slide = { id: string; title: string; subtitle: string | null; badge:
   button_text: string | null; button_link: string | null; sort_order: number; is_active: boolean;
   placement: 'hero' | 'section'; after_category_id: string | null; text_align: 'start' | 'center'; show_text: boolean };
 export async function listSlidesAdmin() {
-  await requireAdmin();
+  await requirePerm('banner');
   const { data } = await admin().from('banner_slides').select('id,title,subtitle,badge,image_url,button_text,button_link,sort_order,is_active,placement,after_category_id,text_align,show_text').order('sort_order').order('created_at');
   return (data ?? []) as Slide[];
 }
@@ -157,13 +166,15 @@ export async function listSlidesAdmin() {
 export type CustomerDetail = { id: string; email: string; full_name: string | null; phone: string | null; role: 'customer' | 'admin'; is_banned: boolean;
   banned_at: string | null; ban_reason: string | null; created_at: string; last_sign_in_at: string | null; orders_paid: number; total_spent: number; reviews: number };
 export async function getCustomerAdmin(id: string) {
-  await requireAdmin();
+  await requirePerm('customers');
   const db = admin();
-  const [{ data: c }, { data: orders }] = await Promise.all([
+  const [{ data: c }, { data: orders }, { data: pic }, { data: st }] = await Promise.all([
     db.rpc('admin_customer', { p_id: id }).maybeSingle(),
     db.from('orders').select('id,product_name,quantity,total_halalas,discount_halalas,payment_status,fulfillment_status,created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(100),
+    db.from('profiles').select('avatar').eq('id', id).maybeSingle(),
+    db.from('staff').select('user_id').eq('user_id', id).eq('is_active', true).maybeSingle(),
   ]);
-  return c ? { customer: c as CustomerDetail, orders: orders ?? [] } : null;
+  return c ? { customer: c as CustomerDetail, orders: orders ?? [], avatar: (pic?.avatar ?? null) as string | null, isStaff: !!st } : null;
 }
 
 export async function getSalesDaily(days: number) {
@@ -188,14 +199,59 @@ export async function getSettingsAdmin() {
 
 export type AdminCategory = { id: string; slug: string; name: string; image_url: string | null; sort_order: number; is_active: boolean; products: number; active_products: number };
 export async function listCategoriesFull() {
-  await requireAdmin();
+  await requirePerm('products');
   const { data } = await admin().rpc('admin_categories');
   return ((data ?? []) as AdminCategory[]).map((c) => ({ ...c, products: Number(c.products), active_products: Number(c.active_products) }));
 }
 
 /** الطلبات المدفوعة المنتظرة لكل منتج */
 export async function getWaitingByProduct() {
-  await requireAdmin();
+  await requirePerm('inventory');
   const { data } = await admin().rpc('admin_waiting_orders');
   return new Map(((data ?? []) as { product_id: string; orders: number; units: number }[]).map((r) => [r.product_id, { orders: Number(r.orders), units: Number(r.units) }]));
+}
+
+// ================= الموظفون =================
+const staffNums = (r: StaffRow): StaffRow => ({ ...r, seconds_today: Number(r.seconds_today), seconds: Number(r.seconds), actions: Number(r.actions),
+  orders: Number(r.orders), customers: Number(r.customers), revenue: Number(r.revenue) });
+export async function listStaff(days: number) {
+  await requireAdmin();
+  const { data, error } = await admin().rpc('admin_staff', { p_days: days });
+  if (error) throw error;
+  return ((data ?? []) as StaffRow[]).map(staffNums);
+}
+
+/** أرقام الموظف الحالي نفسه (لصفحته الرئيسية) */
+export async function getMyStaffStats(days: number) {
+  const me = await currentAccess();
+  if (!me || me.owner) return null;
+  const { data } = await admin().rpc('admin_staff', { p_days: days, p_user: me.id }).maybeSingle();
+  return data ? staffNums(data as StaffRow) : null;
+}
+
+export async function getStaffMember(id: string, days: number) {
+  await requireAdmin();
+  const db = admin();
+  const from = new Date(Date.now() + 3 * 3600_000 - (days - 1) * 864e5).toISOString().slice(0, 10);   // الرياض = UTC+3
+  const [{ data: row }, { data: week }, { data: logs }, { data: refs }, { data: coupons }] = await Promise.all([
+    db.rpc('admin_staff', { p_days: days, p_user: id }).maybeSingle(),
+    db.from('staff_days').select('day,seconds').eq('user_id', id).gte('day', from).order('day'),
+    db.from('audit_logs').select('id,action,entity,entity_id,meta,created_at').eq('actor_id', id).order('id', { ascending: false }).limit(100),
+    db.from('order_referrals').select('source,orders!inner(id,product_name,total_halalas,payment_status,created_at)').eq('staff_id', id)
+      .eq('orders.payment_status', 'paid').order('created_at', { ascending: false }).limit(20),
+    db.from('coupons').select('id,code').order('created_at', { ascending: false }).limit(200),
+  ]);
+  if (!row) return null;
+  // أسماء المنتجات في السجل (السجل يحفظ المعرّف فقط)
+  const pids = [...new Set((logs ?? []).filter((l) => l.entity === 'product' && l.entity_id).map((l) => l.entity_id as string))];
+  const { data: names } = pids.length ? await db.from('products').select('id,name').in('id', pids) : { data: [] };
+  const name = new Map((names ?? []).map((p) => [p.id as string, p.name as string]));
+  const sec = new Map((week ?? []).map((d) => [d.day as string, Number(d.seconds)]));
+  return {
+    staff: staffNums(row as StaffRow),
+    days: Array.from({ length: days }, (_, i) => { const day = new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10); return { day, seconds: sec.get(day) ?? 0 }; }),
+    logs: (logs ?? []).map((l) => ({ ...l, name: l.entity === 'product' ? name.get(l.entity_id) ?? null : null })) as { id: number; action: string; entity: string | null; entity_id: string | null; meta: Record<string, unknown>; created_at: string; name: string | null }[],
+    referrals: (refs ?? []) as unknown as { source: 'link' | 'coupon'; orders: { id: string; product_name: string; total_halalas: number; created_at: string } }[],
+    coupons: (coupons ?? []) as { id: string; code: string }[],
+  };
 }

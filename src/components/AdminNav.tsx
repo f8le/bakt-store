@@ -2,27 +2,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Icon from './Icon';
-import type { IconName } from '@/lib/icons';
+import { ADMIN_NAV } from '@/lib/admin-nav';
+import type { Perm } from '@/lib/staff';
 import { useEffect, useState } from 'react';
 import { setPending, usePending } from '@/lib/pending-nav';
 import { press } from './motion';
 
-const NAV: { href: string; label: string; icon: IconName; group?: string }[] = [
-  { href: '/admin', label: 'الرئيسية', icon: 'house' },
-  { href: '/admin/orders', label: 'الطلبات', icon: 'receipt', group: 'المبيعات' },
-  { href: '/admin/customers', label: 'العملاء', icon: 'users' },
-  { href: '/admin/coupons', label: 'الكوبونات', icon: 'ticket' },
-  { href: '/admin/products', label: 'المنتجات', icon: 'package', group: 'الكتالوج' },
-  { href: '/admin/categories', label: 'الأقسام', icon: 'squares-four' },
-  { href: '/admin/inventory', label: 'المخزون', icon: 'stack' },
-  { href: '/admin/reviews', label: 'التقييمات', icon: 'star' },
-  { href: '/admin/banner', label: 'البانر', icon: 'image', group: 'المتجر' },
-  { href: '/admin/guide', label: 'شرح التفعيل', icon: 'book-open' },
-  { href: '/admin/settings', label: 'الإعدادات', icon: 'gear-six' },
-  { href: '/admin/audit', label: 'السجل', icon: 'clock-counter-clockwise' },
-];
 
-export default function AdminNav() {
+export default function AdminNav({ owner, perms }: { owner: boolean; perms: Perm[] }) {
+  const NAV = ADMIN_NAV.filter((n) => owner || n.href === '/admin' || (n.perm && perms.includes(n.perm)));
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);                       // إغلاق القائمة عند الانتقال (جوال)
@@ -40,7 +28,7 @@ export default function AdminNav() {
     <ul className="space-y-0.5">
       {NAV.map((n, i) => (
         <li key={n.href} style={{ '--i': i } as React.CSSProperties}>
-          {n.group && <div className="px-3 pb-1 pt-4 text-[11px] font-semibold text-neutral-400">{n.group}</div>}
+          {n.group && n.group !== NAV[i - 1]?.group && <div className="px-3 pb-1 pt-4 text-[11px] font-semibold text-neutral-400">{n.group}</div>}
           <Link href={n.href} aria-current={active(n.href) ? 'page' : undefined} onClick={(e) => go(e, n.href)}
             onPointerDown={(e) => { if (e.button === 0) press(e.currentTarget.querySelector('svg')); }}
             className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${active(n.href)

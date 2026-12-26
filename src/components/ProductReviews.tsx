@@ -4,6 +4,7 @@ import { currentUser } from '@/lib/auth';
 import { userClient } from '@/lib/supabase/server';
 import { listReviews, type Product } from '@/lib/storefront';
 import { reviewState } from '@/lib/reviews';
+import Avatar from './Avatar';
 import Stars from './Stars';
 import ReviewForm from './ReviewForm';
 
@@ -31,7 +32,7 @@ export default async function ProductReviews({ p }: { p: Product }) {
             <li key={r.id} className="card space-y-2 p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-brand/15 text-sm font-bold text-accent">{r.reviewer.slice(0, 1)}</span>
+                  <Avatar id={r.avatar} name={r.reviewer} size={40} />
                   <div className="leading-tight">
                     <div className="text-sm font-semibold">{r.reviewer}</div>
                     <div className="flex items-center gap-1 text-[11px] text-green-700"><Icon name="seal-check" className="h-3.5 w-3.5" /> مشترٍ موثّق</div>

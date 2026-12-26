@@ -6,7 +6,7 @@ import ProductList from '@/components/ProductList';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminProducts({ searchParams }: { searchParams: Promise<{ q?: string; f?: string }> }) {
-  await requireAdminPage('/admin/products');
+  await requireAdminPage('/admin/products', 'products');
   const [products, cats, sp] = await Promise.all([listProductsAdmin(), listCategoriesAdmin(), searchParams]);
   const cat = new Map(cats.map((c) => [c.id, c.name as string]));
   return (
