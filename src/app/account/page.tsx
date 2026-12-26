@@ -6,6 +6,9 @@ import { listMyOrders } from '@/lib/my-orders';
 import AvatarPicker from '@/components/AvatarPicker';
 import AccountSettings from '@/components/AccountSettings';
 import DeleteOrders from '@/components/DeleteOrders';
+import Icon from '@/components/Icon';
+import { getSettings } from '@/lib/settings';
+import { SITE } from '@/lib/site';
 import EmptyState from '@/components/EmptyState';
 
 export const dynamic = 'force-dynamic';
@@ -13,10 +16,11 @@ export const metadata: Metadata = { title: 'حسابي', robots: { index: false 
 
 export default async function Account() {
   const { user, sb } = await requirePageUser('/account');
-  const [{ data: profile }, orders, access] = await Promise.all([
+  const [{ data: profile }, orders, access, { whatsapp }] = await Promise.all([
     sb.from('profiles').select('full_name,phone,avatar,created_at').eq('id', user.id).maybeSingle(),
     listMyOrders(sb, user.id),
     currentAccess(),
+    getSettings(),
   ]);
   const unpaid = orders.filter((o) => isUnpaid(o.payment_status)).length;
   const paid = orders.filter((o) => o.payment_status === 'paid');
@@ -37,6 +41,7 @@ export default async function Account() {
         <div className="flex flex-wrap gap-2">
           {access && <Link href="/admin" className="btn-ghost border-accent py-3 text-accent">لوحة الإدارة</Link>}
           <Link href="/account/products" className="btn">منتجاتي</Link>
+          <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`مرحبًا ${SITE.nameAr}، عندي استفسار`)}`} target="_blank" rel="noopener noreferrer" className="btn-ghost py-3"><Icon name="whatsapp-logo" />تواصل واتساب</a>
           <form action="/api/auth/signout" method="post"><button className="btn-ghost py-3">تسجيل الخروج</button></form>
         </div>
       </section>

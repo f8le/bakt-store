@@ -33,7 +33,7 @@ export default function SettingsForm({ initial, defaults }: { initial: S; defaul
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-sm">رقم واتساب (بالصيغة الدولية)
           <input name="whatsapp" defaultValue={initial.whatsapp ?? ''} inputMode="numeric" dir="ltr" maxLength={16} className="input" placeholder={defaults.whatsapp} />
-          <span className="block text-xs text-neutral-500">أرقام فقط بدون + مثل 966557580122. يُستخدم في زر واتساب وصفحات التواصل.</span></label>
+          <span className="block text-xs text-neutral-500">أرقام فقط بدون + مثل 966557580122. يُستخدم في زر واتساب داخل «حسابي» وأسفل الموقع وصفحات التواصل.</span></label>
         <label className="space-y-1 text-sm">بريد الدعم
           <input name="support_email" type="email" defaultValue={initial.support_email ?? ''} dir="ltr" maxLength={120} className="input" placeholder={defaults.email} /></label>
         <label className="space-y-1 text-sm sm:col-span-2">الشعار النصي (يظهر في البانر الافتراضي)

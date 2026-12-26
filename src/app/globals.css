@@ -62,11 +62,11 @@ body { overflow-x: clip; padding-bottom: var(--tabbar); }
 .above-tabbar { bottom: var(--tabbar); margin-block: 0 !important; }  /* space-y في الحاوية يضيف هامشًا */
 /* عنصر بعرض الشاشة كاملًا وهو داخل حاوية الصفحة */
 .full-bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
-/* زر واتساب يرتفع فوق شريط الشراء الثابت */
-.wa-fab { bottom: calc(var(--tabbar) + 1rem); transition: bottom .3s, transform .15s; }
+/* الأزرار العائمة ترتفع فوق شريط الشراء الثابت */
+.float-fab { bottom: calc(var(--tabbar) + 1rem); transition: bottom .3s, transform .15s; }
 .to-top { transition: bottom .3s, opacity .2s, visibility .2s, border-color .2s; }
 body.buy-bar-visible footer { padding-bottom: 5rem; }   /* مكان شريط الشراء تحت آخر سطر */
-body.buy-bar-visible .wa-fab { bottom: calc(var(--tabbar) + 5.25rem); }
+body.buy-bar-visible .float-fab { bottom: calc(var(--tabbar) + 5.25rem); }
 ::selection { background: color-mix(in oklab, var(--color-brand) 45%, transparent); }
 
 .card { @apply rounded-2xl border border-neutral-200 bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_16px_-8px_rgb(0_0_0/0.08)]; }
@@ -222,11 +222,31 @@ label:hover > .ink .ink-knob, button:hover > .ink .ink-knob { box-shadow: 0 1px 
 }
 @media (prefers-reduced-motion: reduce) { .admin-menu { transition: none; } }
 
-/* زر واتساب للعملاء: يُخفى داخل لوحة الإدارة */
-body:has(.admin-enter) .wa-link { display: none; }
 /* شريط حفظ المنتج مكان زر الرجوع للأعلى */
 body:has(.save-bar) .back-top { display: none; }
 
 /* صفوف المنتجات الأفقية: تمرير بلا شريط ظاهر */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ===== الاستراحة: دائمًا داكنة بألوانها الخاصة، مهما كان وضع المتجر (العنصر يحمل كلاس dark أيضًا) ===== */
+.lounge {
+  --color-brand: #8ddb00; --color-brand-dark: #7cc200; --color-brand-ink: #0c1400; --color-accent: #8ddb00;
+  --color-page: #050505; --color-surface: #101110;
+  --color-neutral-50: #161716; --color-neutral-100: #1b1d1b; --color-neutral-200: #262926; --color-neutral-300: #373b37;
+  --color-neutral-400: #7d837d; --color-neutral-500: #9ba29b; --color-neutral-600: #bcc2bc; --color-neutral-900: #f3f6f2;
+  color: var(--color-neutral-900); color-scheme: dark;
+}
+.lounge button:focus-visible, .lounge a:focus-visible { outline: 2px solid #8ddb00; outline-offset: 2px; }
+.lounge-legend { color: #8ddb00; text-shadow: 0 0 10px rgb(141 219 0 / .75); }
+.lounge-dot { background: #8ddb00; box-shadow: 0 0 8px #8ddb00; }
+.lounge-scroll { overscroll-behavior: contain; scrollbar-width: thin; }
+@media (prefers-reduced-motion: no-preference) {
+  .lounge-panel { animation: lounge-in .28s cubic-bezier(.16,1,.3,1); }
+  .lounge-toast { animation: lounge-in .35s cubic-bezier(.16,1,.3,1); }
+  .lounge-xp { animation: lounge-xp 1.8s cubic-bezier(.16,1,.3,1) forwards; }
+  .lounge-pop { animation: lounge-pop .22s cubic-bezier(.34,1.4,.64,1); }
+}
+@keyframes lounge-in { from { opacity: 0; transform: translateY(24px); } }
+@keyframes lounge-pop { from { transform: scale(.5); opacity: 0; } }
+@keyframes lounge-xp { 0% { opacity: 0; transform: translateY(8px); } 15%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }

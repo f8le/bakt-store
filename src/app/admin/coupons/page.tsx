@@ -12,7 +12,7 @@ export default async function Coupons() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">الكوبونات</h1>
-        <p className="text-sm text-neutral-500">خصم بمبلغ ثابت. الطلب المعلّق يحجز الكوبون 30 دقيقة، والاستخدامات المعروضة هي الطلبات المدفوعة.</p>
+        <p className="text-sm text-neutral-500">خصم بمبلغ ثابت أو بالنسبة. الطلب المعلّق يحجز الكوبون 30 دقيقة، والاستخدامات المعروضة هي الطلبات المدفوعة.</p>
       </div>
       <CouponForm products={products.map((p) => ({ id: p.id, name: p.name }))} />
       <div className="card overflow-x-auto">
@@ -25,10 +25,10 @@ export default async function Coupons() {
               return (
                 <tr key={c.id} className="align-top">
                   <td className="p-3 font-mono font-bold" dir="ltr">{c.code}</td>
-                  <td className="p-3">{formatSAR(c.amount_halalas)}</td>
+                  <td className="p-3">{c.percent ? `${c.percent}%` : formatSAR(c.amount_halalas ?? 0)}</td>
                   <td className="p-3">{Number(c.used_paid)}{c.max_uses !== null && ` / ${c.max_uses}`}{c.once_per_customer && <div className="text-xs text-neutral-500">مرة لكل عميل</div>}</td>
                   <td className="whitespace-nowrap p-3 text-xs">{c.expires_at ? new Date(c.expires_at).toLocaleString('ar-SA-u-nu-latn') : '—'}</td>
-                  <td className="max-w-xs p-3 text-xs">{c.applies_to_all ? 'كل المتجر' : (c.product_names ?? []).join('، ')}</td>
+                  <td className="max-w-xs p-3 text-xs">{c.applies_to_all ? 'كل المتجر' : (c.product_names ?? []).join('، ')}{c.for_user && <div className="text-neutral-500">خاص بـ {c.for_user}</div>}</td>
                   <td className="p-3">
                     <span className={`rounded-full px-2 py-0.5 text-xs ${c.is_active && !expired && !usedUp ? 'bg-green-50 text-green-700' : 'bg-neutral-100 text-neutral-500'}`}>
                       {!c.is_active ? 'موقوف' : expired ? 'منتهٍ' : usedUp ? 'مستنفد' : 'فعّال'}

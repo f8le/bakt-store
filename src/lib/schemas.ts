@@ -68,12 +68,13 @@ export const InventoryDelete = z.object({ ids: z.array(z.string().uuid()).min(1)
 
 export const CouponInput = z.object({
   code: CouponCode,
-  amount_halalas: z.number().int().min(100).max(10_000_000),        // من 1 إلى 100,000 ر.س
+  amount_halalas: z.number().int().min(100).max(10_000_000).nullable().default(null),   // من 1 إلى 100,000 ر.س
+  percent: z.number().int().min(1).max(90).nullable().default(null),
   expires_at: z.string().datetime({ offset: true }).nullable().optional(),
   max_uses: z.number().int().min(1).max(1_000_000).nullable().optional(),
   once_per_customer: z.boolean().default(false),
   product_ids: z.array(z.string().uuid()).max(200).default([]),   // فارغة = كل المتجر
-}).strict();
+}).strict().refine((c) => (c.amount_halalas === null) !== (c.percent === null), 'مبلغ أو نسبة');
 export const CouponPatch = z.object({ is_active: z.boolean() }).strict();
 
 // ================= شرائح البانر =================
@@ -138,3 +139,9 @@ export const CategoryInput = z.object({
 export const CategoryPatch = CategoryInput.partial().extend({ move: z.enum(['up', 'down']).optional() }).strict();
 // حذف الطلبات غير المدفوعة من «طلباتي»: طلب واحد، أو الكل صراحةً
 export const HideOrders = z.union([z.object({ orderId: z.string().uuid() }).strict(), z.object({ all: z.literal(true) }).strict()]);
+
+// ================= الاستراحة =================
+export const LoungeAction = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('award'), week: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict(),
+  z.object({ action: z.literal('unban'), player: z.string().uuid() }).strict(),
+]);

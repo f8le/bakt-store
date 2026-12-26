@@ -149,7 +149,7 @@ export async function listCouponsAdmin() {
   await requirePerm('coupons');
   const { data } = await admin().rpc('admin_coupons');
   return (data ?? []) as {
-    id: string; code: string; amount_halalas: number; expires_at: string | null; max_uses: number | null; once_per_customer: boolean;
+    id: string; code: string; amount_halalas: number | null; percent: number | null; for_user: string | null; expires_at: string | null; max_uses: number | null; once_per_customer: boolean;
     applies_to_all: boolean; is_active: boolean; created_at: string; used_paid: number; product_names: string[] | null;
   }[];
 }
@@ -254,4 +254,16 @@ export async function getStaffMember(id: string, days: number) {
     referrals: (refs ?? []) as unknown as { source: 'link' | 'coupon'; orders: { id: string; product_name: string; total_halalas: number; created_at: string } }[],
     coupons: (coupons ?? []) as { id: string; code: string }[],
   };
+}
+
+export type LoungeWinner = { rank: number; user_id: string; name: string; full_name: string | null; email: string; xp: number; code: string | null; percent: number | null };
+export async function getLoungeAdmin(lastWeek: string, thisWeek: string) {
+  await requireAdmin();
+  const db = admin();
+  const [last, now, banned] = await Promise.all([
+    db.rpc('lounge_winners', { p_week: lastWeek }), db.rpc('lounge_winners', { p_week: thisWeek }),
+    db.from('lounge_players').select('id,name,user_id,last_seen_at').eq('is_banned', true).order('last_seen_at', { ascending: false }).limit(50),
+  ]);
+  if (last.error || now.error) throw last.error ?? now.error;
+  return { last: (last.data ?? []) as LoungeWinner[], now: (now.data ?? []) as LoungeWinner[], banned: (banned.data ?? []) as { id: string; name: string; user_id: string | null; last_seen_at: string }[] };
 }

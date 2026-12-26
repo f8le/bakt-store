@@ -77,7 +77,7 @@ export function describeLog({ action, meta }: Log): string {
     case 'category.update': return 'عدّل قسمًا';
     case 'category.delete': return 'حذف قسمًا';
     case 'review.delete': return 'حذف تقييمًا';
-    case 'coupon.create': return `أنشأ الكوبون ${m.code ?? ''} بخصم ${sar(m.amount_halalas)}`;
+    case 'coupon.create': return `أنشأ الكوبون ${m.code ?? ''} بخصم ${m.percent ? `${m.percent}%` : sar(m.amount_halalas)}`;
     case 'coupon.status_change': return `${m.is_active ? 'شغّل' : 'أوقف'} الكوبون ${m.code ?? ''}`;
     case 'coupon.delete': return `حذف الكوبون ${m.code ?? ''}`;
     case 'banner.create': return 'أضاف بانر';
@@ -86,6 +86,8 @@ export function describeLog({ action, meta }: Log): string {
     case 'fulfillment.retry': return m.result === 'fulfilled' ? 'سلّم طلبًا' : 'حاول يسلّم طلبًا';
     case 'user.ban': return 'حظر عميلًا';
     case 'user.unban': return 'رفع الحظر عن عميل';
+    case 'lounge.award': return 'صرف جوائز الاستراحة';
+    case 'lounge.unban': return `فك حظر ${m.name ?? ''} في الاستراحة`;
     default: return action;
   }
 }

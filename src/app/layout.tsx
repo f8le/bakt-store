@@ -9,7 +9,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import StaffPing from '@/components/staff/StaffPing';
 import BackToTop from '@/components/BackToTop';
-import WhatsAppButton from '@/components/WhatsAppButton';
+import LoungeWidget from '@/components/lounge/LoungeWidget';
 import { WishlistProvider } from '@/components/WishlistProvider';
 import { CartProvider } from '@/components/CartProvider';
 import { currentUser } from '@/lib/auth';
@@ -41,7 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8"><PageArea>{children}</PageArea></main>
         <Footer />
-        <WhatsAppButton />
+        <LoungeWidget />
         <BackToTop />
         <StaffPing />
         <TabBar />

@@ -8,6 +8,7 @@ type P = { id: string; name: string };
 export function CouponForm({ products }: { products: P[] }) {
   const router = useRouter();
   const [scope, setScope] = useState<'all' | 'some'>('all');
+  const [kind, setKind] = useState<'amount' | 'percent'>('amount');
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -15,13 +16,13 @@ export function CouponForm({ products }: { products: P[] }) {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget; const f = new FormData(form);
-    const amount = Math.round(Number(f.get('amount')) * 100);
+    const value = Number(f.get('amount'));
     const exp = String(f.get('expires') || '');
     const max = String(f.get('max_uses') || '');
     if (scope === 'some' && picked.length === 0) return setMsg({ ok: false, t: 'اختر منتجًا واحدًا على الأقل' });
     setBusy(true); setMsg(null);
     const r = await fetch('/api/admin/coupons', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-      code: String(f.get('code')), amount_halalas: amount,
+      code: String(f.get('code')), ...(kind === 'percent' ? { percent: value } : { amount_halalas: Math.round(value * 100) }),
       expires_at: exp ? new Date(exp).toISOString() : null,                // التاريخ بتوقيت جهازك
       max_uses: max ? Number(max) : null, once_per_customer: f.get('once') === 'on',
       product_ids: scope === 'some' ? picked : [],
@@ -38,8 +39,11 @@ export function CouponForm({ products }: { products: P[] }) {
         <label className="space-y-1 text-sm"><span>الكود</span>
           <input name="code" required pattern="[A-Za-z0-9_\-]{3,30}" maxLength={30} dir="ltr" className="input font-mono uppercase" placeholder="SAVE10" />
           <span className="block text-xs text-neutral-500">حروف إنجليزية وأرقام و _ - (3 إلى 30). الأكواد الطويلة أصعب في التخمين.</span></label>
-        <label className="space-y-1 text-sm"><span>مبلغ الخصم (ر.س)</span>
-          <input name="amount" type="number" required min={1} max={100000} step={0.01} className="input" placeholder="10" /></label>
+        <div className="space-y-1 text-sm"><label htmlFor="coupon-amount">الخصم</label>
+          <div className="flex gap-2">
+            <input id="coupon-amount" key={kind} name="amount" type="number" required min={1} max={kind === 'percent' ? 90 : 100000} step={kind === 'percent' ? 1 : 0.01} className="input min-w-0 flex-1" placeholder={kind === 'percent' ? '15' : '10'} />
+            <select aria-label="نوع الخصم" value={kind} onChange={(e) => setKind(e.target.value as 'amount' | 'percent')} className="input !w-24 shrink-0"><option value="amount">ر.س</option><option value="percent">%</option></select>
+          </div></div>
         <label className="space-y-1 text-sm"><span>ينتهي في (اختياري)</span>
           <input name="expires" type="datetime-local" className="input" /></label>
         <label className="space-y-1 text-sm"><span>حد الاستخدام الإجمالي (اختياري)</span>

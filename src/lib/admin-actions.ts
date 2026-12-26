@@ -5,7 +5,7 @@ import { HttpError } from './http-error';
 import { paymentProvider } from './payments';
 import { notifyCustomer } from './customer-notify';
 import type { z } from 'zod';
-import type { ProductInput, ProductPatch, CategoryInput, CategoryPatch, CouponInput, SlideInput, SlidePatch, SettingsInput, CustomerPatch, StaffAdd, StaffPatch } from './schemas';
+import type { ProductInput, ProductPatch, CategoryInput, CategoryPatch, CouponInput, SlideInput, SlidePatch, SettingsInput, CustomerPatch, StaffAdd, StaffPatch, LoungeAction } from './schemas';
 
 type Me = { id: string };
 const conflict = (e: { code?: string } | null, msg: string) => { if (e?.code === '23505') throw new HttpError(409, msg); };
@@ -145,7 +145,7 @@ export async function createCoupon(me: Me, input: z.infer<typeof CouponInput>) {
     if ((data ?? []).length !== ids.length) throw new HttpError(400, 'أحد المنتجات المختارة غير موجود');
   }
   const { data, error } = await db.from('coupons').insert({
-    code: input.code, amount_halalas: input.amount_halalas, expires_at: input.expires_at ?? null, max_uses: input.max_uses ?? null,
+    code: input.code, amount_halalas: input.amount_halalas, percent: input.percent, expires_at: input.expires_at ?? null, max_uses: input.max_uses ?? null,
     once_per_customer: input.once_per_customer, applies_to_all: ids.length === 0, created_by: me.id,
   }).select('id').single();
   conflict(error, 'هذا الكود مستخدم لكوبون آخر');
@@ -154,7 +154,7 @@ export async function createCoupon(me: Me, input: z.infer<typeof CouponInput>) {
     const { error: e2 } = await db.from('coupon_products').insert(ids.map((product_id) => ({ coupon_id: data.id, product_id })));
     if (e2) { await db.from('coupons').delete().eq('id', data.id); throw e2; }   // لا نترك كوبونًا عامًا بالخطأ
   }
-  await audit(me.id, 'coupon.create', 'coupon', data.id, { code: input.code, amount_halalas: input.amount_halalas, products: ids.length });
+  await audit(me.id, 'coupon.create', 'coupon', data.id, { code: input.code, amount_halalas: input.amount_halalas, percent: input.percent, products: ids.length });
   return data.id as string;
 }
 
@@ -328,4 +328,22 @@ export async function refundOrder(me: Me, id: string) {
   const { data, error } = await admin().rpc('mark_order_refunded', { p_order: id, p_actor: me.id, p_payment_id: o.payment_reference, p_amount: o.total_halalas });
   if (error) throw new HttpError(500, 'تم الاسترداد لدى بوابة الدفع لكن تعذّر تحديث الطلب. اضغط «استرداد» مرة أخرى لإكمال التحديث');
   if (data === 'ok') await notifyCustomer(id, 'refunded');
+}
+
+// ================= الاستراحة =================
+/** صرف جوائز أسبوع منتهٍ (كوبون باسم كل فائز)، أو فك حظر */
+export async function loungeAction(me: Me, input: z.infer<typeof LoungeAction>) {
+  if (input.action === 'unban') {
+    const { data, error } = await admin().from('lounge_players').update({ is_banned: false }).eq('id', input.player).select('name');
+    if (error) throw error;
+    if (!data?.length) throw new HttpError(404, 'الحساب غير موجود');
+    await audit(me.id, 'lounge.unban', 'lounge', input.player, { name: data[0].name });
+    return { ok: true };
+  }
+  const { data, error } = await admin().rpc('lounge_award', { p_week: input.week, p_actor: me.id });
+  if (error?.message === 'already_awarded') throw new HttpError(409, 'جوائز هذا الأسبوع انصرفت من قبل');
+  if (error?.message === 'week_open') throw new HttpError(409, 'الأسبوع ما انتهى بعد');
+  if (error) throw error;
+  await audit(me.id, 'lounge.award', 'lounge', input.week, { winners: data });
+  return { winners: data as number };
 }
