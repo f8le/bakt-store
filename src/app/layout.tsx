@@ -5,6 +5,7 @@ import { SITE } from '@/lib/site';
 import TabBar from '@/components/TabBar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import BackToTop from '@/components/BackToTop';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { WishlistProvider } from '@/components/WishlistProvider';
 import { CartProvider } from '@/components/CartProvider';
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
         <Footer />
         <WhatsAppButton />
+        <BackToTop />
         <TabBar />
         </CartProvider>
         </WishlistProvider>

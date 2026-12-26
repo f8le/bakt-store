@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { GUIDE_MAX_STEPS, socialUrl, type SocialKey } from './store-content';
 
 const CartLine = z.object({
   productId: z.string().uuid(),
@@ -93,11 +94,24 @@ export const SlideInput = z.object({
 export const SlidePatch = SlideInput.partial().extend({ move: z.enum(['up', 'down']).optional() }).strict();
 
 // ================= الإعدادات والعملاء =================
+const text = (max: number) => z.string().transform((v) => v.replace(/\r\n?/g, '\n').trim()).pipe(z.string().max(max));
+const social = (key: SocialKey) => z.string().max(300).transform((v, ctx) => {
+  if (!v.trim()) return undefined;
+  const url = socialUrl(key, v);
+  if (!url) { ctx.addIssue({ code: 'custom', message: key }); return z.NEVER; }
+  return url;
+}).optional();
 export const SettingsInput = z.object({
   whatsapp: z.string().trim().regex(/^[1-9][0-9]{7,14}$/, 'whatsapp').nullable().optional(),
   support_email: z.string().trim().toLowerCase().max(120).email().nullable().optional(),
   tagline: z.string().trim().max(160).nullable().optional(),
   footer_description: z.string().transform((v) => v.replace(/\r\n?/g, '\n').trim()).pipe(z.string().max(500)).nullable().optional(),   // أسفل الموقع، متعدد الأسطر
+  socials: z.object({ instagram: social('instagram'), x: social('x'), tiktok: social('tiktok'), snapchat: social('snapchat'), telegram: social('telegram') }).strict().optional(),
+  freelance_doc: z.string().trim().regex(/^[A-Za-z0-9-]{4,30}$/, 'freelance_doc').nullable().optional(),
+  guide: z.object({
+    title: text(80), intro: text(1000), note: text(1000), product_ids: z.array(z.string().uuid()).max(200),
+    steps: z.array(z.object({ title: text(120), body: text(1500) }).strict()).max(GUIDE_MAX_STEPS),
+  }).strict().optional(),
 }).strict();
 export const CustomerPatch = z.object({
   is_banned: z.boolean().optional(),

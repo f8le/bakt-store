@@ -64,6 +64,8 @@ body { overflow-x: clip; padding-bottom: var(--tabbar); }
 .full-bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
 /* زر واتساب يرتفع فوق شريط الشراء الثابت */
 .wa-fab { bottom: calc(var(--tabbar) + 1rem); transition: bottom .3s, transform .15s; }
+.to-top { transition: bottom .3s, opacity .2s, visibility .2s, border-color .2s; }
+body.buy-bar-visible footer { padding-bottom: 5rem; }   /* مكان شريط الشراء تحت آخر سطر */
 body.buy-bar-visible .wa-fab { bottom: calc(var(--tabbar) + 5.25rem); }
 ::selection { background: color-mix(in oklab, var(--color-brand) 45%, transparent); }
 
