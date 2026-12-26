@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import './globals.css';
 import { SITE } from '@/lib/site';
+import { RECOVER_SCRIPT } from '@/lib/recover-script';
 import PageArea from '@/components/PageArea';
 import TabBar from '@/components/TabBar';
 import Header from '@/components/Header';
@@ -32,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const user = await currentUser();
   return (
     <html lang="ar" dir="rtl" className={plex.variable} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /><script dangerouslySetInnerHTML={{ __html: RECOVER_SCRIPT }} /></head>
       <body className="flex min-h-screen flex-col bg-page font-sans text-neutral-900 antialiased transition-colors">
         <WishlistProvider loggedIn={!!user}>
         <CartProvider loggedIn={!!user}>
