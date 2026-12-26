@@ -69,8 +69,8 @@ export default function ProductForm({ product, categories }: { product?: P; cate
           <input name="backorder_eta" maxLength={40} defaultValue={product?.backorder_eta ?? 'خلال 24 ساعة'} className="input mt-1.5" placeholder="خلال 24 ساعة" /></label>
       </Part>
       <section className="card p-4"><Switch name="is_active" defaultChecked={product?.is_active ?? true} label={<b>المنتج نشط</b>} hint="ظاهر للعملاء في المتجر" /></section>
-      {/* شريط الحفظ ثابت فوق الشريط السفلي. الهامش في النهاية لزر واتساب */}
-      <div className="save-bar sticky bottom-[calc(var(--tabbar)+.5rem)] z-10 space-y-2 rounded-2xl border border-neutral-200 bg-surface/95 p-3 pe-20 backdrop-blur">
+      {/* شريط الحفظ ثابت فوق الشريط السفلي. */}
+      <div className="save-bar sticky bottom-[calc(var(--tabbar)+.5rem)] z-10 space-y-2 rounded-2xl border border-neutral-200 bg-surface/95 p-3 backdrop-blur">
         {err && <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{err}</p>}
         <button className="btn w-full" disabled={busy || uploading > 0}>{uploading > 0 ? 'انتظر اكتمال رفع الصور…' : busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'إضافة المنتج'}</button>
       </div>
