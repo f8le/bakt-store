@@ -1,4 +1,4 @@
--- اختبارات 018: الاستراحة (بعد 001..018)
+-- اختبارات 018: الاستراحة (بعد 001..019)
 \set ON_ERROR_STOP on
 begin;
 create function pg_temp.fails(q text, label text, want text default null) returns void language plpgsql as $$
@@ -180,9 +180,9 @@ select pg_temp.act('10000000-0000-0000-0000-000000000005'); select pg_temp.fails
 -- إغراق الزوار
 select pg_temp.act(null,'9.9.9.9'); select count(lounge_sync(pg_temp.tok(g))) from generate_series(200,229) g;
 select pg_temp.fails($q$select lounge_sync(pg_temp.tok(230))$q$, 'حد الزوار من نفس الشبكة', 'busy');
--- الصلاحيات: 10 دوال للزائر فقط، ولا جدول
-select pg_temp.ok((select count(*)=10 from pg_proc where proname like 'lounge\_%' and has_function_privilege('anon', oid, 'execute')), 'دوال الزائر 10 فقط');
-select pg_temp.ok((select count(*)=11 from pg_proc where proname like 'lounge\_%' and has_function_privilege('authenticated', oid, 'execute')), 'دوال المسجّل 11 فقط');
+-- الصلاحيات: 13 دالة للزائر (بعد 019)، ولا جدول
+select pg_temp.ok((select count(*)=13 from pg_proc where proname like 'lounge\_%' and has_function_privilege('anon', oid, 'execute')), 'دوال الزائر 13 فقط');
+select pg_temp.ok((select count(*)=14 from pg_proc where proname like 'lounge\_%' and has_function_privilege('authenticated', oid, 'execute')), 'دوال المسجّل 14 فقط');
 select pg_temp.ok(not exists (select 1 from pg_class c, unnest(array['anon','authenticated']) r where c.relname like 'lounge\_%' and c.relkind='r' and (has_table_privilege(r, c.oid, 'select') or has_table_privilege(r, c.oid, 'insert') or has_table_privilege(r, c.oid, 'update') or has_table_privilege(r, c.oid, 'delete'))), 'لا وصول مباشر للجداول');
 select pg_temp.ok(not has_function_privilege('authenticated','admin_coupons()','execute') and not has_function_privilege('anon','coupon_eval(uuid,text,jsonb)','execute'), 'دوال الكوبونات للسيرفر');
 set local role anon; select set_config('request.jwt.claim.sub','',true), set_config('request.headers','{"cf-connecting-ip":"4.4.4.4"}',true);

@@ -4,6 +4,7 @@ import { escapeHtml, notifyTelegram } from './notify';
 import { formatSAR } from './format';
 import { SITE } from './site';
 import { notifyCustomer } from './customer-notify';
+import { flushPush } from './push';
 
 /** تنبيه الأدمن بعد معالجة دفعة: طلب جديد مدفوع، أو فشل تسليم، أو مبلغ غير مطابق. لا يرمي أخطاء */
 export async function notifyPayment(result: string, orderId: string, amountHalalas: number) {
@@ -18,7 +19,10 @@ export async function notifyPayment(result: string, orderId: string, amountHalal
     const lines = [head, `المنتجات: ${escapeHtml(o.product_name)}`,
       `المبلغ: ${formatSAR(result === 'ok' ? o.total_halalas : amountHalalas)}${o.coupon_code ? ` (كوبون ${escapeHtml(o.coupon_code)})` : ''}`,
       `الطلب: <a href="${link}">${o.id.slice(0, 8)}</a>`];
+    // الطلب الناجح ينشئ إشعاراته في القاعدة. المشكلة لا تغيّر حالة الطلب، فننشئ إشعارها هنا
+    if (result !== 'ok') await admin().rpc('notice_owners', { p_kind: 'order', p_title: result === 'amount_mismatch' ? 'دفعة بمبلغ غير مطابق' : 'دفعة زائدة لطلب مدفوع، تحتاج استرداد', p_body: `${o.product_name}، ${formatSAR(amountHalalas)}`, p_url: `/admin/orders/${o.id}`, p_key: null });
     await Promise.all([
+      flushPush(),
       notifyTelegram(lines.join('\n')),
       // بريد العميل: فقط عند دفعة جديدة ناجحة (لا عند المبالغ غير المطابقة)
       result === 'ok' ? notifyCustomer(o.id, o.fulfillment_status === 'fulfilled' ? 'delivered' : 'processing') : Promise.resolve(),

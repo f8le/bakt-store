@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { browserClient } from '@/lib/supabase/browser';
+import { pingPush } from '@/lib/notices';
 import { POLL, guestToken, loungeError, mergeMsgs, type Board, type Match, type Me, type Msg, type Quests, type Round, type Sync, type View } from '@/lib/lounge';
 
 /** مهلة محسوبة بساعة الجهاز من المتبقي الذي أرسله الخادم */
@@ -65,7 +66,7 @@ export function useLounge(view: View) {
 
   /** ينفّذ ثم يحدّث فورًا. يعيد رسالة الخطأ أو null */
   const act = useCallback(async (fn: string, args: Record<string, unknown> = {}): Promise<string | null> => {
-    try { await rpc(fn, args); poke.current(); return null; } catch (e) { poke.current(); return loungeError((e as { message?: string })?.message); }
+    try { await rpc(fn, args); poke.current(); if (args.p_reply || args.p_to || fn === 'accept') pingPush(); return null; } catch (e) { poke.current(); return loungeError((e as { message?: string })?.message); }
   }, [rpc]);
   const clearMatch = useCallback(() => { matchId.current = null; setMatch(null); }, []);
   return { me, online, msgs, match, round, quests, board, down, blocked, gain, act, rpc, clearMatch };

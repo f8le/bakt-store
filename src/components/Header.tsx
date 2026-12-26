@@ -4,10 +4,11 @@ import { SITE } from '@/lib/site';
 import HeaderSearch from '@/components/HeaderSearch';
 import ThemeToggle from '@/components/ThemeToggle';
 import PressArea from '@/components/PressArea';
+import NoticeBell from '@/components/NoticeBell';
 import Logo from '@/components/Logo';
 
 /** الأعلى: الشعار والبحث والوضع الداكن فقط. التنقل في الشريط السفلي (TabBar) */
-export default function Header() {
+export default function Header({ loggedIn }: { loggedIn: boolean }) {
   return (
     <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-page/80 backdrop-blur-lg">
       <PressArea className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
@@ -20,6 +21,7 @@ export default function Header() {
         </Link>
         <div className="flex items-center gap-1">
           <Suspense><HeaderSearch /></Suspense>
+          <NoticeBell key={String(loggedIn)} loggedIn={loggedIn} />
           <ThemeToggle />
         </div>
       </PressArea>

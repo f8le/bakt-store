@@ -2,20 +2,21 @@
 import { useEffect, useRef, useState } from 'react';
 import Avatar from '@/components/Avatar';
 import Icon from '@/components/Icon';
-import { GAMES, PICKS, xpText, type Duel, type Match, type Round } from '@/lib/lounge';
-import { TimeBar } from './bits';
+import { GAMES, MATH_MS, PICKS, xpText, type Duel, type Match, type Round } from '@/lib/lounge';
+import { Turn, BoxBoard, FourBoard, MathRace, Memory, type Play } from './Boards';
+import { GameIcon, TimeBar } from './bits';
 import type { Lounge, Timed } from './useLounge';
 
 export type GameView = 'quiz' | 'type' | 'match' | null;
 const SHAPES = ['bg-[#ff5d5d]', 'bg-[#4d9bff]', 'bg-[#ffc145]', 'bg-[#b07cff]'];
 
-export default function Games({ l, game, setGame }: { l: Lounge; game: GameView; setGame: (g: GameView) => void }) {
+export default function Games({ l, game, setGame, choose }: { l: Lounge; choose: () => void; game: GameView; setGame: (g: GameView) => void }) {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const act = async (fn: string, a: Record<string, unknown>) => { setBusy(true); setErr(null); const e = await l.act(fn, a); setErr(e); setBusy(false); return !e; };
-  const duel = async (g: Duel) => { l.clearMatch(); if (await act('challenge', { p_game: g })) setGame('match'); };
+  const duel = async (g: Duel) => { l.clearMatch(); if (await act('duel', { p_game: g, p_to: null })) setGame('match'); };
   const back = () => { setErr(null); if (game === 'match') l.clearMatch(); setGame(null); };
-  const open = l.msgs.filter((m) => m.match?.status === 'open' && m.by !== l.me?.id);
+  const open = l.msgs.filter((m) => m.match?.status === 'open' && m.by !== l.me?.id && !m.match.to_id);
   const live = l.match && (l.match.status === 'open' || l.match.status === 'playing');
   return (
     <div className="lounge-scroll min-h-0 flex-1 overflow-y-auto p-4">
@@ -27,6 +28,7 @@ export default function Games({ l, game, setGame }: { l: Lounge; game: GameView;
       {!game && (
         <div className="space-y-3">
           {live && <button type="button" onClick={() => setGame('match')} className="flex w-full items-center justify-between rounded-2xl bg-brand px-4 py-4 font-bold text-brand-ink">ارجع لمباراتك<Icon name="arrow-left" className="h-5 w-5" /></button>}
+          <button type="button" onClick={choose} className="flex w-full items-center gap-3 rounded-2xl bg-brand/15 px-4 py-3.5 text-start font-bold transition hover:bg-brand/25"><Icon name="sword" className="h-6 w-6 text-accent" /><span className="flex-1">تحدّى شخص متصل</span><Icon name="caret-left" className="h-4 w-4 text-neutral-500" /></button>
           {open.map((m) => (
             <div key={m.id} className="flex items-center gap-3 rounded-2xl border border-brand/50 bg-brand/10 p-3 text-sm">
               <Avatar id={m.avatar} name={m.name} size={36} /><span className="min-w-0 flex-1 leading-6"><bdi className="font-bold">{m.name}</bdi> يبي أحد يلعب معه {GAMES[m.match!.game].name}</span>
@@ -37,7 +39,7 @@ export default function Games({ l, game, setGame }: { l: Lounge; game: GameView;
             const g = GAMES[k], group = k === 'quiz' || k === 'type';
             return (
               <button key={k} type="button" disabled={busy || (!group && !!live)} onClick={() => (group ? setGame(k) : duel(k))} className="flex w-full items-center gap-4 rounded-2xl border border-neutral-200 bg-surface p-4 text-start transition hover:border-brand disabled:opacity-50">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand/15 text-accent">{k === 'xo' ? <Xo /> : k === 'rps' ? <span className="text-2xl">✌️</span> : <Icon name={g.icon} className="h-6 w-6" />}</span>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand/15 text-accent"><GameIcon g={k} /></span>
                 <span className="min-w-0 flex-1"><span className="block font-bold">{g.name}</span><span className="block text-sm leading-6 text-neutral-500">{g.about}</span><span className="text-xs font-bold text-accent">{g.xp}</span></span>
                 <span className="shrink-0 text-sm font-bold text-accent">{group ? 'العب' : 'أرسل تحدي'}</span>
               </button>
@@ -49,7 +51,6 @@ export default function Games({ l, game, setGame }: { l: Lounge; game: GameView;
   );
 }
 const Wait = () => <p className="py-20 text-center text-sm text-neutral-500">لحظة…</p>;
-const Xo = () => <svg viewBox="0 0 32 20" className="h-6 w-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M3 4l12 12M15 4L3 16" /><circle cx="25" cy="10" r="5.5" /></svg>;
 
 function Quiz({ r, answer }: { r: Timed<Round>; answer: (c: number) => Promise<boolean> }) {
   const [pick, setPick] = useState<{ id: number; c: number } | null>(null);
@@ -109,23 +110,24 @@ function Duelling({ m, busy, act, again }: { m: Timed<Match>; busy: boolean; act
   const leave = () => act('leave', { p_match: m.id });
   if (m.status === 'open') return (
     <div className="space-y-5 py-6 text-center">
-      <h3 className="text-xl font-bold">تحديك وصل للشات</h3>
-      <p className="text-sm leading-7 text-neutral-500">أول واحد يقبل يلعب معك {GAMES[m.game].name}. تقدر ترجع للشات وننقلك أول ما تبدأ.</p>
+      <h3 className="text-xl font-bold">{m.to ? <>تحديك وصل لـ <bdi>{m.to}</bdi></> : 'تحديك وصل للشات'}</h3>
+      <p className="text-sm leading-7 text-neutral-500">{m.to ? `ننتظره يقبل تلعبون ${GAMES[m.game].name}.` : `أول واحد يقبل يلعب معك ${GAMES[m.game].name}.`} تقدر ترجع للشات وننقلك أول ما تبدأ.</p>
       <TimeBar until={m.until} total={120000} />
       <button type="button" disabled={busy} onClick={leave} className="h-12 rounded-xl border border-neutral-300 px-6 text-sm font-bold hover:border-neutral-500">إلغاء التحدي</button>
     </div>
   );
-  if (m.status === 'cancelled') return <Done title="ما بدأت المباراة" text="ما لعب أحد في الوقت." again={again} busy={busy} />;
-  const over = m.status === 'done';
+  if (m.status === 'cancelled') return <Done title="ما بدأت المباراة" text={m.to && !m.opp ? `${m.to} ما قبل التحدي.` : 'ما لعب أحد في الوقت.'} again={again} busy={busy} />;
+  const over = m.status === 'done', move: Play = (i) => act('move', { p_match: m.id, p_move: i });
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-center gap-4 text-sm">
         <span className="flex-1 text-end font-bold">أنت</span>
-        {m.game === 'rps' ? <span className="rounded-full bg-neutral-100 px-4 py-1 text-xl font-bold tabular-nums" dir="ltr">{m.opp_score} : {m.my_score}</span> : <span className="text-neutral-500">ضد</span>}
+        {m.game !== 'xo' && m.game !== 'c4' ? <span className="rounded-full bg-neutral-100 px-4 py-1 text-xl font-bold tabular-nums" dir="ltr">{m.opp_score} : {m.my_score}</span> : <span className="text-neutral-500">ضد</span>}
         <span className="flex min-w-0 flex-1 items-center gap-2"><Avatar id={m.opp_avatar} name={m.opp} size={28} /><bdi className="truncate pb-0.5 font-bold">{m.opp}</bdi></span>
       </div>
-      {!over && <TimeBar until={m.until} total={25000} />}
-      {m.game === 'xo' ? <XoBoard m={m} busy={busy} play={(i) => act('move', { p_match: m.id, p_move: i })} /> : <Rps m={m} busy={busy} play={(i) => act('move', { p_match: m.id, p_move: i })} />}
+      {!over && <TimeBar until={m.until} total={m.game === 'math' ? MATH_MS : 25000} />}
+      {m.game === 'xo' ? <XoBoard m={m} busy={busy} play={move} /> : m.game === 'c4' ? <FourBoard m={m} busy={busy} play={move} /> : m.game === 'mem' ? <Memory m={m} busy={busy} play={move} />
+        : m.game === 'math' ? <MathRace key={m.id} m={m} play={move} /> : m.game === 'box' ? <BoxBoard m={m} busy={busy} play={move} /> : <Rps m={m} busy={busy} play={move} />}
       {over ? <Done title={m.result === 'win' ? 'فزت' : m.result === 'draw' ? 'تعادل' : 'خسرت هالمرة'} win={m.result === 'win'} text={m.xp ? xpText(m.xp, true) : 'بدون نقاط: وصلت حد اليوم، أو لعبت مع نفس الشخص أكثر من 3 مرات، أو من نفس الشبكة.'} again={again} busy={busy} />
         : <button type="button" disabled={busy} onClick={leave} className="mx-auto flex h-11 items-center gap-1.5 px-4 text-sm text-neutral-500 hover:text-neutral-900"><Icon name="sign-out" className="h-4 w-4" />انسحاب</button>}
     </div>
@@ -140,7 +142,7 @@ function XoBoard({ m, busy, play }: { m: Match; busy: boolean; play: (i: number)
   const my = m.side === 1 ? 'x' : 'o', on = m.status === 'playing' && m.mine && !busy;
   return (
     <>
-      {m.status === 'playing' && <p role="status" className={`text-center font-bold ${m.mine ? 'text-accent' : 'text-neutral-500'}`}>{m.mine ? 'دورك' : `دور ${m.opp}`}</p>}
+      <Turn m={m} />
       <div dir="ltr" className="mx-auto grid w-full max-w-72 grid-cols-3 gap-2">
         {[...m.board].map((c, i) => (
           <button key={i} type="button" disabled={!on || c !== '.'} onClick={() => play(i)} aria-label={`خانة ${i + 1}: ${c === '.' ? 'فاضية' : c === my ? 'لك' : 'للخصم'}`} className="grid aspect-square place-items-center rounded-2xl border border-neutral-200 bg-surface enabled:hover:border-brand">

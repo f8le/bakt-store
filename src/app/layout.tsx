@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="flex min-h-screen flex-col bg-page font-sans text-neutral-900 antialiased transition-colors">
         <WishlistProvider loggedIn={!!user}>
         <CartProvider loggedIn={!!user}>
-        <Header />
+        <Header loggedIn={!!user} />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8"><PageArea>{children}</PageArea></main>
         <Footer />
         <LoungeWidget />

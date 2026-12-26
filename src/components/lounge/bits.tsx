@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { level, rankOf, type Badge } from '@/lib/lounge';
+import Icon from '@/components/Icon';
+import { GAMES, level, rankOf, type Badge } from '@/lib/lounge';
 
 export function BadgeTag({ badge }: { badge: Badge }) {
   if (!badge) return null;
@@ -26,4 +27,12 @@ export function TimeBar({ until, total }: { until: number; total: number }) {
       <span className="w-6 text-sm font-bold tabular-nums">{s}</span>
     </div>
   );
+}
+
+export function GameIcon({ g }: { g: keyof typeof GAMES }) {
+  if (g === 'rps') return <span className="text-2xl">✌️</span>;
+  if (g === 'xo') return <svg viewBox="0 0 32 20" className="h-6 w-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M3 4l12 12M15 4L3 16" /><circle cx="25" cy="10" r="5.5" /></svg>;
+  if (g === 'c4') return <svg viewBox="0 0 36 10" className="h-3 w-10" fill="currentColor" aria-hidden="true">{[5, 14, 23, 32].map((x) => <circle key={x} cx={x} cy="5" r="3.8" />)}</svg>;
+  if (g === 'box') return <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 5h14v14" /><path d="M5 5v14h14" opacity=".3" />{[[5, 5], [19, 5], [5, 19], [19, 19]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.6" fill="currentColor" />)}</svg>;
+  return <Icon name={GAMES[g].icon} className="h-6 w-6" />;
 }
