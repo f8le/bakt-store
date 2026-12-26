@@ -5,12 +5,14 @@ import Icon from '@/components/Icon';
 import { GAMES, MATH_MS, PICKS, xpText, type Duel, type Match, type Round } from '@/lib/lounge';
 import { Turn, BoxBoard, FourBoard, MathRace, Memory, type Play } from './Boards';
 import { GameIcon, TimeBar } from './bits';
+import { play } from '@/lib/sound';
+import type { Cheer } from './Moment';
 import type { Lounge, Timed } from './useLounge';
 
 export type GameView = 'quiz' | 'type' | 'match' | null;
 const SHAPES = ['bg-[#ff5d5d]', 'bg-[#4d9bff]', 'bg-[#ffc145]', 'bg-[#b07cff]'];
 
-export default function Games({ l, game, setGame, choose }: { l: Lounge; choose: () => void; game: GameView; setGame: (g: GameView) => void }) {
+export default function Games({ l, game, setGame, choose, cheer }: { l: Lounge; cheer: (c: Cheer) => void; choose: () => void; game: GameView; setGame: (g: GameView) => void }) {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const act = async (fn: string, a: Record<string, unknown>) => { setBusy(true); setErr(null); const e = await l.act(fn, a); setErr(e); setBusy(false); return !e; };
@@ -23,7 +25,7 @@ export default function Games({ l, game, setGame, choose }: { l: Lounge; choose:
       {game && !(game === 'match' && live) && <button type="button" onClick={back} className="mb-3 flex h-10 items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900"><Icon name="arrow-right" className="h-4 w-4" />كل الألعاب</button>}
       {err && <p role="alert" className="mb-3 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">{err}</p>}
       {game === 'quiz' && (l.round?.kind === 'quiz' ? <Quiz r={l.round} answer={(c) => act('answer', { p_round: l.round!.id, p_choice: c })} /> : <Wait />)}
-      {game === 'type' && (l.round?.kind === 'type' ? <Typing key={l.round.id} r={l.round} me={l.me?.name} send={async (t) => (await l.rpc<{ ok: boolean }>('answer', { p_round: l.round!.id, p_text: t })).ok} /> : <Wait />)}
+      {game === 'type' && (l.round?.kind === 'type' ? <Typing key={l.round.id} cheer={cheer} r={l.round} me={l.me?.name} send={async (t) => (await l.rpc<{ ok: boolean }>('answer', { p_round: l.round!.id, p_text: t })).ok} /> : <Wait />)}
       {game === 'match' && (l.match ? <Duelling m={l.match} busy={busy} act={act} again={() => duel(l.match!.game)} /> : <Wait />)}
       {!game && (
         <div className="space-y-3">
@@ -39,7 +41,7 @@ export default function Games({ l, game, setGame, choose }: { l: Lounge; choose:
             const g = GAMES[k], group = k === 'quiz' || k === 'type';
             return (
               <button key={k} type="button" disabled={busy || (!group && !!live)} onClick={() => (group ? setGame(k) : duel(k))} className="flex w-full items-center gap-4 rounded-2xl border border-neutral-200 bg-surface p-4 text-start transition hover:border-brand disabled:opacity-50">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand/15 text-accent"><GameIcon g={k} /></span>
+                <GameIcon g={k} />
                 <span className="min-w-0 flex-1"><span className="block font-bold">{g.name}</span><span className="block text-sm leading-6 text-neutral-500">{g.about}</span><span className="text-xs font-bold text-accent">{g.xp}</span></span>
                 <span className="shrink-0 text-sm font-bold text-accent">{group ? 'العب' : 'أرسل تحدي'}</span>
               </button>
@@ -55,6 +57,8 @@ const Wait = () => <p className="py-20 text-center text-sm text-neutral-500">ل�
 function Quiz({ r, answer }: { r: Timed<Round>; answer: (c: number) => Promise<boolean> }) {
   const [pick, setPick] = useState<{ id: number; c: number } | null>(null);
   const mine = r.mine?.choice ?? (pick?.id === r.id ? pick.c : null);
+  const heard = useRef<number | null>(null), ok = r.over ? r.mine?.correct : null;
+  useEffect(() => { if (ok != null && heard.current !== r.id) { heard.current = r.id; play(ok ? 'right' : 'wrong'); } }, [ok, r.id]);
   return (
     <div className="space-y-4">
       <TimeBar until={r.until} total={r.over ? 5000 : 15000} />
@@ -81,13 +85,13 @@ const Top = ({ r }: { r: Round }) => !!r.top?.length && (
   <ol className="space-y-1.5">{r.top.map((t, i) => <li key={i} className="flex items-center gap-3 rounded-xl bg-neutral-50 px-4 py-2 text-sm"><b className="w-4 text-accent">{i + 1}</b><bdi className="flex-1 truncate pb-0.5">{t.name}</bdi><span className="tabular-nums text-neutral-500">{(t.ms / 1000).toFixed(1)} ث</span></li>)}</ol>
 );
 
-function Typing({ r, me, send }: { r: Timed<Round>; me?: string; send: (t: string) => Promise<boolean> }) {
+function Typing({ r, me, send, cheer }: { cheer: (c: Cheer) => void; r: Timed<Round>; me?: string; send: (t: string) => Promise<boolean> }) {
   const [t, setT] = useState(''); const [note, setNote] = useState<string | null>(null); const [won, setWon] = useState(false);
   const inp = useRef<HTMLInputElement>(null);
   useEffect(() => { inp.current?.focus({ preventScroll: true }); }, []);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); if (!t.trim() || r.over) return; setNote(null);
-    try { if (await send(t)) setWon(true); else setNote('مو مطابقة، راجع الكتابة'); }
+    try { if (await send(t)) { setWon(true); cheer({ k: `t${r.id}`, kind: 'win', title: 'أنت الأسرع' }); } else setNote('مو مطابقة، راجع الكتابة'); }
     catch (x) { const m = (x as { message?: string }).message; setNote(m === 'lounge_late' ? 'سبقك أحد' : m === 'lounge_fast' ? 'سريع زيادة، اضغط إرسال مرة ثانية' : 'ما انرسلت، جرّب مرة ثانية'); }
   };
   const w = r.top?.[0];

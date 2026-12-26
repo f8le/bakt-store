@@ -1,6 +1,6 @@
 import { AVATARS, initialColor, isAvatar, type AvatarDef } from '@/lib/avatars';
 
-function Cat({ a }: { a: AvatarDef }) {
+export function Cat({ a }: { a: AvatarDef }) {
   const line = { fill: 'none', stroke: a.ink, strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   const eye = (x: number, kind: AvatarDef['eyes']) => {
     if (kind === 'none') return null;

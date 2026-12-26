@@ -1,12 +1,15 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Avatar from '@/components/Avatar';
 import Icon from '@/components/Icon';
 import type { IconName } from '@/lib/icons';
 import { GAMES, progress, rankOf, type Duel, type View, xpText } from '@/lib/lounge';
 import { BadgeTag, Name } from './bits';
+import { play } from '@/lib/sound';
+import SoundToggle from '@/components/SoundToggle';
 import Chat from './Chat';
 import Games, { type GameView } from './Games';
+import Moment, { type Cheer } from './Moment';
 import People, { type Rival } from './People';
 import { Leaderboard, Quests } from './Tabs';
 import { useLounge, type Lounge } from './useLounge';
@@ -25,8 +28,26 @@ export default function LoungePanel({ onClose, start = 'chat' }: { onClose: () =
 
   // بدأت المباراة (قَبِل أحد التحدي، أو قبلته من الشات): ننتقل لها
   useEffect(() => { if (status === 'playing') { setPeople(null); setTab('games'); setGame('match'); } }, [status, mid]);
+  // لحظات الفوز والخسارة والصدارة، واحدة بعد الثانية
+  const [cheers, setCheers] = useState<Cheer[]>([]);
+  const cheer = useCallback((c: Cheer) => setCheers((q) => (q.some((x) => x.k === c.k) ? q : [...q, c])), []), next = useCallback(() => setCheers((q) => q.slice(1)), []);
+  const was = useRef<{ id?: string; status?: string }>({}), { match, top } = l;
+  useEffect(() => {
+    const p = was.current; was.current = { id: match?.id, status: match?.status };
+    if (!match || p.id !== match.id) return;
+    if (match.status === 'playing' && p.status === 'open' && match.side === 1) play('notice');
+    if (match.status === 'done' && p.status === 'playing') cheer({ k: match.id, kind: match.result ?? 'draw', title: match.result === 'win' ? 'فزت' : match.result === 'lose' ? 'خسرت هالمرة' : 'تعادل', text: match.xp ? xpText(match.xp, true) : undefined });
+  }, [match, cheer]);
+  useEffect(() => { if (top) cheer({ k: `r${top.k}`, kind: 'top', rank: top.rank, title: top.rank === 1 ? 'أنت الأول' : `وصلت المركز ${top.rank === 2 ? 'الثاني' : 'الثالث'}`, text: top.rank === 1 ? 'متصدر الاستراحة هالأسبوع' : 'من أول ثلاثة هالأسبوع' }); }, [top, cheer]);
   useEffect(() => { document.documentElement.dataset.lounge = tab; return () => { delete document.documentElement.dataset.lounge; }; }, [tab]);
   const calls = status === 'playing' ? [] : l.msgs.filter((m) => m.match?.status === 'open' && m.match.to_id === l.me?.id);
+  // صوت لما يصلك هنا: تحدٍّ جديد في أي تبويب، ورد عليك وأنت في الشات (غيره ينبّه عنه الجرس)
+  const call = calls.at(-1)?.id ?? 0, answer = l.msgs.findLast((m) => m.re_to?.by === l.me?.id && m.by !== l.me?.id)?.id ?? 0, heard = useRef<{ call: number; answer: number } | null>(null);
+  useEffect(() => {
+    if (!l.me) return;
+    const h = heard.current; heard.current = { call: Math.max(call, h?.call ?? 0), answer: Math.max(answer, h?.answer ?? 0) };
+    if (call > (h?.call ?? 0)) play('challenge'); else if (h && answer > h.answer && tab === 'chat') play('notice');
+  }, [call, answer, tab, l.me]);
   const duel = async (g: Duel, to: string) => { l.clearMatch(); const bad = await l.act('duel', { p_game: g, p_to: to }); if (!bad) { setPeople(null); setTab('games'); setGame('match'); } return bad; };
   // جوال: النافذة تملأ الجزء المرئي فقط، فيبقى حقل الكتابة فوق لوحة المفاتيح، والصفحة خلفها لا تتحرك
   useEffect(() => {
@@ -48,7 +69,7 @@ export default function LoungePanel({ onClose, start = 'chat' }: { onClose: () =
       <header className="space-y-3 border-b border-neutral-200 px-4 pb-3 pt-[max(.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3"><h2 className="text-lg font-bold">الاستراحة</h2>{l.online > 0 && !l.blocked && <button type="button" onClick={() => setPeople('list')} className="-my-2 flex h-11 items-center gap-1.5 rounded-full px-2 text-sm text-neutral-600 hover:text-neutral-900"><span className="lounge-dot h-2 w-2 rounded-full" />{l.online} متصل<Icon name="caret-left" className="h-3.5 w-3.5" /></button>}</div>
-          <button type="button" onClick={onClose} aria-label="إغلاق" className="-me-2 grid h-11 w-11 place-items-center rounded-full text-neutral-600 hover:text-neutral-900"><Icon name="x" className="h-5 w-5" /></button>
+          <div className="-me-2 flex"><SoundToggle /><button type="button" onClick={onClose} aria-label="إغلاق" className="grid h-11 w-11 place-items-center rounded-full text-neutral-600 hover:text-neutral-900"><Icon name="x" className="h-5 w-5" /></button></div>
         </div>
         {l.me && <Profile l={l} />}
       </header>
@@ -58,7 +79,7 @@ export default function LoungePanel({ onClose, start = 'chat' }: { onClose: () =
         : <div role="tabpanel" aria-labelledby={`lt-${tab}`} className="flex min-h-0 flex-1 flex-col">
           {!l.me ? <p className="grid flex-1 place-items-center text-sm text-neutral-500">نجهّز لك مكان…</p>
             : people ? <People l={l} who={people} pick={setPeople} duel={duel} />
-            : tab === 'chat' ? <Chat l={l} rival={setPeople} /> : tab === 'games' ? <Games l={l} game={game} setGame={setGame} choose={() => setPeople('list')} /> : tab === 'quests' ? <Quests l={l} /> : <Leaderboard l={l} />}
+            : tab === 'chat' ? <Chat l={l} rival={setPeople} /> : tab === 'games' ? <Games l={l} game={game} setGame={setGame} cheer={cheer} choose={() => setPeople('list')} /> : tab === 'quests' ? <Quests l={l} /> : <Leaderboard l={l} />}
         </div>}
       <div role="tablist" aria-label="أقسام الاستراحة" onKeyDown={tabKey} className="grid grid-cols-4 border-t border-neutral-200 bg-surface pb-[env(safe-area-inset-bottom)]">
         {TABS.map((t) => (
@@ -66,6 +87,7 @@ export default function LoungePanel({ onClose, start = 'chat' }: { onClose: () =
             className={`flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium transition ${tab === t.key ? 'text-accent' : 'text-neutral-500 hover:text-neutral-900'}`}><Icon name={t.icon} className="h-6 w-6" />{t.label}</button>
         ))}
       </div>
+      {cheers[0] && <Moment key={cheers[0].k} c={cheers[0]} done={next} />}
     </div>
   );
 }

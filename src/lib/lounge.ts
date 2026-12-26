@@ -3,14 +3,14 @@
 export const xpText = (n: number | string, plus = false) => `\u2066${plus ? '+' : ''}${n} XP\u2069`;
 export const REACTIONS = ['🔥', '😂', '🎮', '❤️', '⏳'] as const;
 export const GAMES = {
-  quiz: { name: 'تحدي الأسئلة', about: 'أنمي وألعاب ومسلسلات. 15 ثانية، والأسرع ياخذ أكثر', xp: `حتى ${xpText(15)}`, icon: 'lightning' },
-  type: { name: 'أسرع كتابة', about: 'تطلع عبارة للكل، وأول من يكتبها يفوز', xp: xpText(15), icon: 'pencil-simple' },
-  xo: { name: 'إكس أو', about: 'تحدّى واحد من الشات', xp: `${xpText(30)} للفائز`, icon: 'x' },
-  rps: { name: 'حجر ورقة مقص', about: 'أول من يفوز بجولتين', xp: `${xpText(20)} للفائز`, icon: 'target' },
-  c4: { name: 'أربعة تربح', about: 'نزّل أقراصك، وأول من يصف أربعة يفوز', xp: `${xpText(30)} للفائز`, icon: 'squares-four' },
-  mem: { name: 'لعبة الذاكرة', about: 'افتح كرتين، والمتطابق لك', xp: `${xpText(25)} للفائز`, icon: 'brain' },
-  math: { name: 'سباق الحساب', about: 'نفس المسائل، وأول من يحل 5 يفوز', xp: `${xpText(20)} للفائز`, icon: 'calculator' },
-  box: { name: 'توصيل المربعات', about: 'ارسم خط، واللي يقفل المربع ياخذه', xp: `${xpText(30)} للفائز`, icon: 'squares-four' },
+  quiz: { name: 'تحدي الأسئلة', about: 'أنمي وألعاب ومسلسلات. 15 ثانية، والأسرع ياخذ أكثر', xp: `حتى ${xpText(15)}` },
+  type: { name: 'أسرع كتابة', about: 'تطلع عبارة للكل، وأول من يكتبها يفوز', xp: xpText(15) },
+  xo: { name: 'إكس أو', about: 'تحدّى واحد من الشات', xp: `${xpText(30)} للفائز` },
+  rps: { name: 'حجر ورقة مقص', about: 'أول من يفوز بجولتين', xp: `${xpText(20)} للفائز` },
+  c4: { name: 'أربعة تربح', about: 'نزّل أقراصك، وأول من يصف أربعة يفوز', xp: `${xpText(30)} للفائز` },
+  mem: { name: 'لعبة الذاكرة', about: 'افتح كرتين، والمتطابق لك', xp: `${xpText(25)} للفائز` },
+  math: { name: 'سباق الحساب', about: 'نفس المسائل، وأول من يحل 5 يفوز', xp: `${xpText(20)} للفائز` },
+  box: { name: 'توصيل المربعات', about: 'ارسم خط، واللي يقفل المربع ياخذه', xp: `${xpText(30)} للفائز` },
 } as const;
 export type Duel = Exclude<keyof typeof GAMES, 'quiz' | 'type'>;
 export const DUELS = (Object.keys(GAMES) as (keyof typeof GAMES)[]).filter((g): g is Duel => g !== 'quiz' && g !== 'type');
@@ -89,4 +89,19 @@ export function guestToken(store: Pick<Storage, 'getItem' | 'setItem'>) {
   t = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
   try { store.setItem('bakt_lounge', t); } catch {}
   return t;
+}
+type Place = { id: string; week: string; rank: number };
+/** دخل أول ثلاثة أو تقدّم داخلها، مقارنة بآخر مركز شافه في نفس الأسبوع */
+export const risen = (old: Partial<Place> | null, now: Place) => now.rank <= 3 && (!old || old.id !== now.id || old.week !== now.week || now.rank < (old.rank ?? 99));
+/** فاصل اليوم في الشات */
+export function dayLabel(at: number, now = Date.now()) {
+  const day = (t: number) => { const d = new Date(t); return Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400_000); }, n = day(now) - day(at);
+  return n <= 0 ? 'اليوم' : n === 1 ? 'أمس' : new Date(at).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+export type ChatRow = { m: Msg; first: boolean; last: boolean; day: string | null };
+/** ترتيب الشات: رسائل نفس الشخص خلال 5 دقائق مجموعة واحدة، والتحديات الملغاة لا تُعرض */
+export function chatRows(msgs: Msg[], now = Date.now()): ChatRow[] {
+  const v = msgs.filter((m) => m.match?.status !== 'cancelled'), chat = (m?: Msg) => !!m && !m.match && m.kind === 'chat';
+  const days = v.map((m) => dayLabel(m.at, now)), joined = (i: number) => i > 0 && i < v.length && chat(v[i]) && chat(v[i - 1]) && v[i].by === v[i - 1].by && v[i].at - v[i - 1].at < 300_000 && days[i] === days[i - 1];
+  return v.map((m, i) => ({ m, first: !joined(i), last: !joined(i + 1), day: i === 0 || days[i] !== days[i - 1] ? days[i] : null }));
 }

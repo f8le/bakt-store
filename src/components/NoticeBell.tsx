@@ -3,6 +3,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './Icon';
+import SoundToggle from './SoundToggle';
+import { listenForTouch, play } from '@/lib/sound';
 import { LOUNGE_EVENT, NOTICE_ICONS, agoText, currentSub, knownGuest, loungeShows, pingPush, readPush, subArgs, subscribePush, type Notice, type NoticeSync, type PushState } from '@/lib/notices';
 
 const POLL = 25_000, SEEN = 'bakt_notice_seen';
@@ -32,6 +34,7 @@ export default function NoticeBell({ loggedIn }: { loggedIn: boolean }) {
     else router.push(u.pathname + u.search);
   }, [router]);
 
+  useEffect(listenForTouch, []);
   useEffect(() => {
     let stop = false, busy = false, first = true, t: ReturnType<typeof setTimeout>, hide: ReturnType<typeof setTimeout>;
     const seen = () => { try { return Number(localStorage.getItem(SEEN)) || 0; } catch { return 0; } };
@@ -45,7 +48,7 @@ export default function NoticeBell({ loggedIn }: { loggedIn: boolean }) {
           if (!stop) {
             setUnread(d.unread);
             const n = d.new.filter((x) => !loungeShows(x.kind, document.documentElement.dataset.lounge)).at(-1);
-            if (n) { setToast(n); clearTimeout(hide); hide = setTimeout(() => setToast(null), 8000); }
+            if (n) { setToast(n); play(n.kind === 'challenge' ? 'challenge' : 'notice'); clearTimeout(hide); hide = setTimeout(() => setToast(null), 8000); }
             try { localStorage.setItem(SEEN, String(d.last)); } catch {}
             if (d.flush) pingPush();
           }
@@ -98,7 +101,7 @@ export default function NoticeBell({ loggedIn }: { loggedIn: boolean }) {
           <button type="button" tabIndex={-1} aria-hidden="true" onClick={close} className="absolute left-1/2 top-0 h-dvh w-screen -translate-x-1/2 cursor-default bg-black/50" />
           <div ref={box} role="dialog" aria-label="الإشعارات" tabIndex={-1}
             className="search-panel absolute inset-x-0 top-0 overflow-y-auto overscroll-contain rounded-b-2xl border border-t-0 border-neutral-200 bg-page shadow-xl outline-none sm:inset-x-auto sm:end-4 sm:w-[400px]">
-            <div className="flex items-center justify-between px-4 pb-2 pt-4"><h2 className="font-bold">الإشعارات</h2><button type="button" onClick={close} aria-label="إغلاق" className="-me-2 grid h-10 w-10 place-items-center text-neutral-500 hover:text-neutral-900"><Icon name="x" className="h-5 w-5" /></button></div>
+            <div className="flex items-center justify-between px-4 pb-2 pt-4"><h2 className="font-bold">الإشعارات</h2><div className="-me-2 flex"><SoundToggle /><button type="button" onClick={close} aria-label="إغلاق" className="grid h-11 w-11 place-items-center text-neutral-500 hover:text-neutral-900"><Icon name="x" className="h-5 w-5" /></button></div></div>
             <PushCard token={token} />
             {failed ? <p role="alert" className="p-6 text-center text-sm text-neutral-600">ما قدرنا نجيب إشعاراتك. <button type="button" onClick={load} className="font-bold text-accent">جرّب مرة ثانية</button></p>
               : !items ? <div className="space-y-2 p-4" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-neutral-100" />)}</div>
