@@ -47,7 +47,7 @@ export default function LoungePanel({ onClose }: { onClose: () => void }) {
         </div>
         {l.me && <Profile l={l} />}
       </header>
-      {l.down && <p role="status" className="bg-[#2a2110] px-4 py-2 text-center text-sm text-[#ffd98a]">انقطع الاتصال، نحاول نرجّعه</p>}
+      {l.down && <p role="status" className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">انقطع الاتصال، نحاول نرجّعه</p>}
       {l.blocked ? <p className="grid flex-1 place-items-center p-8 text-center leading-7 text-neutral-600">{l.blocked}. إذا تشوف فيه غلط تواصل معنا.</p>
         : <div role="tabpanel" aria-labelledby={`lt-${tab}`} className="flex min-h-0 flex-1 flex-col">
           {!l.me ? <p className="grid flex-1 place-items-center text-sm text-neutral-500">نجهّز لك مكان…</p>
@@ -72,7 +72,7 @@ function Profile({ l }: { l: Lounge }) {
         <input name="name" defaultValue={me.name} autoFocus minLength={2} maxLength={20} required aria-label="اسمك في الاستراحة" autoComplete="off" className="h-11 min-w-0 flex-1 rounded-xl border border-neutral-300 bg-surface px-3 text-base outline-none focus:border-brand" />
         <button className="rounded-xl bg-brand px-4 text-sm font-bold text-brand-ink">حفظ</button><button type="button" onClick={() => { setEdit(false); setErr(null); }} className="px-2 text-sm text-neutral-600">إلغاء</button>
       </div>
-      {err && <p role="alert" className="pt-2 text-sm text-[#ff8a7a]">{err}</p>}
+      {err && <p role="alert" className="pt-2 text-sm text-red-700">{err}</p>}
     </form>
   );
   return (

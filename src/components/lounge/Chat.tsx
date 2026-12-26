@@ -43,7 +43,7 @@ export default function Chat({ l }: { l: Lounge }) {
         {below && <button type="button" onClick={down} className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-brand px-4 py-2 text-xs font-bold text-brand-ink shadow-lg shadow-black/50"><Icon name="arrow-down" className="h-4 w-4" />رسائل جديدة</button>}
       </div>
       <form onSubmit={send} className="border-t border-neutral-200 p-3">
-        {err && <p role="alert" className="pb-2 text-sm text-[#ff8a7a]">{err}</p>}
+        {err && <p role="alert" className="pb-2 text-sm text-red-700">{err}</p>}
         <div className="flex gap-2">
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={200} enterKeyHint="send" autoComplete="off" aria-label="رسالتك" placeholder="اكتب رسالتك" className="h-12 min-w-0 flex-1 rounded-xl border border-neutral-300 bg-page px-4 text-base outline-none placeholder:text-neutral-400 focus:border-brand" />
           <button disabled={wait || !text.trim()} aria-label="إرسال" className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand text-brand-ink transition hover:bg-brand-dark disabled:opacity-40"><Icon name="paper-plane-right" className="h-5 w-5 -scale-x-100" /></button>
@@ -72,7 +72,7 @@ const Row = memo(function Row({ m, mine, owner, open, toggle, run }: { m: Msg; m
           </div>
         ) : (
           <div className="mt-1 flex items-end gap-1">
-            <p dir="auto" className={`w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[15px] leading-6 [overflow-wrap:anywhere] ${mine ? 'bg-brand/20' : 'bg-neutral-100'}`}>{m.body}</p>
+            <p dir="auto" className={`w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[15px] leading-6 [overflow-wrap:anywhere] ${mine ? 'border border-transparent bg-brand/20' : 'border border-neutral-200 bg-surface'}`}>{m.body}</p>
             <button type="button" onClick={() => toggle(m.id)} aria-expanded={open} aria-label="تفاعل" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-neutral-400 hover:text-neutral-900"><Icon name="smiley" className="h-5 w-5" /></button>
           </div>
         )}
@@ -92,7 +92,7 @@ const Row = memo(function Row({ m, mine, owner, open, toggle, run }: { m: Msg; m
 
 function OwnerTools({ m, run, done }: { m: Msg; run: (fn: string, a: Record<string, unknown>) => void; done: () => void }) {
   const [sure, setSure] = useState(false);
-  const c = 'flex h-9 items-center gap-1 rounded-full border border-neutral-300 px-3 text-xs text-[#ff8a7a] hover:border-[#ff8a7a]';
+  const c = 'flex h-9 items-center gap-1 rounded-full border border-neutral-300 px-3 text-xs text-red-700 hover:border-red-700';
   return (
     <>
       <button type="button" className={c} onClick={() => { run('moderate', { p_message: m.id }); done(); }}><Icon name="trash" className="h-4 w-4" />حذف</button>

@@ -48,12 +48,12 @@ export default function LoungeWidget() {
 
   if (hidden || online === null) return null;
   return (
-    <div className="lounge dark">
+    <div className="lounge">
       <div role="status" className="float-fab pointer-events-none fixed end-4 z-30 mb-14 max-w-[min(20rem,calc(100vw-2rem))]">
-        {toast && !open && <button type="button" onClick={() => setToast(null)} className="lounge-toast pointer-events-auto block w-full rounded-2xl border border-brand/40 bg-surface px-4 py-3 text-start text-sm font-medium leading-6 text-accent shadow-xl shadow-black/40">{toast}</button>}
+        {toast && !open && <button type="button" onClick={() => setToast(null)} className="lounge-toast pointer-events-auto block w-full rounded-2xl border border-brand/40 bg-surface px-4 py-3 text-start text-sm font-medium leading-6 text-accent shadow-xl shadow-black/20">{toast}</button>}
       </div>
       <button ref={fab} type="button" onPointerEnter={load} onClick={() => { setToast(null); setOpen(true); }} aria-haspopup="dialog" aria-expanded={open}
-        className={`float-fab fixed end-4 z-30 flex h-12 items-center gap-2 rounded-full border border-brand/50 bg-page px-4 text-sm font-bold shadow-lg shadow-black/40 hover:border-brand ${open ? 'invisible' : ''}`}>
+        className={`float-fab fixed end-4 z-30 flex h-12 items-center gap-2 rounded-full border border-brand bg-surface px-4 text-sm font-bold shadow-lg shadow-black/20 hover:border-brand ${open ? 'invisible' : ''}`}>
         {online > 0 ? <span className="lounge-dot h-2.5 w-2.5 rounded-full" /> : <Icon name="game-controller" className="h-5 w-5 text-accent" />}
         {onlineLabel(online)}
       </button>

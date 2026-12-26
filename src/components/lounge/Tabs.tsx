@@ -27,7 +27,7 @@ export function Quests({ l }: { l: Lounge }) {
       <div className="rounded-2xl bg-brand p-4 text-brand-ink">
         <div className="flex items-center justify-between gap-3 text-lg font-bold"><span>دعم المتجر</span><span>{xpText(ORDER_XP, true)}</span></div>
         <p className="mt-1 text-sm leading-6">على كل طلب يتسلّم لك من بكت، بدون حد.{q?.orders ? ` انحسب لك ${q.orders} طلب.` : ''}</p>
-        <Link href={l.me?.registered === false ? '/login' : '/products'} className="mt-3 inline-flex h-11 items-center rounded-xl bg-brand-ink px-5 text-sm font-bold text-accent">{l.me?.registered === false ? 'سجّل دخولك عشان ينحسب' : 'تصفح المنتجات'}</Link>
+        <Link href={l.me?.registered === false ? '/login' : '/products'} className="mt-3 inline-flex h-11 items-center rounded-xl bg-brand-ink px-5 text-sm font-bold text-brand">{l.me?.registered === false ? 'سجّل دخولك عشان ينحسب' : 'تصفح المنتجات'}</Link>
       </div>
     </div>
   );

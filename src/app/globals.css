@@ -229,17 +229,10 @@ body:has(.save-bar) .back-top { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* ===== الاستراحة: دائمًا داكنة بألوانها الخاصة، مهما كان وضع المتجر (العنصر يحمل كلاس dark أيضًا) ===== */
-.lounge {
-  --color-brand: #8ddb00; --color-brand-dark: #7cc200; --color-brand-ink: #0c1400; --color-accent: #8ddb00;
-  --color-page: #050505; --color-surface: #101110;
-  --color-neutral-50: #161716; --color-neutral-100: #1b1d1b; --color-neutral-200: #262926; --color-neutral-300: #373b37;
-  --color-neutral-400: #7d837d; --color-neutral-500: #9ba29b; --color-neutral-600: #bcc2bc; --color-neutral-900: #f3f6f2;
-  color: var(--color-neutral-900); color-scheme: dark;
-}
-.lounge button:focus-visible, .lounge a:focus-visible { outline: 2px solid #8ddb00; outline-offset: 2px; }
-.lounge-legend { color: #8ddb00; text-shadow: 0 0 10px rgb(141 219 0 / .75); }
-.lounge-dot { background: #8ddb00; box-shadow: 0 0 8px #8ddb00; }
+/* ===== الاستراحة: بألوان المتجر، وتتبع الوضع الفاتح والداكن ===== */
+.lounge button:focus-visible, .lounge a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.lounge-legend { color: var(--color-accent); text-shadow: 0 0 10px color-mix(in oklab, var(--color-brand) 75%, transparent); }
+.lounge-dot { background: var(--color-brand); box-shadow: 0 0 8px var(--color-brand); }
 .lounge-scroll { overscroll-behavior: contain; scrollbar-width: thin; }
 @media (prefers-reduced-motion: no-preference) {
   .lounge-panel { animation: lounge-in .28s cubic-bezier(.16,1,.3,1); }

@@ -20,7 +20,7 @@ export default function Games({ l, game, setGame }: { l: Lounge; game: GameView;
   return (
     <div className="lounge-scroll min-h-0 flex-1 overflow-y-auto p-4">
       {game && !(game === 'match' && live) && <button type="button" onClick={back} className="mb-3 flex h-10 items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900"><Icon name="arrow-right" className="h-4 w-4" />كل الألعاب</button>}
-      {err && <p role="alert" className="mb-3 rounded-xl bg-[#2a1214] px-4 py-2.5 text-sm text-[#ff8a7a]">{err}</p>}
+      {err && <p role="alert" className="mb-3 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">{err}</p>}
       {game === 'quiz' && (l.round?.kind === 'quiz' ? <Quiz r={l.round} answer={(c) => act('answer', { p_round: l.round!.id, p_choice: c })} /> : <Wait />)}
       {game === 'type' && (l.round?.kind === 'type' ? <Typing key={l.round.id} r={l.round} me={l.me?.name} send={async (t) => (await l.rpc<{ ok: boolean }>('answer', { p_round: l.round!.id, p_text: t })).ok} /> : <Wait />)}
       {game === 'match' && (l.match ? <Duelling m={l.match} busy={busy} act={act} again={() => duel(l.match!.game)} /> : <Wait />)}
@@ -63,7 +63,7 @@ function Quiz({ r, answer }: { r: Timed<Round>; answer: (c: number) => Promise<b
           const right = r.over && i === r.answer, wrong = r.over && mine === i && !right;
           return (
             <button key={i} type="button" disabled={r.over || mine !== null} onClick={async () => { setPick({ id: r.id, c: i }); if (!(await answer(i))) setPick(null); }}
-              className={`flex min-h-14 items-center gap-3 rounded-2xl border px-4 py-3 text-start font-medium transition ${right ? 'border-brand bg-brand/20' : wrong ? 'border-[#ff6b57] bg-[#2a1214]' : mine === i ? 'border-neutral-900' : 'border-neutral-200 bg-surface'} ${r.over && !right && !wrong ? 'opacity-50' : ''} ${mine === null && !r.over ? 'hover:border-neutral-500' : ''}`}>
+              className={`flex min-h-14 items-center gap-3 rounded-2xl border px-4 py-3 text-start font-medium transition ${right ? 'border-brand bg-brand/20' : wrong ? 'border-[#ff6b57] bg-red-50' : mine === i ? 'border-neutral-900' : 'border-neutral-200 bg-surface'} ${r.over && !right && !wrong ? 'opacity-50' : ''} ${mine === null && !r.over ? 'hover:border-neutral-500' : ''}`}>
               <span className={`h-3.5 w-3.5 shrink-0 rounded ${SHAPES[i]}`} aria-hidden="true" /><span className="flex-1" dir="auto">{o}</span>{right && <Icon name="check" className="h-5 w-5 text-accent" />}{wrong && <Icon name="x" className="h-5 w-5" />}
             </button>
           );
