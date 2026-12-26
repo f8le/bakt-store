@@ -15,6 +15,7 @@ const NAV: { href: string; label: string; icon: IconName; group?: string }[] = [
   { href: '/admin/inventory', label: 'المخزون', icon: 'stack' },
   { href: '/admin/reviews', label: 'التقييمات', icon: 'star' },
   { href: '/admin/banner', label: 'البانر', icon: 'image', group: 'المتجر' },
+  { href: '/admin/guide', label: 'شرح التفعيل', icon: 'book-open' },
   { href: '/admin/settings', label: 'الإعدادات', icon: 'gear-six' },
   { href: '/admin/audit', label: 'السجل', icon: 'clock-counter-clockwise' },
 ];

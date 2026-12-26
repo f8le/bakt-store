@@ -2,8 +2,9 @@
 import { useRouter } from 'next/navigation';
 import { flyPlane, PlaneIcon } from './motion-controls';
 import { useState } from 'react';
+import { SOCIALS, socialUrl } from '@/lib/store-content';
 
-type S = { whatsapp: string | null; support_email: string | null; tagline: string | null; footer_description: string | null };
+type S = { whatsapp: string | null; support_email: string | null; tagline: string | null; footer_description: string | null; freelance_doc: string | null; socials: Record<string, string> | null };
 
 export default function SettingsForm({ initial, defaults }: { initial: S; defaults: { whatsapp: string; email: string; tagline: string } }) {
   const router = useRouter();
@@ -15,11 +16,14 @@ export default function SettingsForm({ initial, defaults }: { initial: S; defaul
     const btn = e.currentTarget.querySelector('button[type=submit], button:not([type])');
     const f = new FormData(e.currentTarget);
     const v = (k: string) => String(f.get(k) ?? '').trim() || null;
+    const socials = Object.fromEntries(SOCIALS.map((s) => [s.key, v(`social_${s.key}`)] as const).filter(([, x]) => x)) as Record<string, string>;
+    const bad = SOCIALS.find((s) => socials[s.key] && !socialUrl(s.key, socials[s.key]));
+    if (bad) { setBusy(false); return setMsg({ ok: false, t: `تحقق من حساب ${bad.label}: اكتب اسم الحساب أو رابطه` }); }
     const r = await fetch('/api/admin/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ whatsapp: v('whatsapp')?.replace(/^\+|^00/, '') ?? null, support_email: v('support_email'), tagline: v('tagline'), footer_description: v('footer_description') }) });
+      body: JSON.stringify({ whatsapp: v('whatsapp')?.replace(/^\+|^00/, '') ?? null, support_email: v('support_email'), tagline: v('tagline'), footer_description: v('footer_description'), freelance_doc: v('freelance_doc'), socials }) });
     const d = await r.json().catch(() => ({}));
     setBusy(false);
-    if (!r.ok) return setMsg({ ok: false, t: d.error === 'بيانات الطلب غير صالحة' ? 'تحقق من الرقم (أرقام فقط بالصيغة الدولية مثل 9665…) والبريد وطول الوصف' : d.error ?? 'تعذّر الحفظ' });
+    if (!r.ok) return setMsg({ ok: false, t: d.error === 'بيانات الطلب غير صالحة' ? 'تحقق من الرقم (أرقام فقط بالصيغة الدولية مثل 9665…) والبريد وطول الوصف ورقم الوثيقة' : d.error ?? 'تعذّر الحفظ' });
     flyPlane(btn); setMsg({ ok: true, t: 'تم الحفظ. يظهر التغيير في الموقع فورًا.' }); router.refresh();
   }
 
@@ -37,8 +41,14 @@ export default function SettingsForm({ initial, defaults }: { initial: S; defaul
         <label className="space-y-1 text-sm sm:col-span-2">وصف المتجر أسفل الموقع (مع الشعار)
           <textarea name="footer_description" defaultValue={initial.footer_description ?? ''} maxLength={500} rows={4} className="input" placeholder={initial.tagline || defaults.tagline} />
           <span className="block text-xs text-neutral-500">يظهر آخر كل صفحة تحت شعار القطة. تقدر تكتبه على أكثر من سطر، حتى 500 حرف.</span></label>
+        {SOCIALS.map((s) => (
+          <label key={s.key} className="space-y-1 text-sm">حساب {s.label}
+            <input name={`social_${s.key}`} defaultValue={initial.socials?.[s.key] ?? ''} dir="ltr" maxLength={300} autoCapitalize="none" autoCorrect="off" className="input" placeholder="@username" /></label>
+        ))}
+        <label className="space-y-1 text-sm">رقم وثيقة العمل الحر
+          <input name="freelance_doc" defaultValue={initial.freelance_doc ?? ''} dir="ltr" maxLength={30} pattern="[A-Za-z0-9\-]{4,30}" title="أحرف إنجليزية وأرقام وشرطة فقط" className="input" placeholder="FL-000000000" /></label>
       </div>
-      <p className="text-xs text-neutral-500">الحقل الفارغ يعود للقيمة الافتراضية الظاهرة فيه.</p>
+      <p className="text-xs text-neutral-500">الحقل الفارغ يعود للقيمة الافتراضية. حسابات التواصل ورقم الوثيقة الفارغة لا تظهر في الموقع.</p>
       {msg && <p role="status" className={`rounded-lg p-2 text-sm ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.t}</p>}
       <button className="btn" disabled={busy}><PlaneIcon />{busy ? '…' : 'حفظ'}</button>
     </form>
