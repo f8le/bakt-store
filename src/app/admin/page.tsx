@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { FULFIL_LABELS, PAY_LABELS, formatSAR } from '@/lib/format';
 import { getRecentOrders, getSalesDaily, getStats, getWaitingByProduct, logAdminAccess, requireAdminPage } from '@/lib/admin-data';
 import SalesChart from '@/components/SalesChart';
+import CountUp from '@/components/CountUp';
+import RangeLabel from '@/components/RangeLabel';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,9 +18,8 @@ function Delta({ cur, prev }: { cur: number; prev: number }) {
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const me = await requireAdminPage('/admin');
-  await logAdminAccess(me.id);
   const range = (await searchParams).range === '7' ? 7 : 30;
-  const [s, daily, recent, waitingMap] = await Promise.all([getStats(), getSalesDaily(range), getRecentOrders(), getWaitingByProduct()]);
+  const [s, daily, recent, waitingMap] = await Promise.all([getStats(), getSalesDaily(range), getRecentOrders(), getWaitingByProduct(), logAdminAccess(me.id)]);
   const waitingOrders = [...waitingMap.values()].reduce((t, w) => t + w.orders, 0);
   // الدالة تعيد الفترة السابقة + الحالية متتاليتين
   const prev = daily.slice(0, daily.length - range), cur = daily.slice(-range);
@@ -26,10 +27,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const rev = sum(cur, 'revenue'), revP = sum(prev, 'revenue'), ord = sum(cur, 'orders'), ordP = sum(prev, 'orders');
   const aov = ord ? Math.round(rev / ord) : 0, aovP = ordP ? Math.round(revP / ordP) : 0;
 
-  const kpis: [string, string, number, number][] = [
-    [`المبيعات (${range} يومًا)`, formatSAR(rev), rev, revP],
-    [`الطلبات المدفوعة (${range} يومًا)`, String(ord), ord, ordP],
-    ['متوسط قيمة الطلب', formatSAR(aov), aov, aovP],
+  const kpis: [string, boolean, number, number][] = [
+    [`المبيعات (${range} يومًا)`, true, rev, revP],
+    [`الطلبات المدفوعة (${range} يومًا)`, false, ord, ordP],
+    ['متوسط قيمة الطلب', true, aov, aovP],
   ];
   const totals: [string, string | number, string?][] = [
     ['إجمالي المبيعات', formatSAR(s.sales_halalas)], ['كل الطلبات', s.orders_total, '/admin/orders'],
@@ -51,10 +52,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       )}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        {kpis.map(([t, v, c, p]) => (
-          <div key={t} className="card space-y-1 p-4">
+        {kpis.map(([t, money, c, p], i) => (
+          <div key={i} className="card space-y-1 p-4">
             <div className="text-sm text-neutral-500">{t}</div>
-            <div className="text-2xl font-bold tabular-nums">{v}</div>
+            <div className="text-2xl font-bold tabular-nums"><CountUp value={c} money={money} /></div>
             <Delta cur={c} prev={p} />
           </div>
         ))}
@@ -66,11 +67,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <div className="flex rounded-lg border border-neutral-200 p-0.5 text-sm" role="group" aria-label="الفترة">
             {[7, 30].map((r) => (
               <Link key={r} href={`/admin?range=${r}`} aria-current={range === r ? 'true' : undefined}
-                className={`rounded-md px-3 py-1 ${range === r ? 'bg-brand font-semibold text-brand-ink' : 'text-neutral-500 hover:text-neutral-900'}`}>{r} يومًا</Link>
+                className={`rounded-md px-3 py-1 ${range === r ? 'bg-brand font-semibold text-brand-ink' : 'text-neutral-500 hover:text-neutral-900'}`}><RangeLabel>{r} يومًا</RangeLabel></Link>
             ))}
           </div>
         </div>
-        {rev === 0 ? <p className="py-16 text-center text-sm text-neutral-500">لا مبيعات في آخر {range} يومًا.</p> : <SalesChart data={cur} />}
+        {rev === 0 ? <p className="py-16 text-center text-sm text-neutral-500">لا مبيعات في آخر {range} يومًا.</p> : <SalesChart key={range} data={cur} />}
       </section>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

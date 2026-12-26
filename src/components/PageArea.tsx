@@ -16,7 +16,7 @@ export default function PageArea({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
-      {to && <div className="fixed inset-0 z-[25] overflow-hidden bg-page pt-16"><div className="mx-auto max-w-6xl px-4 py-8"><Skeleton kind={TAB_SKELETON[to]} /></div></div>}
+      {to && TAB_SKELETON[to] && <div className="fixed inset-0 z-[25] overflow-hidden bg-page pt-16"><div className="mx-auto max-w-6xl px-4 py-8"><Skeleton kind={TAB_SKELETON[to]} /></div></div>}
     </>
   );
 }
