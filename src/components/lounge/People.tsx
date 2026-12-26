@@ -32,7 +32,7 @@ export default function People({ l, who, pick, duel }: { l: Lounge; who: Rival |
       </> : <>
         <div className="flex items-center gap-3 pb-4"><Avatar id={who.avatar} name={who.name} size={42} /><h3 className="min-w-0 text-lg font-bold leading-8">وش تلعب مع <bdi>{who.name}</bdi>؟</h3></div>
         <div className="grid grid-cols-2 gap-2.5">{DUELS.map((g) => (
-          <button key={g} type="button" disabled={busy || live} onClick={async () => { setBusy(true); setErr(await duel(g, who.id)); setBusy(false); }} className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-neutral-200 bg-surface p-3 text-center text-sm font-bold transition hover:border-brand disabled:opacity-50"><span className="text-accent"><GameIcon g={g} /></span>{GAMES[g].name}</button>
+          <button key={g} type="button" disabled={busy || live} onClick={async () => { setBusy(true); setErr(await duel(g, who.id)); setBusy(false); }} className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-neutral-200 bg-surface p-3 text-center text-sm font-bold transition hover:border-brand disabled:opacity-50"><GameIcon g={g} />{GAMES[g].name}</button>
         ))}</div>
         {live && <p className="pt-3 text-center text-sm text-neutral-500">عندك تحدي شغال. ألغه أو كمّله أول.</p>}
       </>}
