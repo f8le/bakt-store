@@ -41,9 +41,13 @@ export default function AddStaff({ open: initial }: { open: boolean }) {
 
 export function PermSwitches({ perms, onChange, disabled }: { perms: Perm[]; onChange: (p: Perm[]) => void; disabled?: boolean }) {
   return (
-    <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-3 text-sm font-semibold">وش يقدر يدخل عليه؟</legend>
+    // div وليس fieldset/legend: سفاري يضع legend خارج البطاقة عندما يكون fieldset شبكة
+    <div role="group" aria-labelledby="perms-title">
+      <h3 id="perms-title" className="mb-3 text-sm font-semibold">وش يقدر يدخل عليه؟</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
       {PERMS.map((p) => <Switch key={p} label={PERM_INFO[p].label} hint={PERM_INFO[p].hint} checked={perms.includes(p)} disabled={disabled}
         onChange={(v) => onChange(PERMS.filter((x) => (x === p ? v : perms.includes(x))))} />)}
-    </fieldset>
+      </div>
+    </div>
   );
 }
