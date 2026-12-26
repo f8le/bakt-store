@@ -222,6 +222,8 @@ label:hover > .ink .ink-knob, button:hover > .ink .ink-knob { box-shadow: 0 1px 
 }
 @media (prefers-reduced-motion: reduce) { .admin-menu { transition: none; } }
 
+/* زر واتساب للعملاء: يُخفى داخل لوحة الإدارة */
+body:has(.admin-enter) .wa-link { display: none; }
 /* شريط حفظ المنتج مكان زر الرجوع للأعلى */
 body:has(.save-bar) .back-top { display: none; }
 
