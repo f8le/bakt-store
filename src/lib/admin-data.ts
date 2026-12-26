@@ -42,7 +42,7 @@ export async function getInventorySummary() {
 export async function listProductsAdmin() {
   await requireAdmin();
   const [{ data: products }, stock] = await Promise.all([
-    admin().from('products').select('id,slug,name,price_halalas,is_active,product_type,created_at').is('deleted_at', null).order('created_at', { ascending: false }),
+    admin().from('products').select('id,slug,name,image_url,category_id,duration,price_halalas,compare_at_halalas,is_active,allow_backorder,product_type,created_at').is('deleted_at', null).order('created_at', { ascending: false }),
     getInventorySummary(),
   ]);
   const avail = new Map(stock.map((s) => [s.product_id, Number(s.available)]));

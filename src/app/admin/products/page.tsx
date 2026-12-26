@@ -1,34 +1,20 @@
 import Link from 'next/link';
-import { formatSAR, TYPE_LABELS } from '@/lib/format';
 import { listCategoriesAdmin, listProductsAdmin, requireAdminPage } from '@/lib/admin-data';
-import { DeleteButton } from '@/components/AdminButtons';
+import Icon from '@/components/Icon';
+import ProductList from '@/components/ProductList';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminProducts() {
+export default async function AdminProducts({ searchParams }: { searchParams: Promise<{ q?: string; f?: string }> }) {
   await requireAdminPage('/admin/products');
-  const [products, cats] = await Promise.all([listProductsAdmin(), listCategoriesAdmin()]);
+  const [products, cats, sp] = await Promise.all([listProductsAdmin(), listCategoriesAdmin(), searchParams]);
+  const cat = new Map(cats.map((c) => [c.id, c.name as string]));
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between"><h1 className="text-2xl font-bold">المنتجات</h1><Link href="/admin/products/new" className="btn">+ منتج جديد</Link></div>
-      <div className="card overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-neutral-50 text-neutral-500"><tr><th className="p-3 text-start">المنتج</th><th className="text-start">النوع</th><th className="text-start">السعر</th><th className="text-start">المتاح</th><th className="text-start">الحالة</th><th /></tr></thead>
-          <tbody className="divide-y">
-            {products.map((p) => (
-              <tr key={p.id}>
-                <td className="p-3 font-medium">{p.name}</td><td>{TYPE_LABELS[p.product_type]}</td><td>{formatSAR(p.price_halalas)}</td>
-                <td className={p.available === 0 ? 'font-bold text-red-600' : ''}><Link href={`/admin/inventory/${p.id}`} className="underline">{p.available}</Link></td>
-                <td>{p.is_active ? <span className="text-green-700">نشط</span> : <span className="text-neutral-400">موقوف</span>}</td>
-                <td className="flex gap-3 whitespace-nowrap p-3"><Link href={`/admin/products/${p.id}`} className="text-accent">تعديل</Link>
-                  <DeleteButton url={`/api/admin/products/${p.id}`} confirmText={`حذف «${p.name}»؟ سيختفي من المتجر وتبقى سجلات طلباته.`} /></td>
-              </tr>
-            ))}
-            {products.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-neutral-500">لا منتجات. أضف أول منتج.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-sm text-neutral-500">الأقسام ({cats.length}) تُدار من <Link href="/admin/categories" className="text-accent hover:underline">صفحة الأقسام</Link>.</p>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3"><h1 className="text-2xl font-bold">المنتجات</h1>
+        <Link href="/admin/products/new" className="btn px-4 py-2.5"><Icon name="plus" className="h-5 w-5" />منتج جديد</Link></div>
+      <ProductList q={String(sp.q ?? '').slice(0, 60)} f={String(sp.f ?? '')}
+        products={products.map(({ created_at: _, category_id, ...p }) => ({ ...p, category: category_id ? cat.get(category_id) ?? null : null }))} />
     </div>
   );
 }
