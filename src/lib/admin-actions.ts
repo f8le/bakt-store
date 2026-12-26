@@ -26,12 +26,14 @@ export async function updateProduct(me: Me, id: string, patch: z.infer<typeof Pr
   const { error } = await db.from('products').update(patch).eq('id', id);
   conflict(error, 'المعرّف (slug) مستخدم لمنتج آخر');
   if (error) throw error;
+  const logs: [string, Record<string, unknown>][] = [];
   if (patch.price_halalas !== undefined && patch.price_halalas !== old.price_halalas)
-    await audit(me.id, 'product.price_change', 'product', id, { from: old.price_halalas, to: patch.price_halalas });
+    logs.push(['product.price_change', { from: old.price_halalas, to: patch.price_halalas }]);
   if (patch.is_active !== undefined && patch.is_active !== old.is_active)
-    await audit(me.id, 'product.status_change', 'product', id, { is_active: patch.is_active });
+    logs.push(['product.status_change', { is_active: patch.is_active }]);
   const others = Object.keys(patch).filter((k) => !['price_halalas', 'is_active'].includes(k));
-  if (others.length) await audit(me.id, 'product.update', 'product', id, { fields: others });   // أسماء الحقول فقط
+  if (others.length) logs.push(['product.update', { fields: others }]);   // أسماء الحقول فقط
+  await Promise.all(logs.map(([action, meta]) => audit(me.id, action, 'product', id, meta)));
 }
 
 export async function deleteProduct(me: Me, id: string) {
@@ -52,7 +54,7 @@ export async function addInventory(me: Me, productId: string, rawItems: string[]
     throw error;
   }
   const added = Number(data ?? 0);
-  await audit(me.id, 'inventory.add', 'product', productId, { count: added, skipped: rawItems.length - added });   // أعداد فقط، بلا أسرار
+  const logged = audit(me.id, 'inventory.add', 'product', productId, { count: added, skipped: rawItems.length - added });   // أعداد فقط، بلا أسرار
   // الطلبات المدفوعة المنتظرة لهذا المنتج تُسلَّم الآن بالأقدم أولًا، ويُبلَّغ أصحابها
   let delivered = 0;
   if (added > 0) {
@@ -61,6 +63,7 @@ export async function addInventory(me: Me, productId: string, rawItems: string[]
     delivered = ids.length;
     await Promise.all(ids.map((id) => notifyCustomer(id, 'delivered')));
   }
+  await logged;
   return { added, skipped: rawItems.length - added, delivered };
 }
 

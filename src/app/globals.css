@@ -222,6 +222,9 @@ label:hover > .ink .ink-knob, button:hover > .ink .ink-knob { box-shadow: 0 1px 
 }
 @media (prefers-reduced-motion: reduce) { .admin-menu { transition: none; } }
 
+/* شريط حفظ المنتج مكان زر الرجوع للأعلى */
+body:has(.save-bar) .back-top { display: none; }
+
 /* صفوف المنتجات الأفقية: تمرير بلا شريط ظاهر */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

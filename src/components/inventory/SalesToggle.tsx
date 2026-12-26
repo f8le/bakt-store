@@ -9,7 +9,7 @@ const patch = (id: string, body: object) => fetch(`/api/admin/products/${id}`, {
   .then(async (r) => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? 'تعذّر الحفظ'); });
 
 /** مفتاح فتح/إغلاق البيع يدويًا. compact للجداول */
-export function SalesToggle({ id, paused, compact = false }: { id: string; paused: boolean; compact?: boolean }) {
+export function SalesToggle({ id, paused, compact = false, onChange }: { id: string; paused: boolean; compact?: boolean; onChange?: (paused: boolean) => void }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [on, setOn] = useState(!paused);
@@ -17,9 +17,9 @@ export function SalesToggle({ id, paused, compact = false }: { id: string; pause
   async function toggle(e: React.MouseEvent<HTMLButtonElement>) {
     const next = !on;
     inkMotion(e.currentTarget.querySelector('.ink'), next);
-    setBusy(true); setOn(next);
+    setBusy(true); setOn(next); onChange?.(!next);
     try { await patch(id, { sales_paused: !next }); router.refresh(); }
-    catch (e) { setOn(!next); alert(e instanceof Error ? e.message : 'تعذّر الحفظ'); }
+    catch (e) { setOn(!next); onChange?.(next); alert(e instanceof Error ? e.message : 'تعذّر الحفظ'); }
     finally { setBusy(false); }
   }
   return (
