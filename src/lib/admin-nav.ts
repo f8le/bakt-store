@@ -12,6 +12,7 @@ export const ADMIN_NAV: { href: string; label: string; icon: IconName; group?: s
   { href: '/admin/inventory', label: 'المخزون', icon: 'stack', group: 'الكتالوج', perm: 'inventory' },
   { href: '/admin/reviews', label: 'التقييمات', icon: 'star', group: 'الكتالوج', perm: 'reviews' },
   { href: '/admin/staff', label: 'الموظفون', icon: 'identification-badge', group: 'المتجر' },
+  { href: '/admin/lounge', label: 'الاستراحة', icon: 'game-controller', group: 'المتجر' },
   { href: '/admin/banner', label: 'البانر', icon: 'image', group: 'المتجر', perm: 'banner' },
   { href: '/admin/guide', label: 'شرح التفعيل', icon: 'book-open', group: 'المتجر' },
   { href: '/admin/settings', label: 'الإعدادات', icon: 'gear-six', group: 'المتجر' },

@@ -34,7 +34,7 @@ export default function BuyButton({ productId, slug, inStock, name, price, compa
     io.observe(el);
     return () => io.disconnect();
   }, [inStock]);
-  // يرفع زر واتساب العائم فوق الشريط
+  // يرفع الأزرار العائمة فوق الشريط
   useEffect(() => {
     document.body.classList.toggle('buy-bar-visible', showBar);
     return () => document.body.classList.remove('buy-bar-visible');
