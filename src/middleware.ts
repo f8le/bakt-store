@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import { REF_COOKIE, REF_DAYS, refCode } from '@/lib/staff';
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -21,6 +22,9 @@ export async function middleware(req: NextRequest) {
     },
   });
   await sb.auth.getUser(); // تجديد الجلسة. الحماية الفعلية للمسارات تتم داخل كل Route/Page
+  // رابط الموظف ‎/?ref=code‎: يُحفظ 30 يومًا ويُنسب له الطلب عند الشراء (الكود يُتحقق منه في القاعدة)
+  const ref = req.method === 'GET' && !pathname.startsWith('/api/') ? refCode(req.nextUrl.searchParams.get('ref')) : null;
+  if (ref) res.cookies.set(REF_COOKIE, ref, { maxAge: REF_DAYS * 86400, httpOnly: true, sameSite: 'lax', secure: req.nextUrl.protocol === 'https:', path: '/' });
   res.headers.set('X-Content-Type-Options', 'nosniff');
   res.headers.set('X-Frame-Options', 'DENY');
   res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');

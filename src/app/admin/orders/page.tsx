@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 type SP = { q?: string; pay?: string; ful?: string; page?: string };
 
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireAdminPage('/admin/orders');
+  await requireAdminPage('/admin/orders', 'orders');
   const sp = await searchParams;
   const pay = sp.pay && sp.pay in PAY_LABELS ? sp.pay : '';          // قيم مسموحة فقط
   const ful = sp.ful && sp.ful in FULFIL_LABELS ? sp.ful : '';

@@ -1,14 +1,17 @@
 import { NextResponse } from 'next/server';
 import { handle } from '@/lib/api';
-import { HttpError, requireAdmin } from '@/lib/auth';
+import { HttpError, requirePerm } from '@/lib/auth';
 import { UUID_RE } from '@/lib/format';
 import { CustomerPatch } from '@/lib/schemas';
-import { updateCustomer } from '@/lib/admin-actions';
+import { isStaffMember, updateCustomer } from '@/lib/admin-actions';
 
 export const PATCH = (req: Request, { params }: { params: Promise<{ id: string }> }) => handle(async () => {
-  const me = await requireAdmin();
+  const me = await requirePerm('customers');
   const { id } = await params;
   if (!UUID_RE.test(id)) throw new HttpError(400, 'معرّف غير صالح');
-  await updateCustomer(me, id, CustomerPatch.parse(await req.json()));
+  const patch = CustomerPatch.parse(await req.json());
+  // الموظف يحظر العملاء فقط: لا يغيّر الأدوار ولا يلمس زملاءه
+  if (!me.owner && (patch.role !== undefined || await isStaffMember(id))) throw new HttpError(403, 'هذا الإجراء لصاحب المتجر فقط');
+  await updateCustomer(me, id, patch);
   return NextResponse.json({ ok: true });
 });

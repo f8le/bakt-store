@@ -47,10 +47,10 @@ export async function listSlides(): Promise<PublicSlide[]> {
   return (data ?? []) as PublicSlide[];
 }
 
-export type PublicReview = { id: string; rating: number; comment: string | null; created_at: string; edited: boolean; reviewer: string };
+export type PublicReview = { id: string; rating: number; comment: string | null; created_at: string; edited: boolean; reviewer: string; avatar: string | null };
 
 export async function listReviews(productId: string): Promise<PublicReview[]> {
-  const { data } = await sb().from('public_reviews').select('id,rating,comment,created_at,edited,reviewer')
+  const { data } = await sb().from('public_reviews').select('id,rating,comment,created_at,edited,reviewer,avatar')
     .eq('product_id', productId).order('created_at', { ascending: false }).limit(50);
   return (data ?? []) as PublicReview[];
 }

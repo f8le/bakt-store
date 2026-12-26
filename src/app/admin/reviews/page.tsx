@@ -5,7 +5,7 @@ import Stars from '@/components/Stars';
 
 export const dynamic = 'force-dynamic';
 export default async function Reviews() {
-  await requireAdminPage('/admin/reviews');
+  await requireAdminPage('/admin/reviews', 'reviews');
   const rows = await listReviewsAdmin();
   return (
     <div className="space-y-4">

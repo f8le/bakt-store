@@ -4,7 +4,7 @@ import { HoldButton } from './motion-controls';
 import { useState } from 'react';
 
 /** إجراءات الطلب للأدمن: إعادة التسليم والاسترداد */
-export default function OrderActions({ id, pay, ful, total }: { id: string; pay: string; ful: string; total: string }) {
+export default function OrderActions({ id, pay, ful, total, canRefund }: { id: string; pay: string; ful: string; total: string; canRefund: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState<'' | 'fulfill' | 'refund'>('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -22,7 +22,7 @@ export default function OrderActions({ id, pay, ful, total }: { id: string; pay:
     finally { setBusy(''); }
   }
 
-  if (pay !== 'paid') return null;
+  if (pay !== 'paid' || (!canRefund && ful === 'fulfilled')) return null;
   return (
     <section className="card space-y-3 p-4">
       <h2 className="font-bold">الإجراءات</h2>
@@ -40,11 +40,11 @@ export default function OrderActions({ id, pay, ful, total }: { id: string; pay:
           </HoldButton>
         </div>
       )}
-      <div className="space-y-2">
+      {canRefund && <div className="space-y-2">
         {ful === 'fulfilled' && <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-900">تنبيه: العميل استلم المنتج فعلًا. بعد الاسترداد تختفي أكواده من حسابه، لكنه قد يكون نسخها.</p>}
         <HoldButton disabled={!!busy} hint={`يُعاد ${total} للعميل`} onConfirm={() => run('refund')}>{busy === 'refund' ? 'جارٍ الاسترداد…' : `استرداد ${total}`}</HoldButton>
         <p className="text-xs text-neutral-500">يُعاد المبلغ كاملًا إلى بطاقة العميل عبر Moyasar، ويصبح الطلب «مسترد». لا يمكن التراجع.</p>
-      </div>
+      </div>}
       {msg && <p role="status" className={`rounded-lg p-2 text-sm ${msg.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg.t}</p>}
     </section>
   );

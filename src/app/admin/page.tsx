@@ -1,8 +1,9 @@
 import Icon from '@/components/Icon';
 import Link from 'next/link';
 import { FULFIL_LABELS, PAY_LABELS, formatSAR } from '@/lib/format';
-import { getRecentOrders, getSalesDaily, getStats, getWaitingByProduct, logAdminAccess, requireAdminPage } from '@/lib/admin-data';
+import { getMyStaffStats, getRecentOrders, getSalesDaily, getStats, getWaitingByProduct, logAdminAccess, requirePanelPage } from '@/lib/admin-data';
 import SalesChart from '@/components/SalesChart';
+import StaffHome from '@/components/staff/StaffHome';
 import CountUp from '@/components/CountUp';
 import RangeLabel from '@/components/RangeLabel';
 
@@ -17,7 +18,11 @@ function Delta({ cur, prev }: { cur: number; prev: number }) {
 }
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
-  const me = await requireAdminPage('/admin');
+  const me = await requirePanelPage('/admin');
+  if (!me.owner) {
+    const [mine] = await Promise.all([getMyStaffStats(30), logAdminAccess(me.id)]);
+    return <StaffHome s={mine} perms={me.perms} />;
+  }
   const range = (await searchParams).range === '7' ? 7 : 30;
   const [s, daily, recent, waitingMap] = await Promise.all([getStats(), getSalesDaily(range), getRecentOrders(), getWaitingByProduct(), logAdminAccess(me.id)]);
   const waitingOrders = [...waitingMap.values()].reduce((t, w) => t + w.orders, 0);

@@ -7,6 +7,7 @@ import PageArea from '@/components/PageArea';
 import TabBar from '@/components/TabBar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import StaffPing from '@/components/staff/StaffPing';
 import BackToTop from '@/components/BackToTop';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { WishlistProvider } from '@/components/WishlistProvider';
@@ -42,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Footer />
         <WhatsAppButton />
         <BackToTop />
+        <StaffPing />
         <TabBar />
         </CartProvider>
         </WishlistProvider>

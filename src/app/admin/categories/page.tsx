@@ -3,7 +3,7 @@ import CategoryManager from '@/components/CategoryManager';
 
 export const dynamic = 'force-dynamic';
 export default async function Categories() {
-  await requireAdminPage('/admin/categories');
+  await requireAdminPage('/admin/categories', 'products');
   const cats = await listCategoriesFull();
   return (
     <div className="space-y-4">
